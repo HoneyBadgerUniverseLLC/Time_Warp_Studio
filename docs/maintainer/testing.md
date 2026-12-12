@@ -17,7 +17,7 @@ cmake --build native/build -j
 ctest --test-dir native/build --output-on-failure
 ```
 
-There are 24 suites, one binary each, named for what they cover:
+There are 26 suites, one binary each, named for what they cover:
 
 | Suite | Covers |
 | --- | --- |
@@ -27,7 +27,9 @@ There are 24 suites, one binary each, named for what they cover:
 | `debug_tests`, `debugger_runner_tests` | Breakpoints, stepping, rewind, and the Scheme runner on its own thread |
 | `canvas_queue_tests`, `canvas_bridge_tests` | The command queue between an engine and the canvas |
 | `turtle_canvas_tests` | The display list, the projection, the exports, the reference's drawing conventions |
-| `ui_layout_tests` | The window: panels, docks, menus, modes, the theme table |
+| `ui_layout_tests` | The window: panels, docks, menus, modes, themes and workspace preset persistence/reset |
+| `assistant_tests` | Offline code analysis, explanations and suggestions |
+| `learning_tests` | Optional dashboard, challenges, points and progress |
 | `ui_document_tests` | Documents, tabs, language detection, open and save |
 | `editor_services_tests` | Find, outline, formatting, linting, autosave, version history, the terminal's text handling |
 | `syntax_highlighter_tests` | Colour per language |
@@ -38,6 +40,9 @@ There are 24 suites, one binary each, named for what they cover:
 | `sql_tests` | The shared SQLite connection |
 | `cli_tests` | `twc` and the command-line surface |
 | `api_tests` | The JSON-RPC server over an in-memory stream |
+
+The [Studio 34 qualification record](../../RELEASE_READINESS.md) distinguishes
+development-host results from the pending Linux release matrix.
 
 Other build trees must stay green:
 

@@ -41,8 +41,9 @@ you have to offer its source under the same terms. The full text is in
 Qt 6.2 or newer, SQLite and zlib. Or take a release package, which needs none of them.
 [Getting started](getting-started.md).
 
-**Does it run on Windows or macOS?** No. It is built, tested and shipped for Linux only, and
-there is no installer or supported path for any other system.
+**Does it run on Windows or macOS?** Linux is the supported native release target.
+macOS is used for development builds, but neither macOS nor Windows has a supported
+Studio installer. The browser edition is a separate option.
 
 **How do I start it?** `./run.sh` from a checkout, or **Time Warp Studio** from the desktop
 menu once installed.
@@ -73,6 +74,14 @@ renaming the file.
 
 ## Using it
 
+**What are the Studio 34 workspace presets?** Essentials keeps the editor and output
+in view, Developer offers advanced tools, and Learning offers lessons and the
+optional dashboard. The presets are in development; see [the IDE](the-ide.md).
+
+**Does the Code Assistant use an online AI service?** No. The Studio 34 assistant
+uses local rules and the existing checker. It explains and suggests changes;
+it does not require an account or an external model.
+
 **How do I run a program?** F9. A selection runs with `Ctrl+F9`, and `Shift+F9` stops.
 
 **Why does my program run forever?** It should not: every engine stops after two million
@@ -99,7 +108,8 @@ snapshots under `~/.time_warp`.
 
 **Where are my settings and progress?** Qt stores preferences and window state; lesson
 progress is `~/.time_warp/progress.json`, and a class's roster and handouts are under
-`~/.time_warp/classroom`. `TIME_WARP_DATA_DIR` moves all of it, which is how the tests avoid
+`~/.time_warp/classroom`. `TIME_WARP_DATA_DIR` moves the data; on the Studio 34 branch it also isolates settings in an INI file.
+This is how the tests avoid
 touching a real learner's files.
 
 ---

@@ -4,7 +4,7 @@ This page records what is built, what is deliberately not built, and what is kno
 wrong. The release-by-release record — what each version changed and why — is in
 [the history](../project/history.md).
 
-The current 32.x design is the ten-language studio, curriculum and shared
+The current Studio design is the ten-language studio, curriculum and shared
 development tools. The emulated machines moved to their own repositories;
 see the [migration guide](migration.md). The
 [centerpiece polish plan](centerpiece-plan.md) defines the immediate
@@ -33,6 +33,7 @@ it, so shipping one without correcting the documentation fails a gate.
 | Area | State |
 | --- | --- |
 | Shell | Documents and tabs, menus, one toolbar, status bar, settings persistence, the last session's files restored at launch |
+| Studio 34 development | Essentials, Developer and Learning presets; offline Code Assistant; optional Learning mode; new from template. See [qualification status](../../RELEASE_READINESS.md) |
 | Editor | Line-number gutter, current-line highlight, per-language syntax colouring, find and replace, find in files, go-to-line, tab stops, fonts, error squiggles with gutter markers, completion, auto-indent, Format Code, minimap, outline, two panes |
 | Projects | `.twproject` files, named groups, files and folders added to a project, drag-and-drop grouping, missing-file reporting, entry point, recent projects and session restore |
 | REPL | A persistent session per language under the editor, with the bindings each engine keeps — Scheme keeps definitions and echoes values, the line-loop languages and Logo keep variables, Smalltalk and Forth carry nothing forward |
@@ -48,7 +49,7 @@ it, so shipping one without correcting the documentation fails a gate.
 | Automation | JSON-RPC over stdin and stdout, and the `twc` terminal compiler |
 | Packaging | `make install`; tagged releases build `.deb`, `.rpm`, AppImage, tarball, Flatpak and a container image for Linux |
 | Browser | The same application built for WebAssembly: every language, the debugger, the REPL, the example corpus, and a project volume that survives a reload; see [WebAssembly](wasm.md) |
-| Quality gates | 24 CTest suites in four build configurations; the frozen-corpus gate over 636 programs; 535 command rows run as programs and through the REPL; 67 example programs through the smoke gate; the documentation gates |
+| Quality gates | 26 CTest suites in Studio 34 in four build configurations; the frozen-corpus gate over 636 programs; 535 command rows run as programs and through the REPL; 67 example programs through the smoke gate; the documentation gates |
 
 ---
 

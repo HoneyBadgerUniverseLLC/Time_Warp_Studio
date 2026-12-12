@@ -70,6 +70,12 @@ same pass runs as an ordinary suite, `lessons_tests`, on every build.
 
 ## Working through a lesson
 
+On the Studio 34 development branch, choose the Learning workspace from the
+toolbar to bring the lessons and assistant into view. The optional Learning
+dashboard records verified milestones and challenges locally. It is separate
+from lesson progress, and resetting it does not erase completed lessons.
+See [the IDE guide](../user/the-ide.md#learning-mode).
+
 At a terminal:
 
 ```bash

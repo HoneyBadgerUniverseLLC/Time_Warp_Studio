@@ -29,7 +29,7 @@ oversights.
 | Flatpak application id | `org.honeybadger.TimeWarpUniverse` | The Flatpak id is the stable key the sandbox and the data paths hang from |
 | Executable names | `time_warp_ide`, `time_warp_check`, `time_warp_gates`, `time_warp_api`, `time_warp_learn`, `time_warp_teach`, `twc` | Scripts and the build tree call them by name |
 | Release artifact names | `Time_Warp_Universe-<version>-…` | The release page and install instructions name them; renaming the artifacts breaks bookmarks and scripts |
-| Repository URL | `github.com/James-HoneyBadger/TimeWarpStudio` | Canonical repository name as currently published; use the current GitHub Pages path. |
+| Repository URL | `github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio` | Current repository after the LLC transfer; historical package and settings identifiers remain unchanged. |
 
 ## What was removed
 
@@ -60,8 +60,8 @@ Everything a language program could do without a simulated computer remains:
 
 - `.ch8`, `.c8`, `.rom` and `.bin` documents no longer open as CHIP-8 programs in
   the editor; the COSMAC VIP project owns them.
-- The **Tools** menu is gone: its only entries launched the three machine
-  applications.
+- The old machine-launching **Tools** entries were removed in 32.0.0. Studio 34
+  restores the Tools menu for the Code Assistant, not for the machines.
 - `time_warp_check --language chip8` no longer exists; the ten language keys are
   unchanged.
 - The `?machine=` deep-link parameter no longer parses.

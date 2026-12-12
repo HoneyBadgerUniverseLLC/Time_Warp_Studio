@@ -6,7 +6,7 @@ and nothing is fetched at run time. This page takes a machine with a Linux distr
 on it to a program running in the application, and then to a build you can work on.
 
 If you would rather not build anything, the [front page](../../README.md#install) lists
-the four release formats; come back here for the first program.
+the available release formats; come back here for the first program.
 
 ---
 
@@ -46,8 +46,8 @@ edition under `editions/`.
 ## Build
 
 ```bash
-git clone https://github.com/James-HoneyBadger/TimeWarpStudio.git
-cd TimeWarpStudio
+git clone https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio.git
+cd Time_Warp_Studio
 cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
 cmake --build native/build -j
 ```
@@ -100,6 +100,21 @@ Two companion commands sit at the repository root:
 [automation](automation.md) covers `api` and `twc`.
 
 ---
+
+## Choose a workspace (Studio 34 development)
+
+A fresh profile opens in Essentials. Choose Developer for the project tree and
+debugging panels, or Learning for lessons and the optional dashboard. Switch
+using the toolbar or **View > Workspace**; open documents stay in place.
+For a starter program, use **File > New from Template**.
+
+The development build also accepts:
+
+```bash
+./run.sh --workspace learning
+```
+
+These options are not part of the published 33.0.0 release.
 
 ## Your first program
 
@@ -162,7 +177,7 @@ the program itself is not there yet.
 ## Check the build
 
 ```bash
-ctest --test-dir native/build --output-on-failure   # the 24 suites
+ctest --test-dir native/build --output-on-failure   # the 26 suites on the Studio 34 branch
 make smoke                                          # the 67 example programs it runs
 make command-matrix                                 # one row per command
 make repl-matrix                                    # the same rows through the REPL

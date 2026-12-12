@@ -9,6 +9,12 @@ process. Nothing crosses a process boundary
 to run a program, and there is no interpreter anywhere in the tree: the Python reference
 the ports were judged against was deleted, and what remains of it is a recorded corpus.
 
+The Studio 34 development branch adds workspace presets in
+`native/src/ui/main_window_workspace.cpp`, a local rule-based assistant in
+`native/src/ui/assistant.cpp`, and learning state in
+`native/src/lessons/learning.cpp`. The presets change panel visibility and saved
+layout, not the engine or document model. See [UI refinement](studio-34-ui-refinement.md).
+
 This page is the map: what the pieces are, where they live and what each one may touch.
 The reasoning behind them, and the traps hit on the way, are in
 [decisions.md](decisions.md). The suites and gates that hold the shape are in

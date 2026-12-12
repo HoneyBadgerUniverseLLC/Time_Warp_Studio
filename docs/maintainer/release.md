@@ -35,8 +35,11 @@ prose, and somebody has to read it.
 
 ## Before the tag
 
+See [current release readiness](../../RELEASE_READINESS.md). Studio 34 remains a
+development candidate until its release gates are satisfied.
+
 ```bash
-make test                 # the 24 C++ suites
+make test                 # the 26 C++ suites on Studio 34
 make test-debug           # the same in Debug
 make asan                 # AddressSanitizer; ASAN=undefined for UBSan
 make golden-check         # the ports against the frozen corpus, 636 programs

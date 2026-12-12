@@ -1,5 +1,9 @@
 # The IDE
 
+This manual follows the Studio 34 development branch. Workspace presets, the
+restored Code Assistant, Learning mode and templates are not in the published
+33.0.0 release.
+
 This is the manual for the window: documents, projects, the REPL bar, debugging, SQL,
 the embedded terminal and appearance. The commands a language understands live in the
 [language reference](../languages/reference.md); the [automation](automation.md) API has
@@ -13,7 +17,7 @@ its own page, because it is a service you set up yourself.
 | --- | --- |
 | **Editor** | Documents as tabs, a line-number gutter, the current line highlighted, syntax colouring for the language, and a minimap |
 | **Output and Graphics** | The console, the error list, the turtle log and the canvas, with a pose strip under the canvas and a scrubber that replays the drawing |
-| **Right column** | Variables, Telemetry, Debug, Lessons, Classroom, Database, Reference and Assistant |
+| **Right column** | Output, Variables, Telemetry, Debug, Lessons, Classroom, Database, Reference, Assistant and Learning |
 | **Projects dock** | The project tree (**View > Project Panel**, `Ctrl+Shift+E`) |
 | **REPL bar** | One command at a time, under the editor |
 | **Status bar** | The document's path, its language, cursor position and run state |
@@ -34,7 +38,8 @@ window or losing a document.
 | **Developer** | The project tree, Variables, Telemetry, Debug, Database, Reference and Assistant |
 | **Learning** | Lessons, the Assistant and the learning dashboard |
 
-The right column keeps every page built; a preset decides which pages are offered. Asking
+Output is offered in every preset. Existing profiles keep their saved layout
+until a preset is selected. The right column keeps every page built; a preset decides which pages are offered. Asking
 for a page by name — a function key, the command palette, `--panel` — brings it back for
 that preset, and the choice is remembered the next time the preset is entered.
 **View > Workspace > Reset Workspace Layout** clears the window layout and the three

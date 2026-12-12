@@ -14,6 +14,13 @@ authentication layer pretending otherwise.
 
 ---
 
+## Launching a development workspace
+
+The Studio 34 native IDE accepts `--workspace essentials`, `--workspace developer`
+or `--workspace learning` at startup. For isolated automation or screenshot runs,
+set `TIME_WARP_DATA_DIR` to a disposable directory; the development build stores
+its settings there as well. See [the IDE](the-ide.md#workspace-presets).
+
 ## The protocol
 
 One request per line, one response per line, in request order. `id` may be a string, a

@@ -9,6 +9,12 @@ programming. Ten languages, one coherent environment, no account or
 mandatory network services. Keep the emulated computers in their own
 repositories. Make the existing studio excellent before adding a language.
 
+## Current development status
+
+Studio 34 has implemented the first workspace simplification and restored
+several historical user-facing features. See the [UI refinement report](studio-34-ui-refinement.md)
+and [release readiness](../../RELEASE_READINESS.md). The review below is historical.
+
 ## Evidence from the December 5, 2026 review
 
 - Main: 47ae17f. Current VERSION and published release: 32.0.1.
