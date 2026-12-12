@@ -177,6 +177,31 @@ void MainWindow::buildToolBar() {
             });
     tool_bar_->addWidget(language_combo_);
 
+    // -- workspace selector -------------------------------------------------
+    // The three presets as one compact selector. It sits beside the language
+    // selector because both are "what this window is arranged to do": the
+    // language names the document, the preset names the workspace.
+    workspace_combo_ = new QComboBox;
+    workspace_combo_->setObjectName(QStringLiteral("workspaceSelector"));
+    workspace_combo_->setToolTip(tr("Workspace layout: Essentials, Developer or Learning"));
+    workspace_combo_->setAccessibleName(tr("Workspace layout"));
+    workspace_combo_->setMinimumWidth(96);
+    for (const WorkspacePreset preset :
+         {WorkspacePreset::Essentials, WorkspacePreset::Developer, WorkspacePreset::Learning}) {
+        workspace_combo_->addItem(workspacePresetName(preset), workspacePresetKey(preset));
+    }
+    // `activated` fires on a user choice only, so the saved preset applied at
+    // startup -- which sets the index programmatically -- does not re-enter it.
+    connect(workspace_combo_, QOverload<int>::of(&QComboBox::activated), this,
+            [this](int index) {
+                if (index < 0) {
+                    return;
+                }
+                setWorkspacePreset(workspacePresetFromKey(
+                    workspace_combo_->itemData(index).toString()));
+            });
+    tool_bar_->addWidget(workspace_combo_);
+
     tool_bar_->addSeparator();
 
     // -- run group ---------------------------------------------------------

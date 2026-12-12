@@ -10,6 +10,7 @@
 #include "timewarp/ui/native_runner.hpp"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QDir>
 #include <QDockWidget>
 #include <QFileInfo>
@@ -548,6 +549,32 @@ void MainWindow::buildMenuBar() {
             [this] { setPresentationMode(false); });
 
     view->addSeparator();
+    // One IDE, three arrangements of it. The three entries are one action each,
+    // in an exclusive group, so the tick is the preset in force; the toolbar's
+    // selector and the command palette reach the same presets, never a second
+    // list. Reset clears only the workspace layout, never documents or progress.
+    QMenu* workspace = view->addMenu(tr("&Workspace"));
+    workspace->setObjectName(QStringLiteral("workspaceMenu"));
+    workspace_action_group_ = new QActionGroup{this};
+    workspace_action_group_->setExclusive(true);
+    for (const WorkspacePreset preset :
+         {WorkspacePreset::Essentials, WorkspacePreset::Developer, WorkspacePreset::Learning}) {
+        QAction* action = workspace->addAction(workspacePresetName(preset));
+        action->setCheckable(true);
+        action->setData(workspacePresetKey(preset));
+        action->setObjectName(
+            QStringLiteral("workspacePreset_%1").arg(workspacePresetKey(preset)));
+        workspace_action_group_->addAction(action);
+        connect(action, &QAction::toggled, this, [this, preset](bool on) {
+            if (on && workspace_preset_ != preset) {
+                setWorkspacePreset(preset);
+            }
+        });
+    }
+    workspace->addSeparator();
+    add(workspace, tr("&Reset Workspace Layout"), QKeySequence{}, [this] {
+        resetWorkspaceLayout();
+    })->setObjectName(QStringLiteral("resetWorkspaceAction"));
     // Ctrl+Shift+E, the key every editor's file explorer answers to. The dock
     // starts visible, so this is the way back after it is closed.
     add(view, tr("&Project Panel"),

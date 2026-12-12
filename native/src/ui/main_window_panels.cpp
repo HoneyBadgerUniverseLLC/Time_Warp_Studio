@@ -82,26 +82,6 @@ namespace timewarp::ui {
 // The settings keys and the small helpers the sections share.
 using namespace detail;
 
-namespace {
-
-/// The right column's fixed pages: the key `showPanel` accepts and the index of
-/// the tab `buildRightColumn` adds. One table, because the failure it prevents is
-/// a page that exists and cannot be raised -- from the palette, a function key or
-/// a menu -- and that looks exactly like a working page until somebody tries.
-struct PanelEntry {
-    const char* key;
-    int index;
-};
-
-constexpr PanelEntry kPanelTable[] = {
-    {"output", 0},   {"variables", 1}, {"telemetry", 2},
-    {"debug", 3},    {"lessons", 4},   {"classroom", 5},
-    {"sql", 6},      {"reference", 7}, {"assistant", 8},
-    {"learning", 9},
-};
-
-}  // namespace
-
 QStringList MainWindow::panelKeys() {
     QStringList keys;
     for (const PanelEntry& entry : kPanelTable) {
@@ -115,6 +95,10 @@ bool MainWindow::showPanel(const QString& name) {
     for (const PanelEntry& entry : kPanelTable) {
         if (wanted == QLatin1String(entry.key)) {
             if (right_tabs_ != nullptr) {
+                // A page a workspace preset has put away comes back when it is
+                // asked for by name: a function key, the command line or a menu
+                // that says "show the debugger" must not open onto nothing.
+                right_tabs_->setTabVisible(entry.index, true);
                 right_tabs_->setCurrentIndex(entry.index);
             }
             // A one-time hint the first time the lessons page is raised. It

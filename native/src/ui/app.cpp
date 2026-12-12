@@ -78,6 +78,18 @@ void applyApplicationIdentity() {
     // for its five-megabyte allowance. Set here because a format chosen after the first
     // `QSettings` object exists is too late.
     QSettings::setDefaultFormat(QSettings::WebLocalStorageFormat);
+#else
+    // An isolated profile. `TIME_WARP_DATA_DIR` keeps data *and* settings in one
+    // scratch folder, so a screenshot or qualification run never touches a live
+    // profile: the settings land beside the autosave and lesson data rather than
+    // in the platform's own preferences location. Set before the first QSettings
+    // exists, for the same reason the browser format is.
+    const QString isolated = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    if (!isolated.isEmpty()) {
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
+                           isolated + QStringLiteral("/settings"));
+    }
 #endif
 
     // The desktop entry this window belongs to. A distribution package names it

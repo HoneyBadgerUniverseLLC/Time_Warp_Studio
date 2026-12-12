@@ -124,3 +124,4 @@ in the milestone report is an inconsistency to fix.
 | B — offline Code Assistant | Analyze Code, Explain Code, Explain Error, Suggest Improvement |
 | C — optional Learning Mode | XP/badges/achievements, coding challenges |
 | D — justified workflow | project templates, then language comparator |
+| UI refinement | the one-IDE three-preset workspace (Essentials, Developer, Learning), recorded in [studio-34-ui-refinement.md](studio-34-ui-refinement.md) |

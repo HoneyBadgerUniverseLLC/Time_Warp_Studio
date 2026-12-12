@@ -108,6 +108,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Added last so the overlay sits above the central layout, so it has to be
     // created after the tree it covers exists.
     buildUi();
+    // After the tree exists and before `restoreLayout()`/`show()`: the workspace
+    // preset decides which right-column pages are offered, and a palette applied
+    // to a visible window repaints it.
+    loadWorkspacePreset();
     // The tour points at widgets built above; the overlay is a child of this
     // window and is created after the tree it dims. Step 2 is the lessons panel,
     // which has to be raised before the overlay can measure a visible anchor.

@@ -22,6 +22,25 @@ The status bar is the quickest place to check that the editor and the run agree 
 language: the badge shows what the engine will be asked to run, not what the file
 extension suggested.
 
+### Workspace presets
+
+One IDE, three arrangements of it. The selector in the toolbar — and **View > Workspace** —
+switches between **Essentials**, **Developer** and **Learning** without rebuilding the
+window or losing a document.
+
+| Preset | What it offers |
+| --- | --- |
+| **Essentials** | The editor, the output and graphics, and the compact chrome. The project tree and the advanced panels are away until they are asked for, which is the fresh-install default |
+| **Developer** | The project tree, Variables, Telemetry, Debug, Database, Reference and Assistant |
+| **Learning** | Lessons, the Assistant and the learning dashboard |
+
+The right column keeps every page built; a preset decides which pages are offered. Asking
+for a page by name — a function key, the command palette, `--panel` — brings it back for
+that preset, and the choice is remembered the next time the preset is entered.
+**View > Workspace > Reset Workspace Layout** clears the window layout and the three
+presets' arrangements, and returns to the fresh Essentials default; documents, history,
+theme, preferences and learner progress are not touched.
+
 ### Documents
 
 A document's language comes from its extension. Choosing another language in the toolbar

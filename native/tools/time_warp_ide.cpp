@@ -145,9 +145,17 @@ int main(int argc, char* argv[]) {
     const QCommandLineOption panelOption{
         QStringLiteral("panel"),
         QStringLiteral("Bring this right-column panel to the front: output, "
-                       "variables, telemetry, debug, lessons, classroom or sql."),
+                       "variables, telemetry, debug, lessons, classroom, sql, "
+                       "reference, assistant or learning."),
         QStringLiteral("name")};
     parser.addOption(panelOption);
+
+    const QCommandLineOption workspaceOption{
+        QStringLiteral("workspace"),
+        QStringLiteral("Apply a workspace preset by name (essentials, developer "
+                       "or learning) before the window is shown."),
+        QStringLiteral("name")};
+    parser.addOption(workspaceOption);
 
     const QCommandLineOption themeOption{
         QStringLiteral("theme"),
@@ -288,6 +296,26 @@ int main(int argc, char* argv[]) {
     // geometry to the screen, so the saved position is lost on a display smaller
     // than the one it was saved on.
     window.restoreLayout();
+    if (parser.isSet(workspaceOption)) {
+        // After `restoreLayout()`, so a `--workspace` screenshot is the preset
+        // itself rather than the preset fighting the saved dock state. Applied
+        // for this session only: the preset choice is not recorded, so the next
+        // interactive launch keeps its own preset.
+        const QString wanted = parser.value(workspaceOption).trimmed().toLower();
+        if (wanted == QLatin1String("developer")) {
+            window.applyWorkspacePreset(timewarp::ui::WorkspacePreset::Developer);
+        } else if (wanted == QLatin1String("learning")) {
+            window.applyWorkspacePreset(timewarp::ui::WorkspacePreset::Learning);
+        } else if (wanted == QLatin1String("essentials")) {
+            window.applyWorkspacePreset(timewarp::ui::WorkspacePreset::Essentials);
+        } else {
+            std::fprintf(stderr,
+                         "time_warp_ide: --workspace expects essentials, developer "
+                         "or learning, got \"%s\"\n",
+                         qPrintable(parser.value(workspaceOption)));
+            return 2;
+        }
+    }
 
     // A standalone artifact (`--compile`) carries its program in this
     // executable's tail. When there is one, this process *is* the program: no
@@ -323,7 +351,8 @@ int main(int argc, char* argv[]) {
         if (!window.showPanel(panel)) {
             std::fprintf(stderr,
                          "time_warp_ide: --panel expects output, variables, "
-                         "telemetry, debug, lessons, classroom or sql, got \"%s\"\n",
+                         "telemetry, debug, lessons, classroom, sql, reference, "
+                         "assistant or learning, got \"%s\"\n",
                          qPrintable(panel));
             return 2;
         }

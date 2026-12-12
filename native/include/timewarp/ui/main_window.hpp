@@ -70,6 +70,7 @@
 #include "timewarp/ui/snippets.hpp"
 
 class QAction;
+class QActionGroup;
 class QCloseEvent;
 class QComboBox;
 class QDockWidget;
@@ -108,6 +109,14 @@ class TerminalWidget;
 /// plus CRT values rather than as a parallel display system: there is exactly one
 /// mechanism, and a preset is a named point in it.
 enum class ScreenPreset { Normal, Amber, Green, White };
+
+/// The three workspace presets: one widget tree, three arrangements of it.
+///
+/// A preset is not a copy of the window and not a second set of panels; it is a
+/// name for which right-column pages are offered and whether the project dock is
+/// open. The editor, its documents, the split, breakpoints, outputs and learner
+/// progress are shared and untouched by switching.
+enum class WorkspacePreset { Essentials, Developer, Learning };
 
 class AssistantPanel;
 class ClassroomPanel;
@@ -482,6 +491,42 @@ public:
     /// Applies a workspace deck: `code_focus`, `split_lab`, `graphics_studio` or
     /// `debugger_deck`.
     void selectDeck(const QString& deckId);
+
+    // -- workspace presets ------------------------------------------------
+    //
+    // Essentials, Developer and Learning: three arrangements of the one widget
+    // tree. Switching saves the arrangement being left, applies the arrangement
+    // being entered, and never rebuilds the editor or drops a document.
+
+    /// The preset in force.
+    [[nodiscard]] WorkspacePreset workspacePreset() const noexcept {
+        return workspace_preset_;
+    }
+    /// The settings key, the read-back and the display name for a preset. One
+    /// place for all three, so the toolbar selector, the View menu and the
+    /// loader cannot keep three spellings of the same three words.
+    [[nodiscard]] static QString workspacePresetKey(WorkspacePreset preset);
+    [[nodiscard]] static WorkspacePreset workspacePresetFromKey(const QString& key);
+    [[nodiscard]] static QString workspacePresetName(WorkspacePreset preset);
+    /// Applies and persists a preset. The current arrangement is remembered for
+    /// the preset being left, so switching back restores it.
+    void setWorkspacePreset(WorkspacePreset preset);
+    /// Applies a preset for this session without persisting it. Used by the
+    /// `--workspace` command-line option, so a screenshot run does not write to
+    /// the next interactive launch's settings.
+    void applyWorkspacePreset(WorkspacePreset preset);
+    /// Clears the saved layout -- window, splitters, and every preset's
+    /// arrangement -- and returns to the fresh Essentials default. User files,
+    /// history, theme, preferences and learner progress are not touched.
+    void resetWorkspaceLayout();
+    /// The toolbar's selector, so a test can drive it.
+    [[nodiscard]] QComboBox* workspaceSelector() const noexcept {
+        return workspace_combo_;
+    }
+    /// Whether the right column is offering the page named by its key. False for
+    /// a key that is not a page.
+    [[nodiscard]] bool workspacePanelVisible(const QString& key) const;
+
     /// The command palette (F10, Ctrl+Shift+P).
     void showCommandPalette();
     /// The keyboard reference (F1, Shift+F1).
@@ -713,6 +758,24 @@ private:
     void buildToolBar();
     void buildStatusBar();
     void buildDocks();
+
+    /// Reads the saved workspace preset and applies it, or falls back to the
+    /// fresh Essentials default when nothing has been saved. Called once, at
+    /// construction, after the widget tree exists and before the window is shown.
+    void loadWorkspacePreset();
+    /// Applies a preset's right-column page offers: the saved list for that
+    /// preset, or its built-in default when the user has not adjusted it.
+    void applyWorkspaceTabVisibility(WorkspacePreset preset);
+    /// Applies a preset's project-dock visibility, from its saved value or the
+    /// built-in default.
+    void applyWorkspaceDockVisibility(WorkspacePreset preset);
+    /// Applies a preset's own splitter positions, when it has any.
+    void applyWorkspaceSplitters(WorkspacePreset preset);
+    /// Writes the active preset's current arrangement -- offered pages, project
+    /// dock, splitter positions -- so the next entry into it restores them.
+    void saveWorkspaceSnapshot() const;
+    /// Keeps the toolbar selector and the View menu ticks in step with the preset.
+    void updateWorkspaceSelector();
 
     /// The View menu's theme submenu: one checkable entry per theme.
     void buildThemeMenu(QMenu* view);
@@ -1088,6 +1151,14 @@ private:
 
     // -- toolbar ----------------------------------------------------------
     QComboBox* language_combo_ = nullptr;
+    /// The workspace preset selector, beside the language selector.
+    QComboBox* workspace_combo_ = nullptr;
+    /// The View > Workspace entries, one per preset, kept as a group so the tick
+    /// is exclusive and can be moved when something other than the menu switches.
+    QActionGroup* workspace_action_group_ = nullptr;
+    /// The preset in force. `Essentials` until the saved value or a user choice
+    /// says otherwise.
+    WorkspacePreset workspace_preset_ = WorkspacePreset::Essentials;
 
     // -- execution --------------------------------------------------------
     TurtleCanvas* turtle_canvas_ = nullptr;

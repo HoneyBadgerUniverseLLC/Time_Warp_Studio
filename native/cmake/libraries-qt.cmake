@@ -516,6 +516,7 @@ if(TIME_WARP_QT_FOUND)
             src/ui/main_window_data.cpp
             src/ui/main_window_session.cpp
             src/ui/main_window_panels.cpp
+            src/ui/main_window_workspace.cpp
             src/ui/main_window_run.cpp
             src/ui/outline.cpp
             src/ui/panels_status.cpp
@@ -827,6 +828,7 @@ if(TIME_WARP_QT_FOUND)
                 tests/ui_layout_run_tests.cpp
                 tests/ui_layout_shell_tests.cpp
                 tests/ui_layout_turtle_tests.cpp
+                tests/ui_layout_workspace_tests.cpp
             )
             target_link_libraries(ui_layout_tests PRIVATE timewarp::ui)
             target_include_directories(ui_layout_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
