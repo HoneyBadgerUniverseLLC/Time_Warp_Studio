@@ -108,6 +108,12 @@ void MainWindow::buildMenuBar() {
     QMenu* file = bar->addMenu(tr("&File"));
     file->setObjectName(QStringLiteral("fileMenu"));
     add(file, tr("&New"), QKeySequence::New, [this] { newFile(); });
+    // A skeleton rather than a blank page, from the same catalogue Edit > Insert
+    // Snippet uses; Ctrl+Alt+N, which no other action claims.
+    add(file, tr("New from &Template..."),
+        timewarp::core::keySequence(Qt::CTRL | Qt::ALT, Qt::Key_N),
+        [this] { newFromTemplate(); })
+        ->setObjectName(QStringLiteral("newFromTemplateAction"));
     add(file, tr("&Open..."), QKeySequence::Open, [this] { openFileDialog(); });
     // Rebuilt every time it is opened, from settings: a list built once would be
     // the files that were recent when the window was created.

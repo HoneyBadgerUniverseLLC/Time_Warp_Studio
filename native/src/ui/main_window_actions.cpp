@@ -678,6 +678,41 @@ void MainWindow::insertSnippet() {
     applySnippet(dialog.chosen());
 }
 
+void MainWindow::newFromTemplate() {
+    QString error;
+    const QList<Snippet> snippets = loadSnippets(&error);
+    if (snippets.isEmpty()) {
+        setExecutionState(tr("ready"),
+                          error.isEmpty() ? tr("No snippets are installed.") : error);
+        return;
+    }
+    SnippetDialog dialog{this};
+    dialog.setSnippets(snippets);
+    // The picker opens on the document in front, so a learner who is in Logo
+    // sees Logo skeletons first rather than the whole catalogue.
+    if (const CodeEditor* editor = currentEditor()) {
+        dialog.setLanguage(languageOf(editor));
+    }
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const Snippet chosen = dialog.chosen();
+    if (chosen.body.isEmpty()) {
+        return;
+    }
+    // A template is a whole-program skeleton in a fresh document, resolved with
+    // no selection and the caret where the catalogue places it.
+    const SnippetInsertion insertion = resolveSnippet(chosen.body, QString{});
+    CodeEditor* editor = openSourceDocument(settingsKey(chosen.language), insertion.text,
+                                            chosen.name);
+    if (editor != nullptr) {
+        QTextCursor placed = editor->textCursor();
+        placed.setPosition(insertion.caret);
+        editor->setTextCursor(placed);
+    }
+    setExecutionState(tr("ready"), tr("New document from \u201C%1\u201D").arg(chosen.name));
+}
+
 void MainWindow::applySnippet(const Snippet& snippet) {
     CodeEditor* editor = currentEditor();
     if (editor == nullptr || snippet.body.isEmpty()) {

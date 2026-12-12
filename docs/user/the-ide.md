@@ -28,6 +28,10 @@ A document's language comes from its extension. Choosing another language in the
 records an override on that document, so selecting REXX for a file called `thing.txt` is
 not undone the next time the badges refresh.
 
+**File > New from Template…** (`Ctrl+Alt+N`) opens a new document from a skeleton rather
+than a blank page: the same catalogue **Edit > Insert Snippet** uses, filtered to the
+language in front.
+
 Everything that acts on a set of documents covers both panes: a document in the split is
 unsaved work like any other, so it carries the same unsaved marker, is snapshotted by
 autosave, is asked about when the window closes, and is raised rather than opened a
@@ -429,6 +433,8 @@ directory, which is how the tests avoid touching a real learner's files.
 | `F2`, `F3`, `Shift+F3` | Save, find next, find previous |
 | `Ctrl+F`, `Ctrl+H`, `Ctrl+L`, `Ctrl+Shift+F` | Find, replace, go to line, find in files |
 | `Ctrl+I` | Format code |
+| `Ctrl+Alt+N` | New from template |
+| `Ctrl+Shift+A`, `Ctrl+Shift+E`, `Ctrl+Shift+X`, `Ctrl+Shift+S` | Analyze, explain, explain error, suggest improvement |
 | `Ctrl+E`, `Ctrl+P` | Export the drawing, print the code |
 | `Ctrl+Shift+I` | Insert a snippet |
 | `Ctrl+Alt+V` | Version history |

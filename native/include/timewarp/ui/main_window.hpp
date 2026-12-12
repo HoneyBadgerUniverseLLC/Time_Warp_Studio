@@ -894,6 +894,10 @@ private:
     void applyAssistantSuggestion(int line, int column, int length,
                                   const QString& replacement);
 
+    /// Opens the snippet catalogue and creates a new document from the chosen
+    /// skeleton, rather than inserting into the document in front.
+    void newFromTemplate();
+
     // -- Learning Mode -----------------------------------------------------
     /// Builds the optional dashboard page and loads the store beside progress.
     void buildLearning();

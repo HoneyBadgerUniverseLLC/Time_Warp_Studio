@@ -88,7 +88,7 @@ Linux workspace; the Mac numbers above are host-relative.
 | Tutorial system | v1.0.0 `features/tutorial_system.py` | step lists and saved progress | lessons, curriculum and `time_warp_teach` | Retain | the native curriculum is the tested replacement | n/a | `make teach-check` | evidence |
 | Daily challenges | v1.0.0 `initialize_daily_challenges` | rotating pool | none | Defer | not evidenced as useful; scheduled only if a later pass shows demand | as above | — | evidence |
 | Leaderboard / social | v1.0.0 `get_leaderboard` | ranking output | none | Retire | learner privacy: no online rankings or shared identifiers | n/a | — | evidence |
-| Learning analytics | v14.0.0 `learning_analytics.py` | concept mastery and error patterns | classroom and progress data | Defer, milestone D | a local learner summary is the evidenced part; the rest is speculative | AGPLv3 (v14 tree) | fixture tests if restored | evidence |
+| Local learner summary | v14.0.0 `learning_analytics.py` | concept mastery and error patterns | classroom and progress data | Restore, milestone C | the Learning page is the evidenced summary; analytics beyond it is speculative | AGPLv3 (v14 tree) | `learning_tests` | done |
 
 ### Developer workflow
 
@@ -96,8 +96,8 @@ Linux workspace; the Mac numbers above are host-relative.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Code auditor | v14.0.0 `code_auditor.py` | security/perf/maintainability report classes | native lint is the build; no audit panel | Retire | a "security" report over an in-process interpreter would be theatre; the safety boundaries are in the engines | AGPLv3 (v14 tree) | — | evidence |
 | Refactoring engine | v14.0.0 `refactoring.py` | suggestion types and smells | formatter, completion, lint | Defer | covered by milestone B suggestions; deeper refactors need a decision about preview mechanics | as above | — | evidence |
-| Project templates | v14.0.0 `project_templates.py` | template library dataclasses | none in native | Restore, milestone D | an evidenced gap: a new program should start from a skeleton, not a blank file | as above | fixture + UI test | planned |
-| Language comparator | v14.0.0 `language_comparator.py` | side-by-side execution pairs | none in native | Defer, milestone D | safe cross-language example comparison only, after templates | as above | fixture test | evidence |
+| Project templates | v14.0.0 `project_templates.py` | template library dataclasses | none in native | Restore, milestone D | an evidenced gap: a new program should start from a skeleton, not a blank file | as above | `ui_layout_tests` (menu wired); the picker and resolver are the snippet suite's | done |
+| Language comparator | v14.0.0 `language_comparator.py` | side-by-side execution pairs | none in native | Defer, milestone D | safe cross-language example comparison only, after templates; no evidenced demand yet | as above | — | evidence |
 | Reference search | v14.0.0 `reference_search.py` | offline docs/examples index | Reference panel and Help browser | Retain | the native Reference panel is the tested replacement | n/a | `help_browser_tests` | evidence |
 | Theme editor | v14.0.0 `theme_editor.py` | theme mutation UI | 35 themes as data, no editor | Retire | a theme is a palette record, edited as data; a live editor invites a stylesheet back | n/a | `ui_layout_tests` pins the table | evidence |
 | Plugin system / marketplace / cloud / collaboration | v14.0.0 `plugin_system.py` and neighbours | module presence only | none | Retire | abandoned stubs; the automation API is the sanctioned extension point | n/a | `make tree-check` | evidence |
