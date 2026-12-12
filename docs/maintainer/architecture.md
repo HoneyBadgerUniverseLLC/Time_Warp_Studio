@@ -1,6 +1,6 @@
 # Architecture
 
-## Time Warp Studio v33.0.0 — System design
+## Time Warp Studio v34.0.0 — System design
 
 The application is one process on Linux, or the same process compiled to WebAssembly
 for a browser. Ten interpreters, the Qt 6 window that drives them, the lesson
@@ -9,7 +9,7 @@ process. Nothing crosses a process boundary
 to run a program, and there is no interpreter anywhere in the tree: the Python reference
 the ports were judged against was deleted, and what remains of it is a recorded corpus.
 
-The Studio 34 development branch adds workspace presets in
+The Studio 34 branch adds workspace presets in
 `native/src/ui/main_window_workspace.cpp`, a local rule-based assistant in
 `native/src/ui/assistant.cpp`, and learning state in
 `native/src/lessons/learning.cpp`. The presets change panel visibility and saved

@@ -8,7 +8,7 @@ inside the application: the Help pane is built from the headings and tables belo
 listed here is a page you can read from inside the application, and one that is not listed is a
 page the Help pane does not know about.
 
-This manual follows the development tree. Studio 34 features are not part of the published 33.0.0 release; see [release readiness](../RELEASE_READINESS.md).
+This manual describes Studio 34. For release qualification see [release readiness](../RELEASE_READINESS.md).
 
 The set is organised by who is reading: the four audiences want different things from
 the same application.

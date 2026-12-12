@@ -1,7 +1,7 @@
 # Studio 34 release readiness
 
 Status as of December 12, 2026: local development candidate, not released.
-The published release and the current VERSION file remain at 33.0.0.
+The candidate VERSION is 34.0.0. At preparation, 33.0.0 was the latest published release.
 
 ## Implemented
 
@@ -36,7 +36,7 @@ at baseline and remain unresolved. See the [UI refinement report](docs/maintaine
 - [ ] Resolve or document the outstanding host assertions with evidence.
 - [ ] Full release CI, sanitizer builds and WebAssembly verification.
 - [ ] Independently install and smoke-test distribution artifacts.
-- [ ] Update VERSION and release history only when approved.
+- [x] Update VERSION and release history after owner approval.
 - [ ] Publish the qualified release.
 
 The older 32.0.0 transition record remains in Git history and the

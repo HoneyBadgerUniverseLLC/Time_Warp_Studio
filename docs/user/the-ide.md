@@ -1,8 +1,7 @@
 # The IDE
 
-This manual follows the Studio 34 development branch. Workspace presets, the
-restored Code Assistant, Learning mode and templates are not in the published
-33.0.0 release.
+This manual describes Studio 34, including workspace presets, the restored
+Code Assistant, Learning mode and templates.
 
 This is the manual for the window: documents, projects, the REPL bar, debugging, SQL,
 the embedded terminal and appearance. The commands a language understands live in the

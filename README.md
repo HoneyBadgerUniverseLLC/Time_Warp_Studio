@@ -6,15 +6,15 @@ A programming environment for ten classic languages: BASIC, Logo, PILOT, FOCAL, 
 
 Native C++20 and Qt 6, with an editor, debugger, turtle graphics, interactive lessons and executable generation. Linux (x86-64 and ARM64) is the supported desktop target; a WebAssembly edition runs in a browser.
 
-[![Version](https://img.shields.io/badge/Version-33.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
+[![Version](https://img.shields.io/badge/Version-34.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
 
 [Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
-## Studio 34 development
+## What is new in Studio 34
 
-The next version brings back the offline Code Assistant, optional Learning mode and new-from-template workflow. The native IDE has three workspace presets: Essentials, Developer and Learning. All use the same editor and engines.
+Studio 34 brings back the offline Code Assistant, optional Learning mode and new-from-template workflow. The native IDE has three workspace presets: Essentials, Developer and Learning. All use the same editor and engines.
 
-These changes are in development, not in the published 33.0.0 release. See the [Studio 34 status](RELEASE_READINESS.md) and [IDE guide](docs/user/the-ide.md).
+For qualification and release status, see the [Studio 34 status](RELEASE_READINESS.md) and [IDE guide](docs/user/the-ide.md).
 
 ## Install
 
@@ -26,7 +26,7 @@ Download a package for your Linux distribution and architecture from the release
 | Fedora, RHEL, openSUSE | `.rpm` |
 | Other Linux distributions | Architecture-specific tarball |
 
-The 33.0.0 release also lists x86-64 AppImage and Flatpak assets. Their presence does not establish runtime qualification. See [getting started](docs/user/getting-started.md) for installation and build instructions.
+The release page lists available assets, including any x86-64 AppImage and Flatpak packages. See [getting started](docs/user/getting-started.md) for installation and build instructions.
 
 Snap packaging and the automatic update check are not available. See the [roadmap](docs/maintainer/roadmap.md).
 

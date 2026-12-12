@@ -101,20 +101,20 @@ Two companion commands sit at the repository root:
 
 ---
 
-## Choose a workspace (Studio 34 development)
+## Choose a workspace (Studio 34)
 
 A fresh profile opens in Essentials. Choose Developer for the project tree and
 debugging panels, or Learning for lessons and the optional dashboard. Switch
 using the toolbar or **View > Workspace**; open documents stay in place.
 For a starter program, use **File > New from Template**.
 
-The development build also accepts:
+Studio 34 also accepts:
 
 ```bash
 ./run.sh --workspace learning
 ```
 
-These options are not part of the published 33.0.0 release.
+These options require Studio 34 or newer.
 
 ## Your first program
 

@@ -76,7 +76,7 @@ renaming the file.
 
 **What are the Studio 34 workspace presets?** Essentials keeps the editor and output
 in view, Developer offers advanced tools, and Learning offers lessons and the
-optional dashboard. The presets are in development; see [the IDE](the-ide.md).
+optional dashboard. The presets require Studio 34; see [the IDE](the-ide.md).
 
 **Does the Code Assistant use an online AI service?** No. The Studio 34 assistant
 uses local rules and the existing checker. It explains and suggests changes;
