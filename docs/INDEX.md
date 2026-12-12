@@ -68,6 +68,8 @@ work.
 | [Centerpiece polish plan](maintainer/centerpiece-plan.md) | Prioritized reliability, usability, learning and distribution work |
 | [Roadmap](maintainer/roadmap.md) | What is built, what is deliberately not, and what is known to be wrong |
 | [Enhancement report](maintainer/enhancement-report.md) | The refinement pass: what was verified, the known limitations, and the remaining roadmap |
+| [Feature parity ledger](maintainer/feature-parity-ledger.md) | The standing record of every historical feature: evidence, decision, and acceptance test |
+| [Historical source inventory](maintainer/historical-source-inventory.md) | Where the historical editions live, their checksums, and what was verified |
 | [Migration guide](maintainer/migration.md) | The 32.0.0 rename: what changed, what was kept as a compatibility identifier, and where the machines went |
 | [Release](maintainer/release.md) | The version, the procedure, and what a release contains |
 | [WebAssembly](maintainer/wasm.md) | The browser build: the target, the page, the storage, and the workflow |

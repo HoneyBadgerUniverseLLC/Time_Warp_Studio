@@ -202,7 +202,8 @@ fails the build rather than travelling. `make lint` is kept as the name for that
 so; `make lint-md` is the Markdown rules over every tracked file.
 
 There is no second language to lint: `native/tools/docs` is C++, and `make tree-check` fails
-if a `.py` file or a Python tool's configuration file comes back.
+if a `.py` file or a Python tool's configuration file comes back outside the independent
+Classic edition under `editions/`.
 
 The commit-time hook is `detect-secrets`. It stops a credential reaching GitHub and compares
 against `.secrets.baseline`, so it reports only what is added after the baseline was taken.

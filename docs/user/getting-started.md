@@ -38,7 +38,8 @@ Code** and **File > Print Drawing** rather than leaving dead entries.
 
 Nothing here needs an interpreter. All ten languages, the lesson check, the classroom and
 every validation gate are C++ compiled from this tree, and `make tree-check` fails if a
-`.py` file or a Python tool's configuration file reappears.
+`.py` file or a Python tool's configuration file reappears outside the independent Classic
+edition under `editions/`.
 
 ---
 
@@ -167,7 +168,7 @@ make command-matrix                                 # one row per command
 make repl-matrix                                    # the same rows through the REPL
 ./native/build/time_warp_teach validate             # every lesson solution and starter
 make doc-links doc-claims                           # the guides
-make tree-check                                     # no Python in the tree
+make tree-check                                     # no Python outside editions/
 ```
 
 All of them must pass before a change is worth committing. The full set, including the
