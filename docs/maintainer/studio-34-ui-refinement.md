@@ -92,13 +92,13 @@ raise a page now reveal it when a preset had put it away:
 ## Screenshots
 
 Captured on the development host with the offscreen platform and isolated
-`TIME_WARP_DATA_DIR` profiles. Local paths, not committed:
+`TIME_WARP_DATA_DIR` profiles. The captured screenshots are included here as development-host evidence:
 
-- `native/build/ui-refinement/essentials-light.png` — fresh default, light theme
-- `native/build/ui-refinement/developer-light.png` — Developer, light theme
-- `native/build/ui-refinement/learning-light.png` — Learning, light theme
-- `native/build/ui-refinement/essentials-dark.png` — Essentials, Dracula theme
-- `native/build/ui-refinement/essentials-narrow.png` — Essentials at 900×600
+- [essentials-light.png](screenshots/studio-34/essentials-light.png) — fresh default, light theme
+- [developer-light.png](screenshots/studio-34/developer-light.png) — Developer, light theme
+- [learning-light.png](screenshots/studio-34/learning-light.png) — Learning, light theme
+- [essentials-dark.png](screenshots/studio-34/essentials-dark.png) — Essentials, Dracula theme
+- [essentials-narrow.png](screenshots/studio-34/essentials-narrow.png) — Essentials at 900×600
 
 Reviewed for clipping, spacing, contrast and visual noise: the Essentials editor
 is the visual centre with no project dock and one offered page; Developer adds
