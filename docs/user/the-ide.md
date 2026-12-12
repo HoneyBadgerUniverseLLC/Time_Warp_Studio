@@ -316,6 +316,29 @@ The assistant works on every language. It is a set of rules over the text, not a
 claim about what the program means: the reference remains the authority on each
 command.
 
+## Learning mode
+
+The **Learning** page is an optional, quiet dashboard over the work the lessons
+have already verified. It is off until it is turned on, and nothing on it nags,
+notifies or keeps a streak.
+
+- **Points** come only from finished work: ten for each completed lesson, plus
+  the points on a challenge. Repeating a lesson or a challenge earns nothing
+  twice.
+- **Badges** are earned milestones — first lesson, five lessons, first challenge,
+  one badge per adapted challenge, and a polyglot badge for three languages.
+- **Challenges** are the historical exercises re-spelled in the syntax the
+  engines run: the calculator, the greeting, the square, the star, the
+  countdown and the Hello, World! golf. **Try it** opens the starter in a new
+  document; **Check** runs the document in front through the same verifier the
+  lessons use and records a pass.
+
+**Reset** clears the points, badges and challenges on this machine — the lesson
+progress itself is untouched. **Export** writes the dashboard as a JSON file.
+The store lives beside the lesson progress file, so an old progress file keeps
+working, and a learning file that cannot be read is recovered from rather than
+shown.
+
 ## SQL and the Database panel
 
 The application embeds SQLite. The **Database** panel opens or creates a file, lists its tables,

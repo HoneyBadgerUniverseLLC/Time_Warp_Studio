@@ -243,11 +243,13 @@ if(TIME_WARP_QT_FOUND)
     add_library(timewarp_lessons
         src/lessons/classroom.cpp
         src/lessons/curriculum.cpp
+        src/lessons/learning.cpp
         src/lessons/progress.cpp
         src/lessons/plans.cpp
         src/lessons/verify.cpp
         include/timewarp/lessons/classroom.hpp
         include/timewarp/lessons/curriculum.hpp
+        include/timewarp/lessons/learning.hpp
         include/timewarp/lessons/plans.hpp
         include/timewarp/lessons/progress.hpp
         include/timewarp/lessons/verify.hpp
@@ -286,6 +288,13 @@ if(TIME_WARP_QT_FOUND)
         target_include_directories(classroom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
         timewarp_enable_warnings(classroom_tests)
         add_test(NAME classroom_tests COMMAND classroom_tests)
+
+        # Learning Mode: the store is pure, and the panel needs a QApplication.
+        add_executable(learning_tests tests/learning_tests.cpp)
+        target_link_libraries(learning_tests PRIVATE timewarp::lessons timewarp::ui)
+        target_include_directories(learning_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+        timewarp_enable_warnings(learning_tests)
+        add_test(NAME learning_tests COMMAND learning_tests)
     endif()
 
     # The learner's command, from the same library the panel uses.
@@ -497,6 +506,7 @@ if(TIME_WARP_QT_FOUND)
             src/ui/gif_encoder.cpp
             src/ui/help_browser.cpp
             src/ui/icons.cpp
+            src/ui/learning_panel.cpp
             src/ui/lint.cpp
             src/ui/main_window_construction.cpp
             src/ui/main_window_menus.cpp
@@ -548,6 +558,7 @@ if(TIME_WARP_QT_FOUND)
             include/timewarp/ui/find_in_files.hpp
             include/timewarp/ui/help_browser.hpp
             include/timewarp/ui/icons.hpp
+            include/timewarp/ui/learning_panel.hpp
             include/timewarp/ui/gallery.hpp
             include/timewarp/ui/notebook.hpp
             include/timewarp/ui/notebook_window.hpp

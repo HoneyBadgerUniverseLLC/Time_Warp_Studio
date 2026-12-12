@@ -51,6 +51,7 @@ enum class Glyph {
     Database,
     Reference,
     Assistant,
+    Learning,
     Notebook,
     Gallery,
     Folder,

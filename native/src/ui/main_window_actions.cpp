@@ -3,6 +3,7 @@
 #include "main_window_internal.hpp"
 
 #include "timewarp/ui/assistant_panel.hpp"
+#include "timewarp/ui/learning_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
 #include "timewarp/lang/executor.hpp"
@@ -816,6 +817,91 @@ void MainWindow::applyAssistantSuggestion(int line, int column, int length,
     // The document changed, so the report it was based on is stale. Re-run the
     // same task over the new text so Apply never leaves a preview for old code.
     runAssistantTask(assistant_panel_->task());
+}
+
+void MainWindow::checkLearningChallenge(const QString& challenge_id) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr) {
+        statusBar()->showMessage(tr("Open a document with your program first."),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    const std::vector<timewarp::lessons::Challenge>& challenges =
+        learning_store_.challenges();
+    const auto found = std::find_if(challenges.begin(), challenges.end(),
+                                    [&](const timewarp::lessons::Challenge& challenge) {
+                                        return challenge.id == challenge_id.toStdString();
+                                    });
+    if (found == challenges.end()) {
+        return;
+    }
+    const timewarp::lessons::VerifyResult result = timewarp::lessons::verify_checkpoint(
+        found->checkpoint, found->language, editor->toPlainText().toStdString());
+    if (result.passed) {
+        const bool newly =
+            learning_store_.record_challenge_completed(found->id);
+        statusBar()->showMessage(
+            newly ? tr("Challenge completed: %1").arg(QString::fromStdString(found->title))
+                  : tr("Already completed: %1").arg(QString::fromStdString(found->title)),
+            kStatusMessageMilliseconds);
+    } else {
+        statusBar()->showMessage(
+            tr("Not yet: %1").arg(QString::fromStdString(result.message)),
+            kStatusMessageMilliseconds);
+    }
+    if (learning_panel_ != nullptr) {
+        learning_panel_->refresh();
+    }
+}
+
+void MainWindow::openLearningChallenge(const QString& challenge_id) {
+    const std::vector<timewarp::lessons::Challenge>& challenges =
+        learning_store_.challenges();
+    const auto found = std::find_if(challenges.begin(), challenges.end(),
+                                    [&](const timewarp::lessons::Challenge& challenge) {
+                                        return challenge.id == challenge_id.toStdString();
+                                    });
+    if (found == challenges.end()) {
+        return;
+    }
+    openLessonCode(QString::fromUtf8(timewarp::lang::key(found->language)),
+                   QString::fromStdString(found->checkpoint.starter_code),
+                   QString::fromStdString(found->title));
+}
+
+void MainWindow::resetLearning() {
+    if (learning_panel_ == nullptr) {
+        return;
+    }
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, tr("Reset learning mode"),
+        tr("Clear the points, badges and challenges earned on this machine? The "
+           "lessons themselves are not changed."));
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+    learning_store_.reset();
+    learning_panel_->refresh();
+    statusBar()->showMessage(tr("Learning mode was reset."), kStatusMessageMilliseconds);
+}
+
+void MainWindow::exportLearning() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export learning"), QStringLiteral("learning.json"),
+        tr("JSON (*.json)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file{path};
+    if (!file.open(QIODevice::WriteOnly)) {
+        statusBar()->showMessage(tr("Could not write %1").arg(path),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    file.write(learning_store_.export_json().toUtf8());
+    file.close();
+    statusBar()->showMessage(tr("Learning exported to %1").arg(path),
+                             kStatusMessageMilliseconds);
 }
 
 void MainWindow::goToLinePrompt() {

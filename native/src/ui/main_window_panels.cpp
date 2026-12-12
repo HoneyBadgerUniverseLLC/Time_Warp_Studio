@@ -10,6 +10,7 @@
 
 #include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/icons.hpp"
+#include "timewarp/ui/learning_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
 #include "timewarp/ui/desktop_notification.hpp"
@@ -96,6 +97,7 @@ constexpr PanelEntry kPanelTable[] = {
     {"output", 0},   {"variables", 1}, {"telemetry", 2},
     {"debug", 3},    {"lessons", 4},   {"classroom", 5},
     {"sql", 6},      {"reference", 7}, {"assistant", 8},
+    {"learning", 9},
 };
 
 }  // namespace
@@ -270,6 +272,15 @@ void MainWindow::requestLessonCheck(const QString& lesson, int checkpoint) {
         lesson_panel_->setChecked(lesson, checkpoint, result.passed,
                                   QString::fromStdString(result.message), completed,
                                   finished, total);
+    }
+    // Learning Mode credit: a lesson that has just passed and is now complete is
+    // the accomplishment. `record_lesson_completed` is idempotent, so re-running
+    // the same checkpoint cannot earn the points twice.
+    if (result.passed && completed) {
+        static_cast<void>(learning_store_.record_lesson_completed(lesson.toStdString()));
+        if (learning_panel_ != nullptr) {
+            learning_panel_->refresh();
+        }
     }
 }
 
@@ -823,6 +834,29 @@ void MainWindow::buildAssistant() {
     connect(assistant_panel_, &AssistantPanel::applyRequested, this,
             &MainWindow::applyAssistantSuggestion);
     connect(assistant_panel_, &AssistantPanel::statusMessage, this,
+            [this](const QString& message) {
+                statusBar()->showMessage(message, kStatusMessageMilliseconds);
+            });
+}
+
+void MainWindow::buildLearning() {
+    learning_panel_ = new LearningPanel{right_tabs_};
+    right_tabs_->addTab(learning_panel_, icons::glyph(icons::Glyph::Learning),
+                        tr("Learning"));
+    // The store lives beside the progress file, so a learner's place and their
+    // badges survive together. A corrupt learning file is recovered from, not
+    // thrown at the learner.
+    static_cast<void>(learning_store_.load_default());
+    learning_panel_->setStore(&learning_store_);
+    connect(learning_panel_, &LearningPanel::checkChallengeRequested, this,
+            &MainWindow::checkLearningChallenge);
+    connect(learning_panel_, &LearningPanel::openChallengeRequested, this,
+            &MainWindow::openLearningChallenge);
+    connect(learning_panel_, &LearningPanel::resetRequested, this,
+            &MainWindow::resetLearning);
+    connect(learning_panel_, &LearningPanel::exportRequested, this,
+            &MainWindow::exportLearning);
+    connect(learning_panel_, &LearningPanel::statusMessage, this,
             [this](const QString& message) {
                 statusBar()->showMessage(message, kStatusMessageMilliseconds);
             });

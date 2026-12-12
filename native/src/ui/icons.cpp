@@ -321,6 +321,24 @@ void draw(Glyph id, QPainter& painter, const QColor& tint) {
             stroke(painter, line(9.8, 10.2, 9.2, 12.4));
             break;
         }
+        // A five-pointed star: learning mode's badge, drawn rather than borrowed
+        // from an emoji font so it follows the palette like every other glyph.
+        case Glyph::Learning: {
+            QPainterPath star;
+            star.moveTo(8.0, 2.6);
+            star.lineTo(9.6, 6.2);
+            star.lineTo(13.4, 6.6);
+            star.lineTo(10.6, 9.3);
+            star.lineTo(11.4, 13.0);
+            star.lineTo(8.0, 11.0);
+            star.lineTo(4.6, 13.0);
+            star.lineTo(5.4, 9.3);
+            star.lineTo(2.6, 6.6);
+            star.lineTo(6.4, 6.2);
+            star.closeSubpath();
+            stroke(painter, star);
+            break;
+        }
         case Glyph::Notebook: {
             stroke(painter, rounded_rect(3.0, 2.8, 10.0, 10.4, 1.4));
             stroke(painter, line(6.0, 2.8, 6.0, 13.2));
