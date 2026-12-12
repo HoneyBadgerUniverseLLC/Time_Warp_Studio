@@ -345,6 +345,33 @@ void MainWindow::buildMenuBar() {
         [this] { showPreferences(); })
         ->setObjectName(QStringLiteral("preferencesMenuAction"));
 
+    // -- Tools ------------------------------------------------------------
+    // The offline Code Assistant. Every entry runs a pure analysis over the
+    // document in front; none of them runs the program, so a menu item here can
+    // never execute what it is only reading.
+    QMenu* tools = bar->addMenu(tr("&Tools"));
+    tools->setObjectName(QStringLiteral("toolsMenu"));
+    add(tools, tr("&Analyze Code"), timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_A),
+        [this] { runAssistantTask(AssistantTask::Analyze); })
+        ->setObjectName(QStringLiteral("analyzeCodeAction"));
+    add(tools, tr("&Explain Code"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_E),
+        [this] { runAssistantTask(AssistantTask::Explain); })
+        ->setObjectName(QStringLiteral("explainCodeAction"));
+    add(tools, tr("Explain &Error"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_X),
+        [this] { runAssistantTask(AssistantTask::ExplainError); })
+        ->setObjectName(QStringLiteral("explainErrorAction"));
+    add(tools, tr("Suggest &Improvement"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_S),
+        [this] { runAssistantTask(AssistantTask::Suggest); })
+        ->setObjectName(QStringLiteral("suggestImprovementAction"));
+    tools->addSeparator();
+    add(tools, tr("Show &Assistant"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_T),
+        [this] { static_cast<void>(showPanel(QStringLiteral("assistant"))); })
+        ->setObjectName(QStringLiteral("showAssistantAction"));
+
     // -- Run --------------------------------------------------------------
     QMenu* run = bar->addMenu(tr("&Run"));
     run->setObjectName(QStringLiteral("runMenu"));

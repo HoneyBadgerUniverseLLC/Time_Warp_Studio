@@ -23,9 +23,10 @@ Analyze Code; every other feature is unqualified until tested.
 | `features/gamification.py` | `4487cbbaea5ad47bcb7c4af37fdb864299e5b2c309138176865439827893e7ef` | XP, 22 achievements, challenges, daily activities |
 | `features/tutorial_system.py` | `585296d612ae95d54322535520e224a7bcd0b3c66be50fbb09833e9801222956` | tutorial steps, validation and saved progress |
 
-The 1.0.0 tree has no root license file. The v1.1 tree in the next row carries
-`docs/LICENSE` (MIT, copyright 2024 TimeWarp IDE Development Team), so the v1.x
-line is treated as MIT for planning and verified before any source is reused.
+The 1.0.0 tree has no root license file. The v1.1 tree in the next row carries a
+docs/LICENSE file (MIT, copyright 2024 TimeWarp IDE Development Team), so the
+v1.x line is treated as MIT for planning and verified before any source is
+reused.
 
 ## JAMES IDE and the v1.x tags
 

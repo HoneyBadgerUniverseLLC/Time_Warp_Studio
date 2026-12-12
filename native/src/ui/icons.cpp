@@ -306,6 +306,21 @@ void draw(Glyph id, QPainter& painter, const QColor& tint) {
             stroke(painter, line(8.2, 8.0, 10.6, 8.0));
             break;
         }
+        // A lightbulb: the assistant sheds light on a program, offline and
+        // without pretending to be anything brighter than the rules it runs.
+        case Glyph::Assistant: {
+            QPainterPath bulb;
+            bulb.addEllipse(QPointF{8.0, 6.4}, 3.4, 3.4);
+            stroke(painter, bulb);
+            stroke(painter, line(8.0, 2.6, 8.0, 3.0));
+            stroke(painter, line(5.2, 5.2, 6.2, 6.2));
+            stroke(painter, line(10.8, 5.2, 9.8, 6.2));
+            stroke(painter, line(6.2, 10.2, 9.8, 10.2));
+            stroke(painter, line(6.8, 12.4, 9.2, 12.4));
+            stroke(painter, line(6.2, 10.2, 6.8, 12.4));
+            stroke(painter, line(9.8, 10.2, 9.2, 12.4));
+            break;
+        }
         case Glyph::Notebook: {
             stroke(painter, rounded_rect(3.0, 2.8, 10.0, 10.4, 1.4));
             stroke(painter, line(6.0, 2.8, 6.0, 13.2));

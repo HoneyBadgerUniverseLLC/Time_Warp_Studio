@@ -63,6 +63,10 @@ struct Diagnostic {
     /// Stable id, e.g. `"basic.for-without-next"`. Used by tests, and by anybody
     /// who wants to waive one rule.
     QString rule;
+    /// The word the checker would use instead, when it knows one. Empty when the
+    /// finding carries no inline fix; the Code Assistant's suggestions read it
+    /// rather than parsing `message`.
+    QString suggestion;
 };
 
 /// Checks `text` as `language`.

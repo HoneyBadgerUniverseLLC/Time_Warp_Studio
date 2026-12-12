@@ -2,11 +2,13 @@
 
 #include "main_window_internal.hpp"
 
+#include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
 #include "timewarp/lang/executor.hpp"
 #include "timewarp/lang/watch.hpp"
 #include "timewarp/ui/browser_bridge.hpp"
+#include "timewarp/ui/console.hpp"
 #include "timewarp/ui/native_runner.hpp"
 
 #include <QAction>
@@ -766,6 +768,54 @@ void MainWindow::formatCurrentDocument() {
         editor->setTextCursor(restored);
     }
     setExecutionState(tr("ready"), outcome.message);
+}
+
+void MainWindow::runAssistantTask(AssistantTask task) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr || assistant_panel_ == nullptr) {
+        statusBar()->showMessage(tr("Open a document to analyze it."),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    QString text = editor->toPlainText();
+    if (task == AssistantTask::ExplainError) {
+        // The most recent line the engine reported as a failure, so the menu
+        // explains the error the user just saw rather than asking them to retype
+        // it. A plain-text error is read as-is when the console is empty.
+        for (auto it = console_log_.crbegin(); it != console_log_.crend(); ++it) {
+            if (isConsoleError(*it)) {
+                text = *it;
+                break;
+            }
+        }
+    }
+    assistant_panel_->setContext(languageOf(editor), text);
+    static_cast<void>(showPanel(QStringLiteral("assistant")));
+    assistant_panel_->run(task);
+}
+
+void MainWindow::applyAssistantSuggestion(int line, int column, int length,
+                                         const QString& replacement) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr || line < 1 || column < 1 || length < 1) {
+        return;
+    }
+    QTextDocument* document = editor->document();
+    const QTextBlock block = document->findBlockByNumber(line - 1);
+    if (!block.isValid()) {
+        return;
+    }
+    const int position = block.position() + (column - 1);
+    QTextCursor edit = editor->textCursor();
+    edit.beginEditBlock();
+    edit.setPosition(position);
+    edit.setPosition(position + length, QTextCursor::KeepAnchor);
+    edit.insertText(replacement);
+    edit.endEditBlock();
+    editor->setTextCursor(edit);
+    // The document changed, so the report it was based on is stale. Re-run the
+    // same task over the new text so Apply never leaves a preview for old code.
+    runAssistantTask(assistant_panel_->task());
 }
 
 void MainWindow::goToLinePrompt() {

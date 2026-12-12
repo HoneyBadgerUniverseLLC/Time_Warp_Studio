@@ -57,6 +57,7 @@
 #include "timewarp/lessons/progress.hpp"
 #include "timewarp/debugger/debugger_runner.hpp"
 #include "timewarp/lang/language.hpp"
+#include "timewarp/ui/assistant.hpp"
 #include "timewarp/ui/autosave.hpp"
 #include "timewarp/ui/code_editor.hpp"
 #include "timewarp/ui/gif_encoder.hpp"
@@ -107,6 +108,7 @@ class TerminalWidget;
 /// mechanism, and a preset is a named point in it.
 enum class ScreenPreset { Normal, Amber, Green, White };
 
+class AssistantPanel;
 class ClassroomPanel;
 class CommandReferencePanel;
 class CodeEditor;
@@ -216,6 +218,10 @@ public:
     /// The command reference page, so a test can drive it.
     [[nodiscard]] CommandReferencePanel* commandReferencePanel() const noexcept {
         return reference_panel_;
+    }
+    /// The Code Assistant page, so a test can drive it.
+    [[nodiscard]] AssistantPanel* assistantPanel() const noexcept {
+        return assistant_panel_;
     }
     /// The open project's file path, or empty when none is open.
     [[nodiscard]] QString activeProjectPath() const;
@@ -873,6 +879,15 @@ private:
     /// Stops it and records the elapsed time as the last run's.
     void stopRunClock();
 
+    // -- the Code Assistant ------------------------------------------------
+    /// Builds the right-column page that shows the assistant's answers.
+    void buildAssistant();
+    /// Runs one assistant task over the current document and raises the page.
+    void runAssistantTask(AssistantTask task);
+    /// Applies one suggestion from the panel as a single undoable edit.
+    void applyAssistantSuggestion(int line, int column, int length,
+                                  const QString& replacement);
+
     // -- the command reference ---------------------------------------------
     void buildCommandReference();
     /// Adds or removes the terminal tab to match `terminal_enabled_`, the mode
@@ -950,6 +965,8 @@ private:
     SqlPanel* sql_panel_ = nullptr;
     /// The command reference: a view over the table the command gate drives.
     CommandReferencePanel* reference_panel_ = nullptr;
+    /// The Code Assistant page: a view over the pure analysis service.
+    AssistantPanel* assistant_panel_ = nullptr;
     std::shared_ptr<timewarp::sql::Database> sql_database_;
     QToolBar* tool_bar_ = nullptr;
     /// Rebuilt on every open: a recent list that is only built once is a list of

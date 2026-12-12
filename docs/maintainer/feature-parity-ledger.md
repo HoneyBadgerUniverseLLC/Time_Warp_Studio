@@ -44,7 +44,7 @@ implicit.
 
 | Gate | Result on the development host |
 | --- | --- |
-| `ctest --test-dir native/build` | 22 of 24 suites pass. `ui_layout_tests` fails one LessonPanel minimum-width assertion and `media_tests` fails three serial-port assertions; both are Linux-oriented checks, recorded as host-only failures |
+| `ctest --test-dir native/build` | 22 of 24 suites pass at the baseline. `ui_layout_tests` fails a toolbar minimum-height assertion and a LessonPanel minimum-width assertion, and `media_tests` fails three serial-port assertions; all are Linux-oriented checks, recorded as host-only failures |
 | `make smoke` | 67 example programs ran |
 | `make command-matrix` | all 535 command rows behaved |
 | `make repl-matrix` | all 535 rows behaved through the REPL |
@@ -73,10 +73,10 @@ Linux workspace; the Mac numbers above are host-relative.
 
 | Feature | Origin / ref | Evidence | Current equivalent | Decision | Rationale | License | Acceptance test | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Analyze Code | v1.0.0 `features/ai_assistant.py`, `PilotAnalyzer`/`BasicAnalyzer`/`LogoAnalyzer` | deterministic per-language issue detectors; owner confirmed the action runs | none in native; lint and formatter exist but no diagnostic explainer | Restore, milestone B | the historical feature is deterministic and offline, which matches the product | MIT (v1.x tree); verify before reuse | fixture tests for valid/invalid source per language | planned |
-| Explain Code | v1.0.0 `AICodeAssistant.explain_code` | line-by-line natural-language notes for PILOT/BASIC/Logo | none in native | Restore, milestone B | turns a running program into a reading of it without executing it | as above | fixture tests | planned |
-| Explain Error | v1.0.0 `get_help_for_error`; v14.0.0 `LocalAIAssistant.explain_error` | keyed error help by language | console shows engine errors, no explanation | Restore, milestone B | a learner needs the error decoded, not repeated | as above | fixture tests | planned |
-| Suggest Improvement | v1.0.0 `suggest_refactoring`/`get_suggestions`; v14.0.0 `RefactoringEngine.suggest` | previews with a reason and a location | none in native | Restore, milestone B | suggestions are previews, never silent edits | as above | fixture tests incl. read-only and Apply/undo | planned |
+| Analyze Code | v1.0.0 `features/ai_assistant.py`, `PilotAnalyzer`/`BasicAnalyzer`/`LogoAnalyzer` | deterministic per-language issue detectors; owner confirmed the action runs | none in native; lint and formatter exist but no diagnostic explainer | Restore, milestone B | the historical feature is deterministic and offline, which matches the product | MIT (v1.x tree); verify before reuse | `assistant_tests`: valid source clean, structural error located | done |
+| Explain Code | v1.0.0 `AICodeAssistant.explain_code` | line-by-line natural-language notes for PILOT/BASIC/Logo | none in native | Restore, milestone B | turns a running program into a reading of it without executing it | as above | `assistant_tests`: known line explained, unknown line marked | done |
+| Explain Error | v1.0.0 `get_help_for_error`; v14.0.0 `LocalAIAssistant.explain_error` | keyed error help by language | console shows engine errors, no explanation | Restore, milestone B | a learner needs the error decoded, not repeated | as above | `assistant_tests`: known message decoded, fallback honest | done |
+| Suggest Improvement | v1.0.0 `suggest_refactoring`/`get_suggestions`; v14.0.0 `RefactoringEngine.suggest` | previews with a reason and a location | none in native | Restore, milestone B | suggestions are previews, never silent edits | as above | `assistant_tests`: typo preview, read-only, panel Apply | done |
 | Online / remote assistant | v14.0.0 `RemoteAIAssistant` | network module, unqualified | none | Retire | the product is entirely offline; no telemetry or external AI | n/a | `make tree-check` keeps it out | evidence |
 
 ### Learning mode

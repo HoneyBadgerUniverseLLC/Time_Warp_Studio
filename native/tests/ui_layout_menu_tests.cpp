@@ -154,9 +154,10 @@ void test_menu_structure() {
         titles << action->text();
     }
     // Debug is absent on purpose: a menu with nothing to put in it is a promise
-    // the window cannot keep.
+    // the window cannot keep. Tools is the Code Assistant, whose four actions
+    // analyse the document in front without running it.
     TW_CHECK_EQ(titles.join(QLatin1Char('|')).toStdString(),
-                std::string{"&File|&Project|&Edit|&Run|&View|&Help"});
+                std::string{"&File|&Project|&Edit|&Tools|&Run|&View|&Help"});
 
     // That the titles exist is not the interesting part. This test used to check
     // only the titles, which is how seven menus with no entries in them passed

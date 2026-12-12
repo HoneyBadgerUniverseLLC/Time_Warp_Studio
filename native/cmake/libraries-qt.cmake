@@ -474,6 +474,8 @@ if(TIME_WARP_QT_FOUND)
         add_library(timewarp_ui
             src/ui/app.cpp
             src/ui/app_paths.cpp
+            src/ui/assistant.cpp
+            src/ui/assistant_panel.cpp
             src/ui/benchmark.cpp
             src/ui/autosave.cpp
             src/ui/breakpoints.cpp
@@ -532,6 +534,8 @@ if(TIME_WARP_QT_FOUND)
             src/ui/wasm_storage.cpp
             # Listed so AUTOMOC scans them: the Q_OBJECT classes live in headers
             # outside this target's source directory.
+            include/timewarp/ui/assistant.hpp
+            include/timewarp/ui/assistant_panel.hpp
             include/timewarp/ui/benchmark.hpp
             include/timewarp/ui/breakpoints.hpp
             include/timewarp/ui/code_editor.hpp
@@ -886,6 +890,15 @@ if(TIME_WARP_QT_FOUND)
                 TIME_WARP_TEST_SNIPPETS="${CMAKE_CURRENT_SOURCE_DIR}/share/snippets.json")
             timewarp_enable_warnings(editor_services_tests)
             add_test(NAME editor_services_tests COMMAND editor_services_tests)
+
+            # The offline Code Assistant: a pure analysis service and its panel.
+            # The service is tested without a window; the panel's rows and its
+            # read-only behaviour need a QApplication, which the suite creates.
+            add_executable(assistant_tests tests/assistant_tests.cpp)
+            target_link_libraries(assistant_tests PRIVATE timewarp::ui)
+            target_include_directories(assistant_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+            timewarp_enable_warnings(assistant_tests)
+            add_test(NAME assistant_tests COMMAND assistant_tests)
 
             # The help browser is a data-driven document view: the resolver,
             # the index parser and the tree are all testable without a window,

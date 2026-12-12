@@ -267,11 +267,12 @@ void test_right_column_tabs_and_order() {
     ResizableTabWidget* tabs = window->rightTabs();
 
     TW_CHECK_EQ(tabs->objectName(), QStringLiteral("rightTabs"));
-    TW_CHECK_EQ(tabs->count(), 8);
+    TW_CHECK_EQ(tabs->count(), 9);
     // Order is part of the interface: users reach for Output first, the classroom
-    // page is late because only a teacher opens it.
+    // page is late because only a teacher opens it, and the assistant sits beside
+    // the reference it complements.
     QString expected = QStringLiteral("Output|Variables|Telemetry|Debug|Lessons|"
-                                      "Classroom|Database|Reference");
+                                      "Classroom|Database|Reference|Assistant");
     TW_CHECK_EQ(tabTitles(tabs).toStdString(),
                 expected.toStdString());
     TW_CHECK_EQ(tabs->widget(0), window->outputCanvasSplitter());

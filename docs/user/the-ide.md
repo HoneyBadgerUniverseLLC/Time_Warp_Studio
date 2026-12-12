@@ -13,7 +13,7 @@ its own page, because it is a service you set up yourself.
 | --- | --- |
 | **Editor** | Documents as tabs, a line-number gutter, the current line highlighted, syntax colouring for the language, and a minimap |
 | **Output and Graphics** | The console, the error list, the turtle log and the canvas, with a pose strip under the canvas and a scrubber that replays the drawing |
-| **Right column** | Variables, Telemetry, Debug, Lessons, Classroom, Database and Reference |
+| **Right column** | Variables, Telemetry, Debug, Lessons, Classroom, Database, Reference and Assistant |
 | **Projects dock** | The project tree (**View > Project Panel**, `Ctrl+Shift+E`) |
 | **REPL bar** | One command at a time, under the editor |
 | **Status bar** | The document's path, its language, cursor position and run state |
@@ -298,6 +298,23 @@ the canvas. It is what distinguishes "the program is slow" from "the program is 
 forty thousand tiny segments".
 
 ---
+
+## The Code Assistant
+
+The **Assistant** page in the right column reads the program in front and answers four
+questions, all of them offline and none of them by running the program. The same four
+are on the **Tools** menu.
+
+| Action | What it does |
+| --- | --- |
+| **Analyze Code** | Lists what is wrong, from the same checker that draws the editor's squiggles: unclosed brackets, a `FOR` with no `NEXT`, a misspelled command |
+| **Explain Code** | A line-by-line reading of what each statement does. A line the assistant has no rule for says so rather than guessing |
+| **Explain Error** | Decodes the most recent error line from the console, and names what to check |
+| **Suggest Improvement** | Improvements with a source location and a reason. A suggestion that is a single edit shows the replacement and an **Apply** button; nothing changes until Apply is pressed, and one Apply is one undo step |
+
+The assistant works on every language. It is a set of rules over the text, not a
+claim about what the program means: the reference remains the authority on each
+command.
 
 ## SQL and the Database panel
 

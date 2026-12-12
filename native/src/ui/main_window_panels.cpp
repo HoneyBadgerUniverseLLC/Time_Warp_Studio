@@ -8,6 +8,7 @@
 
 #include "main_window_internal.hpp"
 
+#include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/icons.hpp"
 #include "timewarp/ui/main_window.hpp"
 
@@ -94,7 +95,7 @@ struct PanelEntry {
 constexpr PanelEntry kPanelTable[] = {
     {"output", 0},   {"variables", 1}, {"telemetry", 2},
     {"debug", 3},    {"lessons", 4},   {"classroom", 5},
-    {"sql", 6},      {"reference", 7},
+    {"sql", 6},      {"reference", 7}, {"assistant", 8},
 };
 
 }  // namespace
@@ -810,6 +811,18 @@ void MainWindow::buildCommandReference() {
                 openLessonCode(languageKey, source, name);
             });
     connect(reference_panel_, &CommandReferencePanel::statusMessage, this,
+            [this](const QString& message) {
+                statusBar()->showMessage(message, kStatusMessageMilliseconds);
+            });
+}
+
+void MainWindow::buildAssistant() {
+    assistant_panel_ = new AssistantPanel{right_tabs_};
+    right_tabs_->addTab(assistant_panel_, icons::glyph(icons::Glyph::Assistant),
+                        tr("Assistant"));
+    connect(assistant_panel_, &AssistantPanel::applyRequested, this,
+            &MainWindow::applyAssistantSuggestion);
+    connect(assistant_panel_, &AssistantPanel::statusMessage, this,
             [this](const QString& message) {
                 statusBar()->showMessage(message, kStatusMessageMilliseconds);
             });
