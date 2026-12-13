@@ -770,6 +770,15 @@ Ptr evaluate(const Node& node, const FramePtr& frame) {
         case Node::Kind::Variable:
             return frame->lookup(node.name);
         case Node::Kind::Assignment: {
+            // A pause point for the assignment itself, the way a send has one.
+            // Without it a breakpoint on a bare assignment line is never hit,
+            // because the chunk boundary pause sits on the chunk's first line
+            // and only sends pause on their own lines.
+            if (const struct Runtime& runtime = frame->runtime(); runtime.pause) {
+                if (!runtime.pause(node.line)) {
+                    throw DebugStop{};
+                }
+            }
             const Ptr value = evaluate(*node.child, frame);
             frame->assign(node.name, value);
             return value;
@@ -1066,6 +1075,9 @@ private:
                 auto node = std::make_shared<Node>();
                 node->kind = Node::Kind::Assignment;
                 node->name = token->text;
+                // The line the assignment was written on, so a breakpoint set
+                // there pauses before it rather than on the next send after it.
+                node->line = token->line;
                 node->child = parse_expression();
                 return node;
             }
