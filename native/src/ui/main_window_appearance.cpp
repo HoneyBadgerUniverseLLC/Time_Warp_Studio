@@ -130,6 +130,12 @@ void MainWindow::applyTheme(const QString& name, bool persist) {
     // and the native parts of the controls read it.
     setStyleSheet(style::sheet(design::tokens(themes::resolve(theme, high_contrast_),
                                               high_contrast_)));
+    // Theme polishing can reset an explicit widget minimum on some Qt styles.
+    // Reassert the toolbar contract after installing the sheet.
+    if (tool_bar_ != nullptr) {
+        tool_bar_->ensurePolished();
+        tool_bar_->setMinimumHeight(kToolBarMinimumHeight);
+    }
 
     if (theme_menu_ != nullptr) {
         for (QAction* action : theme_menu_->actions()) {

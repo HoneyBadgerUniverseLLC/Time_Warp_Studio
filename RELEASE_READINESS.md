@@ -13,27 +13,35 @@ The candidate VERSION is 34.0.0. At preparation, 33.0.0 was the latest published
 
 ## Development-host evidence
 
-The following results were recorded at development commit 7231067 on the
-Apple Silicon macOS development host. They are not Linux or release CI results.
+The following results were rechecked on December 12, 2026, on the
+Apple Silicon macOS development host, after correcting the two UI sizing
+contracts and the serial test fixture. They are not Linux or release CI results.
 
 | Check | Result |
 | --- | --- |
 | Native Release build | Passed |
-| CTest | 24 of 26 suites passed |
+| CTest | All 26 suites passed |
 | Example smoke gate | 67 programs passed |
 | Command and REPL matrices | 535 rows each passed |
 | Golden corpus | 432 agreed, 12 documented divergences; Scheme 168 agreed, 24 documented divergences; no unexpected differences |
 | Curriculum | 20 lessons, 60 checkpoints |
-| Documentation and structure gates | Passed at that revision |
+| Documentation and structure gates | Passed |
 
-Two UI layout assertions and three serial-port assertions failed on this host
-at baseline and remain unresolved. See the [UI refinement report](docs/maintainer/studio-34-ui-refinement.md) for details.
+The Lessons panel now honours its minimum width, and the toolbar minimum
+height is restored after theme polishing. The serial test grants only its
+own pseudo-terminal through the existing exact-path opt-in before the port
+policy is cached. Production permissions are unchanged. Both formerly
+failing suites passed, including 76 media assertions. The complete Release
+build and CTest run passed, followed by smoke, command-matrix, repl-matrix,
+golden-check, teach-check, lint-md, doc-links, doc-claims, tree-check,
+registry-check and structure-check. The earlier failures remain recorded in
+the historical UI refinement report.
 
 ## Before release
 
 - [ ] Owner acceptance of all three presets, restored tools and upgrade behavior.
 - [ ] Real Linux desktop tests on x86-64 and ARM64.
-- [ ] Resolve or document the outstanding host assertions with evidence.
+- [x] Resolve or document the outstanding host assertions with evidence.
 - [ ] Full release CI, sanitizer builds and WebAssembly verification.
 - [ ] Independently install and smoke-test distribution artifacts.
 - [x] Update VERSION and release history after owner approval.

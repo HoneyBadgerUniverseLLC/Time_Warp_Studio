@@ -383,6 +383,7 @@ public:
     static constexpr int kMinimumWidth = 240;
 
     explicit LessonPanel(QWidget* parent = nullptr);
+    [[nodiscard]] QSize minimumSizeHint() const override;
 
     /// Replaces the lesson list, keeping the current selection when it survives.
     void setLessons(const QList<timewarp::ui::LessonSummary>& lessons);

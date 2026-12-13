@@ -261,9 +261,8 @@ private:
     std::string slave_;
 };
 
-void test_serial_over_a_pseudo_terminal() {
+void test_serial_over_a_pseudo_terminal(PseudoTerminal& pty) {
     announce("serial port");
-    PseudoTerminal pty;
     TW_CHECK(pty.valid());
     if (!pty.valid()) {
         return;
@@ -320,12 +319,19 @@ void test_ports_refuse_unsafe_paths() {
 }  // namespace
 
 int main() {
+    // Initialise the fixture before the process-wide port policy is cached.
+    // Linux PTYs are already permitted; on other development hosts, grant
+    // only the exact device owned by this test through the existing opt-in.
+    // Do not inherit a user's device exceptions or change production policy.
+    PseudoTerminal pty;
+    const bool needs_exception = pty.valid() && pty.slave().rfind("/dev/pts/", 0) != 0;
+    TW_CHECK_EQ(::setenv("TIME_WARP_PORTS", needs_exception ? pty.slave().c_str() : "", 1), 0);
     test_play_parses_notes();
     test_play_lengths_and_tempo();
     test_render_and_wav();
     test_sound_ticks();
     test_port_policy();
-    test_serial_over_a_pseudo_terminal();
+    test_serial_over_a_pseudo_terminal(pty);
     test_ports_refuse_unsafe_paths();
     return tw::test::summary("media");
 }
