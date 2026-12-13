@@ -2,6 +2,7 @@
 
 #include "main_window_internal.hpp"
 
+#include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/command_reference.hpp"
 #include "timewarp/ui/icons.hpp"
 #include "timewarp/ui/design.hpp"
@@ -107,6 +108,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // Added last so the overlay sits above the central layout, so it has to be
     // created after the tree it covers exists.
     buildUi();
+    // After the tree exists and before `restoreLayout()`/`show()`: the workspace
+    // preset decides which right-column pages are offered, and a palette applied
+    // to a visible window repaints it.
+    loadWorkspacePreset();
     // The tour points at widgets built above; the overlay is a child of this
     // window and is created after the tree it dims. Step 2 is the lessons panel,
     // which has to be raised before the overlay can measure a visible anchor.
@@ -565,6 +570,8 @@ void MainWindow::buildRightColumn(QSplitter* parent) {
                         tr("Classroom"));
     buildSqlPanel();
     buildCommandReference();
+    buildAssistant();
+    buildLearning();
     // The reference opens on the document's language, every time it is raised: a
     // page that remembered the language somebody browsed last week would be a page
     // that answers a question they are not asking.
@@ -577,6 +584,18 @@ void MainWindow::buildRightColumn(QSplitter* parent) {
             reference_panel_->setLanguage(languageOf(editor));
         } else {
             reference_panel_->ensureLoaded();
+        }
+    });
+    // The assistant reads the document in front when its page is raised, so a
+    // task asked from the menu always has the current text even if the user last
+    // looked at a different document.
+    connect(right_tabs_, &QTabWidget::currentChanged, this, [this](int index) {
+        if (assistant_panel_ == nullptr ||
+            right_tabs_->widget(index) != static_cast<QWidget*>(assistant_panel_)) {
+            return;
+        }
+        if (const CodeEditor* editor = currentEditor()) {
+            assistant_panel_->setContext(languageOf(editor), editor->toPlainText());
         }
     });
     connect(classroom_panel_, &ClassroomPanel::refreshRequested, this,

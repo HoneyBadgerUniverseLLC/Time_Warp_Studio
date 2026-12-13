@@ -50,6 +50,8 @@ enum class Glyph {
     Terminal,
     Database,
     Reference,
+    Assistant,
+    Learning,
     Notebook,
     Gallery,
     Folder,

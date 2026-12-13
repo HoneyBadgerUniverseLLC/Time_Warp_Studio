@@ -1,0 +1,311 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// The workspace presets: Essentials, Developer and Learning.
+//
+// One IDE, three presets of the *same* widget tree. A preset is not a copy of
+// the window and not a second set of panels; it is a name for two choices -- which
+// of the right column's pages are offered, and whether the project dock is open.
+// Everything that makes a session a session (the open documents, the split, the
+// cursor, breakpoints, outputs, the open project and learner progress) is shared
+// and untouched by a switch, because the widgets themselves are never rebuilt.
+//
+// The arrangement the user leaves is remembered for the preset they were in, so
+// switching away and back restores what they had arranged rather than a default.
+
+#include "main_window_internal.hpp"
+
+#include "timewarp/ui/main_window.hpp"
+#include "timewarp/ui/resizable_tab_widget.hpp"
+
+#include <QActionGroup>
+#include <QComboBox>
+#include <QDockWidget>
+#include <QSettings>
+#include <QSplitter>
+#include <QStatusBar>
+#include <QTabWidget>
+
+#include <QSet>
+#include <QStringList>
+
+namespace timewarp::ui {
+
+using namespace detail;
+
+namespace {
+
+/// The right-column pages a preset offers, as the keys of `kPanelTable`.
+///
+/// Output is offered by every preset: it is where a program's printing lands,
+/// and a workspace that could put it away by default is a workspace that can
+/// hide a failure.
+[[nodiscard]] QStringList defaultPanels(WorkspacePreset preset) {
+    switch (preset) {
+        case WorkspacePreset::Essentials:
+            return {QStringLiteral("output")};
+        case WorkspacePreset::Developer:
+            return {QStringLiteral("output"), QStringLiteral("variables"),
+                    QStringLiteral("telemetry"), QStringLiteral("debug"),
+                    QStringLiteral("sql"), QStringLiteral("reference"),
+                    QStringLiteral("assistant")};
+        case WorkspacePreset::Learning:
+            return {QStringLiteral("output"), QStringLiteral("lessons"),
+                    QStringLiteral("assistant"), QStringLiteral("learning")};
+    }
+    return {QStringLiteral("output")};
+}
+
+/// The project tree is a developer's tool; it is away in the other two.
+[[nodiscard]] bool defaultProjectDockVisible(WorkspacePreset preset) {
+    return preset == WorkspacePreset::Developer;
+}
+
+[[nodiscard]] QString panelsKey(WorkspacePreset preset) {
+    return QStringLiteral("%1/%2").arg(QString::fromLatin1(kSettingWorkspacePanels),
+                                       MainWindow::workspacePresetKey(preset));
+}
+
+[[nodiscard]] QString dockKey(WorkspacePreset preset) {
+    return QStringLiteral("%1/%2").arg(QString::fromLatin1(kSettingWorkspaceProjectDock),
+                                       MainWindow::workspacePresetKey(preset));
+}
+
+[[nodiscard]] QString splittersKey(WorkspacePreset preset) {
+    return QStringLiteral("%1/%2").arg(QString::fromLatin1(kSettingWorkspaceSplitters),
+                                       MainWindow::workspacePresetKey(preset));
+}
+
+}  // namespace
+
+QString MainWindow::workspacePresetKey(WorkspacePreset preset) {
+    switch (preset) {
+        case WorkspacePreset::Essentials:
+            return QStringLiteral("essentials");
+        case WorkspacePreset::Developer:
+            return QStringLiteral("developer");
+        case WorkspacePreset::Learning:
+            return QStringLiteral("learning");
+    }
+    return QStringLiteral("essentials");
+}
+
+WorkspacePreset MainWindow::workspacePresetFromKey(const QString& key) {
+    const QString k = key.trimmed().toLower();
+    if (k == QLatin1String("developer")) {
+        return WorkspacePreset::Developer;
+    }
+    if (k == QLatin1String("learning")) {
+        return WorkspacePreset::Learning;
+    }
+    return WorkspacePreset::Essentials;
+}
+
+QString MainWindow::workspacePresetName(WorkspacePreset preset) {
+    switch (preset) {
+        case WorkspacePreset::Essentials:
+            return tr("Essentials");
+        case WorkspacePreset::Developer:
+            return tr("Developer");
+        case WorkspacePreset::Learning:
+            return tr("Learning");
+    }
+    return tr("Essentials");
+}
+
+void MainWindow::loadWorkspacePreset() {
+    const QSettings settings;
+    const QString stored = settings.value(QString::fromLatin1(kSettingWorkspacePreset)).toString();
+    // An existing profile from before presets existed has a saved window state
+    // but no preset. It must not have Essentials applied over its arrangement:
+    // "upgrade without overriding custom layouts" means leaving exactly what the
+    // previous session had. Developer is offered as the selector's resting value
+    // -- it is the most complete workspace -- until the user chooses.
+    const bool has_saved_layout = settings.contains(QString::fromLatin1(kSettingWindowState)) ||
+                                  settings.contains(QString::fromLatin1(kSettingGeometry));
+    if (stored.isEmpty() && has_saved_layout) {
+        workspace_preset_ = WorkspacePreset::Developer;
+        updateWorkspaceSelector();
+        return;
+    }
+
+    workspace_preset_ = stored.isEmpty() ? WorkspacePreset::Essentials : workspacePresetFromKey(stored);
+    if (stored.isEmpty()) {
+        QSettings{}.setValue(QString::fromLatin1(kSettingWorkspacePreset), workspacePresetKey(workspace_preset_));
+    }
+    applyWorkspaceTabVisibility(workspace_preset_);
+    applyWorkspaceDockVisibility(workspace_preset_);
+    updateWorkspaceSelector();
+}
+
+void MainWindow::applyWorkspaceTabVisibility(WorkspacePreset preset) {
+    if (right_tabs_ == nullptr) {
+        return;
+    }
+    QStringList visible = QSettings{}.value(panelsKey(preset)).toStringList();
+    if (visible.isEmpty()) {
+        visible = defaultPanels(preset);
+    }
+    QSet<QString> offered;
+    for (const QString& key : visible) {
+        offered.insert(key.trimmed().toLower());
+    }
+
+    int shown = 0;
+    for (const PanelEntry& entry : kPanelTable) {
+        if (entry.index < 0 || entry.index >= right_tabs_->count()) {
+            continue;
+        }
+        const bool show = offered.contains(QLatin1String(entry.key));
+        right_tabs_->setTabVisible(entry.index, show);
+        if (show) {
+            ++shown;
+        }
+    }
+    // A saved list that offers nothing would leave the right column an empty box
+    // with no way back. Output is the one page that must always exist.
+    if (shown == 0) {
+        right_tabs_->setTabVisible(0, true);
+    }
+}
+
+void MainWindow::applyWorkspaceDockVisibility(WorkspacePreset preset) {
+    if (project_dock_ == nullptr) {
+        return;
+    }
+    const QVariant stored = QSettings{}.value(dockKey(preset));
+    const bool visible = stored.isValid() ? stored.toBool() : defaultProjectDockVisible(preset);
+    project_dock_->setVisible(visible);
+}
+
+void MainWindow::saveWorkspaceSnapshot() const {
+    QStringList visible;
+    if (right_tabs_ != nullptr) {
+        for (const PanelEntry& entry : kPanelTable) {
+            if (entry.index >= 0 && entry.index < right_tabs_->count() &&
+                right_tabs_->isTabVisible(entry.index)) {
+                visible << QString::fromLatin1(entry.key);
+            }
+        }
+    }
+    QSettings settings;
+    settings.setValue(panelsKey(workspace_preset_), visible);
+    if (project_dock_ != nullptr) {
+        settings.setValue(dockKey(workspace_preset_), project_dock_->isVisible());
+    }
+    // Splitter positions, so each preset can keep its own divider arrangement.
+    const QSplitter* const splitters[] = {main_splitter_, editor_column_splitter_,
+                                          editor_pane_splitter_, output_canvas_splitter_};
+    settings.beginWriteArray(splittersKey(workspace_preset_), 4);
+    for (int index = 0; index < 4; ++index) {
+        settings.setArrayIndex(index);
+        settings.setValue(QStringLiteral("state"), splitters[index]->saveState());
+    }
+    settings.endArray();
+}
+
+void MainWindow::applyWorkspaceSplitters(WorkspacePreset preset) {
+    // The preset's own splitter positions, when it has any; otherwise the
+    // dividers stay where the user had them, which is the least surprising.
+    const QVariant stored = QSettings{}.value(splittersKey(preset));
+    if (!stored.isValid()) {
+        return;
+    }
+    QSplitter* const splitters[] = {main_splitter_, editor_column_splitter_,
+                                    editor_pane_splitter_, output_canvas_splitter_};
+    const int count = QSettings{}.beginReadArray(splittersKey(preset));
+    for (int index = 0; index < 4; ++index) {
+        QSettings{}.setArrayIndex(index);
+        const QByteArray state = QSettings{}.value(QStringLiteral("state")).toByteArray();
+        if (index < count && !state.isEmpty()) {
+            splitters[index]->restoreState(state);
+        }
+    }
+    QSettings{}.endArray();
+}
+
+void MainWindow::applyWorkspacePreset(WorkspacePreset preset) {
+    workspace_preset_ = preset;
+    applyWorkspaceTabVisibility(preset);
+    applyWorkspaceDockVisibility(preset);
+    applyWorkspaceSplitters(preset);
+    updateWorkspaceSelector();
+}
+
+void MainWindow::setWorkspacePreset(WorkspacePreset preset) {
+    if (workspace_preset_ != preset) {
+        // Remember the arrangement being left before it is overwritten.
+        saveWorkspaceSnapshot();
+    }
+    QSettings{}.setValue(QString::fromLatin1(kSettingWorkspacePreset),
+                         workspacePresetKey(preset));
+    applyWorkspacePreset(preset);
+    setExecutionState(tr("ready"), tr("Workspace: %1").arg(workspacePresetName(preset)));
+}
+
+void MainWindow::updateWorkspaceSelector() {
+    if (workspace_combo_ != nullptr) {
+        const int index = workspace_combo_->findData(workspacePresetKey(workspace_preset_));
+        if (index >= 0) {
+            QSignalBlocker blocker{workspace_combo_};
+            workspace_combo_->setCurrentIndex(index);
+        }
+    }
+    if (workspace_action_group_ != nullptr) {
+        for (QAction* action : workspace_action_group_->actions()) {
+            if (action->data().toString() == workspacePresetKey(workspace_preset_)) {
+                action->setChecked(true);
+            }
+        }
+    }
+}
+
+bool MainWindow::workspacePanelVisible(const QString& key) const {
+    const QString wanted = key.trimmed().toLower();
+    for (const PanelEntry& entry : kPanelTable) {
+        if (wanted == QLatin1String(entry.key)) {
+            return right_tabs_ != nullptr && entry.index >= 0 &&
+                   entry.index < right_tabs_->count() &&
+                   right_tabs_->isTabVisible(entry.index);
+        }
+    }
+    return false;
+}
+
+void MainWindow::resetWorkspaceLayout() {
+    // Only the layout: geometry, docks, splitters and each preset's arrangement.
+    // The session's documents, recent files, theme, editor preferences and the
+    // learner's progress are separate keys and are left alone. Removing by
+    // prefix rather than by name, because a splitter array is several keys and a
+    // prefix that is not a leaf would leave them behind.
+    QSettings settings;
+    const QStringList keys = settings.allKeys();
+    for (const QString& key : keys) {
+        if (key.startsWith(QLatin1String("layout/")) ||
+            key.startsWith(QLatin1String("workspace/"))) {
+            settings.remove(key);
+        }
+    }
+    // The live dividers go back to the constructor's defaults, so the reset is
+    // visible now rather than only after the next launch.
+    if (main_splitter_ != nullptr) {
+        main_splitter_->setSizes({kMainSplitterEditorWidth, kMainSplitterRightWidth});
+    }
+    if (editor_column_splitter_ != nullptr) {
+        editor_column_splitter_->setSizes({kEditorColumnHeight, kImmediateModeHeight});
+    }
+    if (output_canvas_splitter_ != nullptr) {
+        output_canvas_splitter_->setSizes({kOutputHeight, kCanvasHeight});
+    }
+    if (editor_pane_splitter_ != nullptr) {
+        editor_pane_splitter_->setSizes({1, 1});
+    }
+
+    workspace_preset_ = WorkspacePreset::Essentials;
+    settings.setValue(QString::fromLatin1(kSettingWorkspacePreset), workspacePresetKey(workspace_preset_));
+    applyWorkspaceTabVisibility(workspace_preset_);
+    applyWorkspaceDockVisibility(workspace_preset_);
+    updateWorkspaceSelector();
+    setExecutionState(tr("ready"), tr("Workspace reset to Essentials"));
+}
+
+}  // namespace timewarp::ui

@@ -357,6 +357,13 @@ public:
         diagnostics_.append(diagnostic);
     }
 
+    void add(Diagnostic diagnostic) {
+        diagnostic.line = std::max(1, diagnostic.line);
+        diagnostic.column = std::max(1, diagnostic.column);
+        diagnostic.length = std::max(1, diagnostic.length);
+        diagnostics_.append(std::move(diagnostic));
+    }
+
     [[nodiscard]] QList<Diagnostic> sorted() const {
         QList<Diagnostic> copy = diagnostics_;
         std::stable_sort(copy.begin(), copy.end(),
@@ -588,11 +595,17 @@ void checkProbableTypo(int line, const Statement& statement, const Vocabulary& v
     if (suggestion.isEmpty()) {
         return;
     }
-    findings->add(line, statement.column, static_cast<int>(statement.first.size()),
-                  Diagnostic::Severity::Warning,
-                  QStringLiteral("`%1` is not a %2 command \u2014 did you mean `%3`?")
-                      .arg(statement.first, language_id.toUpper(), suggestion),
-                  QStringLiteral("typo.%1").arg(language_id));
+    Diagnostic diagnostic;
+    diagnostic.line = line;
+    diagnostic.column = statement.column;
+    diagnostic.length = static_cast<int>(statement.first.size());
+    diagnostic.severity = Diagnostic::Severity::Warning;
+    diagnostic.message =
+        QStringLiteral("`%1` is not a %2 command \u2014 did you mean `%3`?")
+            .arg(statement.first, language_id.toUpper(), suggestion);
+    diagnostic.rule = QStringLiteral("typo.%1").arg(language_id);
+    diagnostic.suggestion = suggestion;
+    findings->add(diagnostic);
 }
 
 /// BASIC and COMAL: `IF` needs a `THEN`.

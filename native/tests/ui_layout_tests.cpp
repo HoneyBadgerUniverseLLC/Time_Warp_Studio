@@ -145,6 +145,14 @@ int main(int argc, char** argv) {
     test_crt_settings_reach_the_overlay();
     test_screen_presets_pair_a_theme_with_its_crt_values();
     test_immediate_mode_panel_contract();
+    test_workspace_fresh_default_is_essentials();
+    test_workspace_switch_and_per_preset_memory();
+    test_workspace_reveals_a_hidden_page_on_demand();
+    test_workspace_reset_touches_only_the_layout();
+    test_workspace_switch_keeps_documents_and_split();
+    test_workspace_selector_and_menu_are_wired();
+    test_workspace_preset_wins_over_saved_dock_state();
+    test_workspace_invalid_saved_preset_falls_back();
 
     test_splitter_positions_survive_a_restart();
     test_left_column_gets_the_larger_share_on_growth();

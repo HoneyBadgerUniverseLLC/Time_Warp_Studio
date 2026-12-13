@@ -8,7 +8,9 @@
 
 #include "main_window_internal.hpp"
 
+#include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/icons.hpp"
+#include "timewarp/ui/learning_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
 #include "timewarp/ui/desktop_notification.hpp"
@@ -80,25 +82,6 @@ namespace timewarp::ui {
 // The settings keys and the small helpers the sections share.
 using namespace detail;
 
-namespace {
-
-/// The right column's fixed pages: the key `showPanel` accepts and the index of
-/// the tab `buildRightColumn` adds. One table, because the failure it prevents is
-/// a page that exists and cannot be raised -- from the palette, a function key or
-/// a menu -- and that looks exactly like a working page until somebody tries.
-struct PanelEntry {
-    const char* key;
-    int index;
-};
-
-constexpr PanelEntry kPanelTable[] = {
-    {"output", 0},   {"variables", 1}, {"telemetry", 2},
-    {"debug", 3},    {"lessons", 4},   {"classroom", 5},
-    {"sql", 6},      {"reference", 7},
-};
-
-}  // namespace
-
 QStringList MainWindow::panelKeys() {
     QStringList keys;
     for (const PanelEntry& entry : kPanelTable) {
@@ -112,6 +95,10 @@ bool MainWindow::showPanel(const QString& name) {
     for (const PanelEntry& entry : kPanelTable) {
         if (wanted == QLatin1String(entry.key)) {
             if (right_tabs_ != nullptr) {
+                // A page a workspace preset has put away comes back when it is
+                // asked for by name: a function key, the command line or a menu
+                // that says "show the debugger" must not open onto nothing.
+                right_tabs_->setTabVisible(entry.index, true);
                 right_tabs_->setCurrentIndex(entry.index);
             }
             // A one-time hint the first time the lessons page is raised. It
@@ -269,6 +256,15 @@ void MainWindow::requestLessonCheck(const QString& lesson, int checkpoint) {
         lesson_panel_->setChecked(lesson, checkpoint, result.passed,
                                   QString::fromStdString(result.message), completed,
                                   finished, total);
+    }
+    // Learning Mode credit: a lesson that has just passed and is now complete is
+    // the accomplishment. `record_lesson_completed` is idempotent, so re-running
+    // the same checkpoint cannot earn the points twice.
+    if (result.passed && completed) {
+        static_cast<void>(learning_store_.record_lesson_completed(lesson.toStdString()));
+        if (learning_panel_ != nullptr) {
+            learning_panel_->refresh();
+        }
     }
 }
 
@@ -810,6 +806,41 @@ void MainWindow::buildCommandReference() {
                 openLessonCode(languageKey, source, name);
             });
     connect(reference_panel_, &CommandReferencePanel::statusMessage, this,
+            [this](const QString& message) {
+                statusBar()->showMessage(message, kStatusMessageMilliseconds);
+            });
+}
+
+void MainWindow::buildAssistant() {
+    assistant_panel_ = new AssistantPanel{right_tabs_};
+    right_tabs_->addTab(assistant_panel_, icons::glyph(icons::Glyph::Assistant),
+                        tr("Assistant"));
+    connect(assistant_panel_, &AssistantPanel::applyRequested, this,
+            &MainWindow::applyAssistantSuggestion);
+    connect(assistant_panel_, &AssistantPanel::statusMessage, this,
+            [this](const QString& message) {
+                statusBar()->showMessage(message, kStatusMessageMilliseconds);
+            });
+}
+
+void MainWindow::buildLearning() {
+    learning_panel_ = new LearningPanel{right_tabs_};
+    right_tabs_->addTab(learning_panel_, icons::glyph(icons::Glyph::Learning),
+                        tr("Learning"));
+    // The store lives beside the progress file, so a learner's place and their
+    // badges survive together. A corrupt learning file is recovered from, not
+    // thrown at the learner.
+    static_cast<void>(learning_store_.load_default());
+    learning_panel_->setStore(&learning_store_);
+    connect(learning_panel_, &LearningPanel::checkChallengeRequested, this,
+            &MainWindow::checkLearningChallenge);
+    connect(learning_panel_, &LearningPanel::openChallengeRequested, this,
+            &MainWindow::openLearningChallenge);
+    connect(learning_panel_, &LearningPanel::resetRequested, this,
+            &MainWindow::resetLearning);
+    connect(learning_panel_, &LearningPanel::exportRequested, this,
+            &MainWindow::exportLearning);
+    connect(learning_panel_, &LearningPanel::statusMessage, this,
             [this](const QString& message) {
                 statusBar()->showMessage(message, kStatusMessageMilliseconds);
             });

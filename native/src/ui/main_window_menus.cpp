@@ -10,6 +10,7 @@
 #include "timewarp/ui/native_runner.hpp"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QDir>
 #include <QDockWidget>
 #include <QFileInfo>
@@ -108,6 +109,12 @@ void MainWindow::buildMenuBar() {
     QMenu* file = bar->addMenu(tr("&File"));
     file->setObjectName(QStringLiteral("fileMenu"));
     add(file, tr("&New"), QKeySequence::New, [this] { newFile(); });
+    // A skeleton rather than a blank page, from the same catalogue Edit > Insert
+    // Snippet uses; Ctrl+Alt+N, which no other action claims.
+    add(file, tr("New from &Template..."),
+        timewarp::core::keySequence(Qt::CTRL | Qt::ALT, Qt::Key_N),
+        [this] { newFromTemplate(); })
+        ->setObjectName(QStringLiteral("newFromTemplateAction"));
     add(file, tr("&Open..."), QKeySequence::Open, [this] { openFileDialog(); });
     // Rebuilt every time it is opened, from settings: a list built once would be
     // the files that were recent when the window was created.
@@ -345,6 +352,33 @@ void MainWindow::buildMenuBar() {
         [this] { showPreferences(); })
         ->setObjectName(QStringLiteral("preferencesMenuAction"));
 
+    // -- Tools ------------------------------------------------------------
+    // The offline Code Assistant. Every entry runs a pure analysis over the
+    // document in front; none of them runs the program, so a menu item here can
+    // never execute what it is only reading.
+    QMenu* tools = bar->addMenu(tr("&Tools"));
+    tools->setObjectName(QStringLiteral("toolsMenu"));
+    add(tools, tr("&Analyze Code"), timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_A),
+        [this] { runAssistantTask(AssistantTask::Analyze); })
+        ->setObjectName(QStringLiteral("analyzeCodeAction"));
+    add(tools, tr("&Explain Code"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_E),
+        [this] { runAssistantTask(AssistantTask::Explain); })
+        ->setObjectName(QStringLiteral("explainCodeAction"));
+    add(tools, tr("Explain &Error"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_X),
+        [this] { runAssistantTask(AssistantTask::ExplainError); })
+        ->setObjectName(QStringLiteral("explainErrorAction"));
+    add(tools, tr("Suggest &Improvement"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_S),
+        [this] { runAssistantTask(AssistantTask::Suggest); })
+        ->setObjectName(QStringLiteral("suggestImprovementAction"));
+    tools->addSeparator();
+    add(tools, tr("Show &Assistant"),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_T),
+        [this] { static_cast<void>(showPanel(QStringLiteral("assistant"))); })
+        ->setObjectName(QStringLiteral("showAssistantAction"));
+
     // -- Run --------------------------------------------------------------
     QMenu* run = bar->addMenu(tr("&Run"));
     run->setObjectName(QStringLiteral("runMenu"));
@@ -515,6 +549,32 @@ void MainWindow::buildMenuBar() {
             [this] { setPresentationMode(false); });
 
     view->addSeparator();
+    // One IDE, three arrangements of it. The three entries are one action each,
+    // in an exclusive group, so the tick is the preset in force; the toolbar's
+    // selector and the command palette reach the same presets, never a second
+    // list. Reset clears only the workspace layout, never documents or progress.
+    QMenu* workspace = view->addMenu(tr("&Workspace"));
+    workspace->setObjectName(QStringLiteral("workspaceMenu"));
+    workspace_action_group_ = new QActionGroup{this};
+    workspace_action_group_->setExclusive(true);
+    for (const WorkspacePreset preset :
+         {WorkspacePreset::Essentials, WorkspacePreset::Developer, WorkspacePreset::Learning}) {
+        QAction* action = workspace->addAction(workspacePresetName(preset));
+        action->setCheckable(true);
+        action->setData(workspacePresetKey(preset));
+        action->setObjectName(
+            QStringLiteral("workspacePreset_%1").arg(workspacePresetKey(preset)));
+        workspace_action_group_->addAction(action);
+        connect(action, &QAction::toggled, this, [this, preset](bool on) {
+            if (on && workspace_preset_ != preset) {
+                setWorkspacePreset(preset);
+            }
+        });
+    }
+    workspace->addSeparator();
+    add(workspace, tr("&Reset Workspace Layout"), QKeySequence{}, [this] {
+        resetWorkspaceLayout();
+    })->setObjectName(QStringLiteral("resetWorkspaceAction"));
     // Ctrl+Shift+E, the key every editor's file explorer answers to. The dock
     // starts visible, so this is the way back after it is closed.
     add(view, tr("&Project Panel"),

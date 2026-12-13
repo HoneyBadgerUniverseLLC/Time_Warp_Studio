@@ -8,6 +8,8 @@ inside the application: the Help pane is built from the headings and tables belo
 listed here is a page you can read from inside the application, and one that is not listed is a
 page the Help pane does not know about.
 
+This manual describes Studio 34. For release qualification see [release readiness](../RELEASE_READINESS.md).
+
 The set is organised by who is reading: the four audiences want different things from
 the same application.
 
@@ -20,7 +22,7 @@ For someone with a program to write.
 | Guide | What it covers |
 | --- | --- |
 | [Getting started](user/getting-started.md) | Requirements, building, installing, and the first program |
-| [The IDE](user/the-ide.md) | Documents, projects, the REPL bar, debugging, SQL, the terminal, appearance and shortcuts |
+| [The IDE](user/the-ide.md) | Workspace presets, documents, templates, debugging, the Code Assistant, Learning mode and shortcuts |
 | [Automation](user/automation.md) | The JSON-RPC API, the linkable C++ libraries, and compiling a program |
 | [Questions](user/faq.md) | Short answers, with a pointer to the long one |
 
@@ -68,6 +70,10 @@ work.
 | [Centerpiece polish plan](maintainer/centerpiece-plan.md) | Prioritized reliability, usability, learning and distribution work |
 | [Roadmap](maintainer/roadmap.md) | What is built, what is deliberately not, and what is known to be wrong |
 | [Enhancement report](maintainer/enhancement-report.md) | The refinement pass: what was verified, the known limitations, and the remaining roadmap |
+| [Studio 34 UI refinement](maintainer/studio-34-ui-refinement.md) | Workspace presets, design decisions and recorded tests |
+| [Release readiness](../RELEASE_READINESS.md) | Current development candidate and remaining release gates |
+| [Feature parity ledger](maintainer/feature-parity-ledger.md) | The standing record of every historical feature: evidence, decision, and acceptance test |
+| [Historical source inventory](maintainer/historical-source-inventory.md) | Where the historical editions live, their checksums, and what was verified |
 | [Migration guide](maintainer/migration.md) | The 32.0.0 rename: what changed, what was kept as a compatibility identifier, and where the machines went |
 | [Release](maintainer/release.md) | The version, the procedure, and what a release contains |
 | [WebAssembly](maintainer/wasm.md) | The browser build: the target, the page, the storage, and the workflow |

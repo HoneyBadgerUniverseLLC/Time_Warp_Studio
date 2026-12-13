@@ -1,86 +1,53 @@
-# Release Readiness — Time Warp Studio 32.0.0
+# Studio 34 release readiness
 
-Historical transition record, not current release qualification. The published
-32.0.1 release supersedes it; see the maintainer release guide and centerpiece
-plan for ongoing work.
+Status as of December 13, 2026: GitHub release candidate, not released.
+The candidate VERSION is 34.0.0. At preparation, 33.0.0 was the latest published release.
 
-The state of the 32.0.0 transition for maintainer review. This file records what
-was validated, what was not run on this host, and what remains the maintainer's
-decision. It is not a release: nothing is published, no tag is created, and the
-repository is not renamed.
+## Implemented
 
-## Identity
+- Offline, rule-based Code Assistant: analysis, explanations and suggestions.
+- Optional Learning dashboard: points, badges and verified challenges.
+- New from Template using the existing snippet catalogue.
+- Essentials, Developer and Learning workspace presets, with per-preset layout memory and safe reset.
+- Isolated settings when TIME_WARP_DATA_DIR is set.
 
-| Item | Value |
-| --- | --- |
-| Product name | Time Warp Studio |
-| Version | 32.0.0 (`VERSION`) |
-| Tagline | Ten classic languages. One modern workstation. |
-| Settings scope | `TimeWarpUniverse` (kept as a compatibility identifier) |
-| Data directory | `~/.time_warp` (unchanged) |
-| Package name | `time-warp-universe` (kept) |
-| Flatpak id | `org.honeybadger.TimeWarpUniverse` (kept) |
-| Repository | not renamed |
+## Development-host evidence
 
-The rebrand changed the display name everywhere a person sees it — window title,
-About box, desktop entry, Flatpak display name, banner, README and documentation —
-and kept every identifier an upgrade or an integration depends on. The full
-account is in [the migration guide](docs/maintainer/migration.md).
-
-## What was validated (this host)
+The following results were rechecked on December 12, 2026, on the
+Apple Silicon macOS development host, after correcting the two UI sizing
+contracts and the serial test fixture. They are not Linux or release CI results.
 
 | Check | Result |
 | --- | --- |
-| Build (Release, `-Werror`) | clean |
-| CTest suites | 22 of 24 pass; `ui_layout_tests` and `media_tests` fail on pre-existing macOS-host assertions and pass in Linux CI |
-| Example corpus (`smoke`) | all 67 programs ran |
-| Command matrix | 535 rows behaved |
-| REPL matrix | 535 rows behaved |
-| Parity corpus (`golden`) | 432 agreed, 0 differed, 12 documented divergences |
-| Documentation claims / links / lint | clean |
-| Tree / registry / structure gates | clean |
+| Native Release build | Passed |
+| CTest | All 26 suites passed |
+| Example smoke gate | 67 programs passed |
+| Command and REPL matrices | 535 rows each passed |
+| Golden corpus | 432 agreed, 12 documented divergences; Scheme 168 agreed, 24 documented divergences; no unexpected differences |
+| Curriculum | 20 lessons, 60 checkpoints |
+| Documentation and structure gates | Passed |
 
-The host is macOS; the project is Linux-only, so the two failing suites are
-platform artifacts, not regressions.
+The Lessons panel now honours its minimum width, and the toolbar minimum
+height is restored after theme polishing. The serial test grants only its
+own pseudo-terminal through the existing exact-path opt-in before the port
+policy is cached. Production permissions are unchanged. Both formerly
+failing suites passed, including 76 media assertions. The complete Release
+build and CTest run passed, followed by smoke, command-matrix, repl-matrix,
+golden-check, teach-check, lint-md, doc-links, doc-claims, tree-check,
+registry-check and structure-check. The earlier failures remain recorded in
+the historical UI refinement report.
 
-## Not validated on this host
+## Before release
 
-These need a Linux build host or a full release pipeline and are recorded rather
-than claimed:
+- [ ] Owner acceptance of all three presets, restored tools and upgrade behavior.
+- [ ] Real Linux desktop tests on x86-64 and ARM64.
+- [x] Resolve or document the outstanding host assertions with evidence.
+- [x] Candidate CI, including native Release/Debug, ASan, UBSan, security, documentation and WebAssembly build (b8a1231, all applicable checks passed).
+- [ ] Release packaging-only qualification on x86-64 and ARM64 (no publication).
+- [ ] Independently install and smoke-test distribution artifacts.
+- [x] Update VERSION and release history after owner approval.
+- [ ] Publish the qualified release.
 
-- Release **and** Debug configurations (Release built; Debug not run here)
-- AddressSanitizer and UndefinedBehaviorSanitizer jobs
-- x86_64 and ARM64 Linux builds
-- `.deb`, `.rpm`, AppImage, Flatpak and tarball install checks
-- The WebAssembly build
-- Application startup, shutdown and offline behaviour on Linux
-- An in-place upgrade from a 31.0.2 installation, proving the settings scope and
-  data directory carry over unchanged
-
-## Done, and not done
-
-**Done in this change set:** the machine removal and the rebrand, the migration
-audit under [`docs/migration/`](docs/migration/), the enhancement report, the
-migration guide, the release note in the project history, and the security policy
-version correction.
-
-**Optional packaging material (task 16).** The Flathub manifest already exists as
-`packaging/flatpak/org.honeybadger.TimeWarpUniverse.yml` and its metainfo. An AUR
-`PKGBUILD` is not prepared yet: it must name a release tarball and tag, neither of
-which exists until the maintainer approves the release, so a draft would be a
-broken recipe. It is recorded here rather than claimed as shipped.
-
-**Deliberately not done:** no release tag, no publication to any package
-repository (including AUR and Flathub), no remote repository rename, and no
-removal of historical releases or archival tags. The maintainer retains final
-authority over publication.
-
-## For the maintainer
-
-Before publication, run the full Linux matrix in
-[`docs/maintainer/release.md`](docs/maintainer/release.md). The licence
-reconciliation is resolved: the tree is uniformly AGPL-3.0-only, recorded in
-[`docs/migration/LICENSE_REVIEW.md`](docs/migration/LICENSE_REVIEW.md). The one
-remaining decision is the repository rename to `Time_Warp_Studio`, which GitHub
-performs with a history-preserving redirect and which must not be done until
-approved.
+The older 32.0.0 transition record remains in Git history and the
+[migration documents](docs/migration/VERIFICATION_REPORT.md).
+See [release procedure](docs/maintainer/release.md) for the release gates.

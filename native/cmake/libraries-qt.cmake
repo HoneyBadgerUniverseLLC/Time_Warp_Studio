@@ -243,11 +243,13 @@ if(TIME_WARP_QT_FOUND)
     add_library(timewarp_lessons
         src/lessons/classroom.cpp
         src/lessons/curriculum.cpp
+        src/lessons/learning.cpp
         src/lessons/progress.cpp
         src/lessons/plans.cpp
         src/lessons/verify.cpp
         include/timewarp/lessons/classroom.hpp
         include/timewarp/lessons/curriculum.hpp
+        include/timewarp/lessons/learning.hpp
         include/timewarp/lessons/plans.hpp
         include/timewarp/lessons/progress.hpp
         include/timewarp/lessons/verify.hpp
@@ -286,6 +288,13 @@ if(TIME_WARP_QT_FOUND)
         target_include_directories(classroom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
         timewarp_enable_warnings(classroom_tests)
         add_test(NAME classroom_tests COMMAND classroom_tests)
+
+        # Learning Mode: the store is pure, and the panel needs a QApplication.
+        add_executable(learning_tests tests/learning_tests.cpp)
+        target_link_libraries(learning_tests PRIVATE timewarp::lessons timewarp::ui)
+        target_include_directories(learning_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+        timewarp_enable_warnings(learning_tests)
+        add_test(NAME learning_tests COMMAND learning_tests)
     endif()
 
     # The learner's command, from the same library the panel uses.
@@ -474,6 +483,8 @@ if(TIME_WARP_QT_FOUND)
         add_library(timewarp_ui
             src/ui/app.cpp
             src/ui/app_paths.cpp
+            src/ui/assistant.cpp
+            src/ui/assistant_panel.cpp
             src/ui/benchmark.cpp
             src/ui/autosave.cpp
             src/ui/breakpoints.cpp
@@ -495,6 +506,7 @@ if(TIME_WARP_QT_FOUND)
             src/ui/gif_encoder.cpp
             src/ui/help_browser.cpp
             src/ui/icons.cpp
+            src/ui/learning_panel.cpp
             src/ui/lint.cpp
             src/ui/main_window_construction.cpp
             src/ui/main_window_menus.cpp
@@ -504,6 +516,7 @@ if(TIME_WARP_QT_FOUND)
             src/ui/main_window_data.cpp
             src/ui/main_window_session.cpp
             src/ui/main_window_panels.cpp
+            src/ui/main_window_workspace.cpp
             src/ui/main_window_run.cpp
             src/ui/outline.cpp
             src/ui/panels_status.cpp
@@ -532,6 +545,8 @@ if(TIME_WARP_QT_FOUND)
             src/ui/wasm_storage.cpp
             # Listed so AUTOMOC scans them: the Q_OBJECT classes live in headers
             # outside this target's source directory.
+            include/timewarp/ui/assistant.hpp
+            include/timewarp/ui/assistant_panel.hpp
             include/timewarp/ui/benchmark.hpp
             include/timewarp/ui/breakpoints.hpp
             include/timewarp/ui/code_editor.hpp
@@ -544,6 +559,7 @@ if(TIME_WARP_QT_FOUND)
             include/timewarp/ui/find_in_files.hpp
             include/timewarp/ui/help_browser.hpp
             include/timewarp/ui/icons.hpp
+            include/timewarp/ui/learning_panel.hpp
             include/timewarp/ui/gallery.hpp
             include/timewarp/ui/notebook.hpp
             include/timewarp/ui/notebook_window.hpp
@@ -812,6 +828,7 @@ if(TIME_WARP_QT_FOUND)
                 tests/ui_layout_run_tests.cpp
                 tests/ui_layout_shell_tests.cpp
                 tests/ui_layout_turtle_tests.cpp
+                tests/ui_layout_workspace_tests.cpp
             )
             target_link_libraries(ui_layout_tests PRIVATE timewarp::ui)
             target_include_directories(ui_layout_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
@@ -886,6 +903,15 @@ if(TIME_WARP_QT_FOUND)
                 TIME_WARP_TEST_SNIPPETS="${CMAKE_CURRENT_SOURCE_DIR}/share/snippets.json")
             timewarp_enable_warnings(editor_services_tests)
             add_test(NAME editor_services_tests COMMAND editor_services_tests)
+
+            # The offline Code Assistant: a pure analysis service and its panel.
+            # The service is tested without a window; the panel's rows and its
+            # read-only behaviour need a QApplication, which the suite creates.
+            add_executable(assistant_tests tests/assistant_tests.cpp)
+            target_link_libraries(assistant_tests PRIVATE timewarp::ui)
+            target_include_directories(assistant_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+            timewarp_enable_warnings(assistant_tests)
+            add_test(NAME assistant_tests COMMAND assistant_tests)
 
             # The help browser is a data-driven document view: the resolver,
             # the index parser and the tree are all testable without a window,

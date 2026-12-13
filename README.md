@@ -2,39 +2,36 @@
 
 ![Time Warp Studio](hb-classic-banner.svg)
 
-A programming environment for ten classic languages: BASIC, Logo, PILOT, FOCAL, APL, Forth, Scheme, COMAL, REXX and Smalltalk. Includes a debugger, turtle graphics, lessons and executable generation.
+A programming environment for ten classic languages: BASIC, Logo, PILOT, FOCAL, APL, Forth, Scheme, COMAL, REXX and Smalltalk.
 
-Native C++20 and Qt 6 on Linux (x86-64 and ARM64), with a WebAssembly browser edition. Tested on Debian 13 running on an Intel Core 2 Duo.
+Native C++20 and Qt 6, with an editor, debugger, turtle graphics, interactive lessons and executable generation. Linux (x86-64 and ARM64) is the supported desktop target; a WebAssembly edition runs in a browser.
 
-[![Version](https://img.shields.io/badge/Version-33.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
+[![Version](https://img.shields.io/badge/Version-34.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
 
-[Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md)
+[Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
-[Lessons](docs/lessons/README.md) | [Language reference](docs/languages/reference.md) | [Documentation](docs/user/the-ide.md)
+## What is new in Studio 34
 
-[AGPL v3](LICENSE)
+Studio 34 brings back the offline Code Assistant, optional Learning mode and new-from-template workflow. The native IDE has three workspace presets: Essentials, Developer and Learning. All use the same editor and engines.
+
+For qualification and release status, see the [Studio 34 status](RELEASE_READINESS.md) and [IDE guide](docs/user/the-ide.md).
 
 ## Install
 
-| You have | Take | Then |
-| --- | --- | --- |
-| Ubuntu, Debian, Mint or Pop!_OS | `amd64 or arm64 .deb` | `sudo apt install ./DOWNLOADED_FILE.deb` |
-| Fedora, RHEL or openSUSE | `x86_64 or aarch64 .rpm` | `sudo dnf install ./DOWNLOADED_FILE.rpm` |
-| any other Linux, or arm64 | `Linux tarball for your architecture` | `Extract into a directory you control; follow the getting-started guide` |
+Download a package for your Linux distribution and architecture from the release page.
 
-AppImage and Flatpak are deferred to 33.0.1 for runtime testing.
+| Distribution | Package |
+| --- | --- |
+| Debian, Ubuntu, Mint, Pop!_OS | `.deb` |
+| Fedora, RHEL, openSUSE | `.rpm` |
+| Other Linux distributions | Architecture-specific tarball |
 
-Replace DOWNLOADED_FILE with the actual asset filename. Existing release assets and internal package identifiers retain their historical names for compatibility; see the [migration guide](docs/maintainer/migration.md).
-
-`uname -m` reports the architecture, `x86_64` or `aarch64`.
-
-[Getting started](docs/user/getting-started.md) covers the full procedure, the build
-requirements and what to do when a build fails.
-
-## Not built yet
+The release page lists available assets, including any x86-64 AppImage and Flatpak packages. See [getting started](docs/user/getting-started.md) for installation and build instructions.
 
 Snap packaging and the automatic update check are not available. See the [roadmap](docs/maintainer/roadmap.md).
 
 ## Classic edition
 
-[Time Warp Classic](editions/classic/README.md) is maintained here as an independently installable Python edition under its original [MIT license](editions/classic/LICENSE). Its source history and package identity are preserved separately from Studio.
+[Time Warp Classic](editions/classic/README.md) remains an independently installable Python edition under its original [MIT license](editions/classic/LICENSE).
+
+Studio is licensed under the [AGPL v3](LICENSE).

@@ -162,7 +162,10 @@ void test_central_column_nesting() {
 
 
 void test_default_project_dock_leaves_room_for_programs() {
-    announce("compact default project dock");
+    announce("workspace default gives the editor the room");
+    // Essentials, the fresh default, puts the project tree away: the editor and
+    // the output column keep the width. The dock is still built -- View >
+    // Project Panel brings it back, and Developer offers it by default.
     for (const int width : {1024, 1400}) {
         const auto window = shownWindow(width, 768);
         auto* dock = window->findChild<QDockWidget*>(QStringLiteral("projectDock"));
@@ -170,10 +173,24 @@ void test_default_project_dock_leaves_room_for_programs() {
         if (dock == nullptr) {
             continue;
         }
-        TW_CHECK(dock->isVisible());
-        TW_CHECK(dock->width() >= 170);
-        TW_CHECK(dock->width() <= window->width() * 0.30);
-        TW_CHECK(window->mainSplitter()->width() >= window->width() * 0.65);
+        TW_CHECK(!dock->isVisible());
+        TW_CHECK(window->mainSplitter()->width() >= window->width() * 0.85);
+    }
+
+    // Developer offers the project tree, at the same compact width it always had.
+    {
+        const auto window = shownWindow(1400, 768);
+        window->setWorkspacePreset(timewarp::ui::WorkspacePreset::Developer);
+        auto* dock = window->findChild<QDockWidget*>(QStringLiteral("projectDock"));
+        TW_CHECK(dock != nullptr);
+        if (dock != nullptr) {
+            TW_CHECK(dock->isVisible());
+            TW_CHECK(dock->width() >= 170);
+            TW_CHECK(dock->width() <= window->width() * 0.30);
+            TW_CHECK(window->mainSplitter()->width() >= window->width() * 0.65);
+        }
+        // Back to the fresh default, so the tests that follow see it.
+        window->setWorkspacePreset(timewarp::ui::WorkspacePreset::Essentials);
     }
 }
 
@@ -267,11 +284,12 @@ void test_right_column_tabs_and_order() {
     ResizableTabWidget* tabs = window->rightTabs();
 
     TW_CHECK_EQ(tabs->objectName(), QStringLiteral("rightTabs"));
-    TW_CHECK_EQ(tabs->count(), 8);
+    TW_CHECK_EQ(tabs->count(), 10);
     // Order is part of the interface: users reach for Output first, the classroom
-    // page is late because only a teacher opens it.
+    // page is late because only a teacher opens it, the assistant sits beside the
+    // reference it complements, and Learning is last because it is optional.
     QString expected = QStringLiteral("Output|Variables|Telemetry|Debug|Lessons|"
-                                      "Classroom|Database|Reference");
+                                      "Classroom|Database|Reference|Assistant|Learning");
     TW_CHECK_EQ(tabTitles(tabs).toStdString(),
                 expected.toStdString());
     TW_CHECK_EQ(tabs->widget(0), window->outputCanvasSplitter());

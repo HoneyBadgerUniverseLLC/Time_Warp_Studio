@@ -29,6 +29,10 @@ constexpr auto kTodoMark = "\u00b7";
 
 }  // namespace
 
+QSize LessonPanel::minimumSizeHint() const {
+    return QFrame::minimumSizeHint().expandedTo(QSize{kMinimumWidth, 0});
+}
+
 LessonPanel::LessonPanel(QWidget* parent) : QFrame(parent) {
     setObjectName(QStringLiteral("lessonPanel"));
     setFrameShape(QFrame::StyledPanel);

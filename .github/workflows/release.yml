@@ -19,12 +19,16 @@ on:
   push:
     tags:
       - 'v*'
-  # Available by hand, so the pipeline can be exercised without spending a tag.
+  # Manual candidate builds retain artifacts without changing releases or image tags.
   workflow_dispatch:
     inputs:
       version:
         description: 'Version to publish (must match VERSION), e.g. 16.0.0'
         required: true
+      candidate_only:
+        description: 'Build and qualify packages without publishing a release or image'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -147,6 +151,18 @@ jobs:
           find stage -type f | sort | sed 's|^stage||' > staged-files.txt
           cat staged-files.txt
 
+      - name: Exercise the staged IDE
+        run: |
+          version="${{ needs.verify.outputs.version }}"
+          stage/usr/bin/time_warp_ide --version | grep -F "$version"
+          for workspace in essentials developer learning; do
+            TIME_WARP_DATA_DIR="$RUNNER_TEMP/profile-$workspace" \
+              stage/usr/bin/time_warp_ide --workspace "$workspace" \
+              --run --screenshot "$RUNNER_TEMP/$workspace.png" \
+              Examples/logo/mandala.logo
+            test -s "$RUNNER_TEMP/$workspace.png"
+          done
+
       - name: Verify the binaries are hardened
         run: |
           # Every binary in the install tree must be a position-independent
@@ -206,7 +222,7 @@ jobs:
           cd native/build
           cpack -G "DEB;RPM"
           cd ../..
-          mv native/build/time-warp-universe_*.deb native/build/time-warp-universe-*.rpm dist/ 2>/dev/null || true
+          mv native/build/time-warp-universe_*.deb native/build/time-warp-universe-*.rpm dist/
           # One file per artifact, matching the tarball's: a single combined
           # checksum file is one more thing to open before you can verify a
           # download.
@@ -250,6 +266,17 @@ jobs:
           mv ./*.AppImage "dist/$OUTPUT"
           ( cd dist && sha256sum "$OUTPUT" > "$OUTPUT.sha256" )
           ls -l dist
+
+      - name: Verify package checksums and extracted Debian payload
+        run: |
+          (cd dist && sha256sum -c ./*.sha256)
+          deb=$(find dist -maxdepth 1 -name '*.deb' -print -quit)
+          dpkg-deb -x "$deb" "$RUNNER_TEMP/extracted-deb"
+          "$RUNNER_TEMP/extracted-deb/usr/bin/time_warp_ide" --version | grep -F "${{ needs.verify.outputs.version }}"
+          TIME_WARP_DATA_DIR="$RUNNER_TEMP/deb-profile" \
+            "$RUNNER_TEMP/extracted-deb/usr/bin/time_warp_ide" --workspace essentials \
+            --screenshot "$RUNNER_TEMP/deb-smoke.png"
+          test -s "$RUNNER_TEMP/deb-smoke.png"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -311,7 +338,7 @@ jobs:
           if-no-files-found: error
 
   image:
-    name: Publish the container image
+    name: Build the container image
     needs: [verify, build]
     runs-on: ubuntu-24.04
     steps:
@@ -330,6 +357,7 @@ jobs:
           echo "ALIAS_IMAGE_NAME=ghcr.io/${owner}/time_warp_studio" >> "$GITHUB_ENV"
 
       - name: Log in to GitHub Packages
+        if: github.event_name != 'workflow_dispatch' || !inputs.candidate_only
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -353,13 +381,13 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - name: Build and push
+      - name: Build (push only for publication)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: packaging/docker/Dockerfile
           platforms: linux/amd64,linux/arm64
-          push: true
+          push: ${{ github.event_name != 'workflow_dispatch' || !inputs.candidate_only }}
           tags: |
             ${{ env.IMAGE_NAME }}:${{ needs.verify.outputs.version }}
             ${{ env.IMAGE_NAME }}:latest
@@ -376,6 +404,7 @@ jobs:
 
   release:
     name: Create the GitHub Release
+    if: github.event_name != 'workflow_dispatch' || !inputs.candidate_only
     needs: [verify, build, build-flatpak, image]
     runs-on: ubuntu-24.04
     # The Deployment GitHub records points at the published release. Add required

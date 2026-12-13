@@ -63,8 +63,8 @@ interpreter loop, and step 5 is the first one that does.
 ## Setting up
 
 ```bash
-git clone https://github.com/James-HoneyBadger/TimeWarpStudio.git
-cd TimeWarpStudio
+git clone https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio.git
+cd Time_Warp_Studio
 cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
 cmake --build native/build -j
 ```
@@ -92,10 +92,11 @@ commit that explains why.
 ## The gates
 
 Everything is C++ built from this tree. There is no interpreter to install and none to run;
-`make tree-check` fails if a `.py` file or a Python tool's configuration file reappears.
+`make tree-check` fails if a `.py` file or a Python tool's configuration file reappears
+outside the independent Classic edition under `editions/`.
 
 ```bash
-make test              # the 24 C++ suites
+make test              # the 26 C++ suites
 make test-all          # test, smoke, both command matrices, the corpus, curriculum and docs
 make smoke             # every example program through the native engines
 make command-matrix    # every command-table row as a program
@@ -104,7 +105,7 @@ make golden-check      # the ports against the frozen corpus, 636 programs
 make teach-check       # every lesson solution, and every starter
 make doc-links doc-claims # the guides: links, anchors, and the facts they claim
 make lint-md           # the house Markdown rules
-make tree-check        # no Python, no second toolchain
+make tree-check        # no Python outside editions/
 ```
 
 `make test-all` is what CI runs, and what a pull request should be able to say it passed.

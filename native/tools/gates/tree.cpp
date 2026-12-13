@@ -46,6 +46,15 @@ bool isBuildOutput(const QString& path) {
     return path.endsWith(QLatin1String("/build")) || path.contains(QLatin1String("/build/"));
 }
 
+/// The independent MIT Classic edition lives under `editions/` as its own
+/// Python package: licensed separately, tested by its own workflow, and kept
+/// out of the native product. This gate is about the product's tree, so the
+/// edition is exempt rather than deleted, and the claim the guides make is
+/// "no Python outside the Classic edition".
+bool isIndependentEdition(const QString& path) {
+    return path.startsWith(QLatin1String("editions/"));
+}
+
 /// Files that exist only to configure a Python tool, or to hold its output.
 bool isPythonArtefact(const QString& path) {
     const QString name = path.section(QLatin1Char('/'), -1);
@@ -123,6 +132,9 @@ int runTree(const QStringList& arguments) {
         if (isBuildOutput(QLatin1Char('/') + file)) {
             continue;
         }
+        if (isIndependentEdition(file)) {
+            continue;
+        }
         if (file.endsWith(QLatin1String(".py")) || isPythonArtefact(file)) {
             leftovers.append(file);
         }
@@ -130,7 +142,7 @@ int runTree(const QStringList& arguments) {
 
     if (leftovers.isEmpty()) {
         if (!quiet()) {
-            std::fprintf(out(), "tree: no Python in the %s (%d file(s) checked)\n",
+            std::fprintf(out(), "tree: no Python outside editions/ in the %s (%d file(s) checked)\n",
                          qPrintable(source), static_cast<int>(files.size()));
         }
         return 0;

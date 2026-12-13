@@ -7,7 +7,7 @@ first audience; the checked curriculum ships for teaching but the product does n
 **Stack:** C++20 and Qt 6, Linux only. There is one Qt and one platform: nothing in the tree
 may be conditioned on Windows or macOS, and nothing needs an interpreter to build, test or
 check. `make tree-check` fails if a `.py` file or a Python tool's configuration file comes
-back.
+back outside the independent Classic edition under `editions/`.
 
 ---
 
@@ -67,7 +67,7 @@ launches it.
 
 ```bash
 make -C native run         # build if needed, then launch
-make test                  # the 24 C++ suites
+make test                  # the 26 C++ suites
 make test-all              # every gate CI runs
 make smoke                 # every example program through the native engines
 make command-matrix        # one row per command, from native/share/command_rows.json

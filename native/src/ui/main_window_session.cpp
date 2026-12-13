@@ -118,6 +118,12 @@ void MainWindow::saveLayout() const {
         settings.setValue(QStringLiteral("state"), splitters[index]->saveState());
     }
     settings.endArray();
+
+    // The active preset's final arrangement: offered pages, project dock and its
+    // own splitter positions. A switch snapshots on the way out, but a user who
+    // rearranges and closes without switching still gets their last arrangement
+    // back.
+    saveWorkspaceSnapshot();
 }
 
 void MainWindow::restoreLayout() {

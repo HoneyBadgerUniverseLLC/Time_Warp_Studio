@@ -111,6 +111,15 @@ the same commit that changes the behaviour.
 Newest first. The headings are the release numbers; the text under each one is what that
 release changed, in the words it was shipped with.
 
+### [34.0.0] - 2026-12-12
+
+- Restore the offline Code Assistant, optional Learning mode and new-from-template workflow.
+- Add Essentials, Developer and Learning workspace presets without changing the shared editor or engines.
+- Keep test settings isolated with TIME_WARP_DATA_DIR.
+
+See [release readiness](../../RELEASE_READINESS.md)
+for recorded results and pending gates.
+
 ### [33.0.0] - 2026-12-10
 
 - Consolidate the Classic edition in the Studio repository while retaining its independent Python application.

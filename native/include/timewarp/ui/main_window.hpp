@@ -54,9 +54,11 @@
 
 #include "timewarp/ui/reports.hpp"
 #include "timewarp/lessons/classroom.hpp"
+#include "timewarp/lessons/learning.hpp"
 #include "timewarp/lessons/progress.hpp"
 #include "timewarp/debugger/debugger_runner.hpp"
 #include "timewarp/lang/language.hpp"
+#include "timewarp/ui/assistant.hpp"
 #include "timewarp/ui/autosave.hpp"
 #include "timewarp/ui/code_editor.hpp"
 #include "timewarp/ui/gif_encoder.hpp"
@@ -68,6 +70,7 @@
 #include "timewarp/ui/snippets.hpp"
 
 class QAction;
+class QActionGroup;
 class QCloseEvent;
 class QComboBox;
 class QDockWidget;
@@ -107,8 +110,18 @@ class TerminalWidget;
 /// mechanism, and a preset is a named point in it.
 enum class ScreenPreset { Normal, Amber, Green, White };
 
+/// The three workspace presets: one widget tree, three arrangements of it.
+///
+/// A preset is not a copy of the window and not a second set of panels; it is a
+/// name for which right-column pages are offered and whether the project dock is
+/// open. The editor, its documents, the split, breakpoints, outputs and learner
+/// progress are shared and untouched by switching.
+enum class WorkspacePreset { Essentials, Developer, Learning };
+
+class AssistantPanel;
 class ClassroomPanel;
 class CommandReferencePanel;
+class LearningPanel;
 class CodeEditor;
 class CommandPalette;
 class FindInFilesDialog;
@@ -216,6 +229,14 @@ public:
     /// The command reference page, so a test can drive it.
     [[nodiscard]] CommandReferencePanel* commandReferencePanel() const noexcept {
         return reference_panel_;
+    }
+    /// The Code Assistant page, so a test can drive it.
+    [[nodiscard]] AssistantPanel* assistantPanel() const noexcept {
+        return assistant_panel_;
+    }
+    /// The Learning Mode page, so a test can drive it.
+    [[nodiscard]] LearningPanel* learningPanel() const noexcept {
+        return learning_panel_;
     }
     /// The open project's file path, or empty when none is open.
     [[nodiscard]] QString activeProjectPath() const;
@@ -470,6 +491,42 @@ public:
     /// Applies a workspace deck: `code_focus`, `split_lab`, `graphics_studio` or
     /// `debugger_deck`.
     void selectDeck(const QString& deckId);
+
+    // -- workspace presets ------------------------------------------------
+    //
+    // Essentials, Developer and Learning: three arrangements of the one widget
+    // tree. Switching saves the arrangement being left, applies the arrangement
+    // being entered, and never rebuilds the editor or drops a document.
+
+    /// The preset in force.
+    [[nodiscard]] WorkspacePreset workspacePreset() const noexcept {
+        return workspace_preset_;
+    }
+    /// The settings key, the read-back and the display name for a preset. One
+    /// place for all three, so the toolbar selector, the View menu and the
+    /// loader cannot keep three spellings of the same three words.
+    [[nodiscard]] static QString workspacePresetKey(WorkspacePreset preset);
+    [[nodiscard]] static WorkspacePreset workspacePresetFromKey(const QString& key);
+    [[nodiscard]] static QString workspacePresetName(WorkspacePreset preset);
+    /// Applies and persists a preset. The current arrangement is remembered for
+    /// the preset being left, so switching back restores it.
+    void setWorkspacePreset(WorkspacePreset preset);
+    /// Applies a preset for this session without persisting it. Used by the
+    /// `--workspace` command-line option, so a screenshot run does not write to
+    /// the next interactive launch's settings.
+    void applyWorkspacePreset(WorkspacePreset preset);
+    /// Clears the saved layout -- window, splitters, and every preset's
+    /// arrangement -- and returns to the fresh Essentials default. User files,
+    /// history, theme, preferences and learner progress are not touched.
+    void resetWorkspaceLayout();
+    /// The toolbar's selector, so a test can drive it.
+    [[nodiscard]] QComboBox* workspaceSelector() const noexcept {
+        return workspace_combo_;
+    }
+    /// Whether the right column is offering the page named by its key. False for
+    /// a key that is not a page.
+    [[nodiscard]] bool workspacePanelVisible(const QString& key) const;
+
     /// The command palette (F10, Ctrl+Shift+P).
     void showCommandPalette();
     /// The keyboard reference (F1, Shift+F1).
@@ -702,6 +759,24 @@ private:
     void buildStatusBar();
     void buildDocks();
 
+    /// Reads the saved workspace preset and applies it, or falls back to the
+    /// fresh Essentials default when nothing has been saved. Called once, at
+    /// construction, after the widget tree exists and before the window is shown.
+    void loadWorkspacePreset();
+    /// Applies a preset's right-column page offers: the saved list for that
+    /// preset, or its built-in default when the user has not adjusted it.
+    void applyWorkspaceTabVisibility(WorkspacePreset preset);
+    /// Applies a preset's project-dock visibility, from its saved value or the
+    /// built-in default.
+    void applyWorkspaceDockVisibility(WorkspacePreset preset);
+    /// Applies a preset's own splitter positions, when it has any.
+    void applyWorkspaceSplitters(WorkspacePreset preset);
+    /// Writes the active preset's current arrangement -- offered pages, project
+    /// dock, splitter positions -- so the next entry into it restores them.
+    void saveWorkspaceSnapshot() const;
+    /// Keeps the toolbar selector and the View menu ticks in step with the preset.
+    void updateWorkspaceSelector();
+
     /// The View menu's theme submenu: one checkable entry per theme.
     void buildThemeMenu(QMenu* view);
     /// Re-reads the current theme's colours into everything that is not a palette
@@ -873,6 +948,31 @@ private:
     /// Stops it and records the elapsed time as the last run's.
     void stopRunClock();
 
+    // -- the Code Assistant ------------------------------------------------
+    /// Builds the right-column page that shows the assistant's answers.
+    void buildAssistant();
+    /// Runs one assistant task over the current document and raises the page.
+    void runAssistantTask(AssistantTask task);
+    /// Applies one suggestion from the panel as a single undoable edit.
+    void applyAssistantSuggestion(int line, int column, int length,
+                                  const QString& replacement);
+
+    /// Opens the snippet catalogue and creates a new document from the chosen
+    /// skeleton, rather than inserting into the document in front.
+    void newFromTemplate();
+
+    // -- Learning Mode -----------------------------------------------------
+    /// Builds the optional dashboard page and loads the store beside progress.
+    void buildLearning();
+    /// Checks the current document against one challenge and records a pass.
+    void checkLearningChallenge(const QString& challenge_id);
+    /// Opens a challenge's starter in a new document.
+    void openLearningChallenge(const QString& challenge_id);
+    /// Asks, then clears the learning store.
+    void resetLearning();
+    /// Asks for a path, then writes the store as JSON.
+    void exportLearning();
+
     // -- the command reference ---------------------------------------------
     void buildCommandReference();
     /// Adds or removes the terminal tab to match `terminal_enabled_`, the mode
@@ -950,6 +1050,12 @@ private:
     SqlPanel* sql_panel_ = nullptr;
     /// The command reference: a view over the table the command gate drives.
     CommandReferencePanel* reference_panel_ = nullptr;
+    /// The Code Assistant page: a view over the pure analysis service.
+    AssistantPanel* assistant_panel_ = nullptr;
+    /// The Learning Mode page, and the store it renders. The store is owned by
+    /// the window, so credit persists for as long as the window does.
+    LearningPanel* learning_panel_ = nullptr;
+    timewarp::lessons::LearningStore learning_store_;
     std::shared_ptr<timewarp::sql::Database> sql_database_;
     QToolBar* tool_bar_ = nullptr;
     /// Rebuilt on every open: a recent list that is only built once is a list of
@@ -1045,6 +1151,14 @@ private:
 
     // -- toolbar ----------------------------------------------------------
     QComboBox* language_combo_ = nullptr;
+    /// The workspace preset selector, beside the language selector.
+    QComboBox* workspace_combo_ = nullptr;
+    /// The View > Workspace entries, one per preset, kept as a group so the tick
+    /// is exclusive and can be moved when something other than the menu switches.
+    QActionGroup* workspace_action_group_ = nullptr;
+    /// The preset in force. `Essentials` until the saved value or a user choice
+    /// says otherwise.
+    WorkspacePreset workspace_preset_ = WorkspacePreset::Essentials;
 
     // -- execution --------------------------------------------------------
     TurtleCanvas* turtle_canvas_ = nullptr;

@@ -2,11 +2,14 @@
 
 #include "main_window_internal.hpp"
 
+#include "timewarp/ui/assistant_panel.hpp"
+#include "timewarp/ui/learning_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
 #include "timewarp/lang/executor.hpp"
 #include "timewarp/lang/watch.hpp"
 #include "timewarp/ui/browser_bridge.hpp"
+#include "timewarp/ui/console.hpp"
 #include "timewarp/ui/native_runner.hpp"
 
 #include <QAction>
@@ -675,6 +678,41 @@ void MainWindow::insertSnippet() {
     applySnippet(dialog.chosen());
 }
 
+void MainWindow::newFromTemplate() {
+    QString error;
+    const QList<Snippet> snippets = loadSnippets(&error);
+    if (snippets.isEmpty()) {
+        setExecutionState(tr("ready"),
+                          error.isEmpty() ? tr("No snippets are installed.") : error);
+        return;
+    }
+    SnippetDialog dialog{this};
+    dialog.setSnippets(snippets);
+    // The picker opens on the document in front, so a learner who is in Logo
+    // sees Logo skeletons first rather than the whole catalogue.
+    if (const CodeEditor* editor = currentEditor()) {
+        dialog.setLanguage(languageOf(editor));
+    }
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const Snippet chosen = dialog.chosen();
+    if (chosen.body.isEmpty()) {
+        return;
+    }
+    // A template is a whole-program skeleton in a fresh document, resolved with
+    // no selection and the caret where the catalogue places it.
+    const SnippetInsertion insertion = resolveSnippet(chosen.body, QString{});
+    CodeEditor* editor = openSourceDocument(settingsKey(chosen.language), insertion.text,
+                                            chosen.name);
+    if (editor != nullptr) {
+        QTextCursor placed = editor->textCursor();
+        placed.setPosition(insertion.caret);
+        editor->setTextCursor(placed);
+    }
+    setExecutionState(tr("ready"), tr("New document from \u201C%1\u201D").arg(chosen.name));
+}
+
 void MainWindow::applySnippet(const Snippet& snippet) {
     CodeEditor* editor = currentEditor();
     if (editor == nullptr || snippet.body.isEmpty()) {
@@ -766,6 +804,139 @@ void MainWindow::formatCurrentDocument() {
         editor->setTextCursor(restored);
     }
     setExecutionState(tr("ready"), outcome.message);
+}
+
+void MainWindow::runAssistantTask(AssistantTask task) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr || assistant_panel_ == nullptr) {
+        statusBar()->showMessage(tr("Open a document to analyze it."),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    QString text = editor->toPlainText();
+    if (task == AssistantTask::ExplainError) {
+        // The most recent line the engine reported as a failure, so the menu
+        // explains the error the user just saw rather than asking them to retype
+        // it. A plain-text error is read as-is when the console is empty.
+        for (auto it = console_log_.crbegin(); it != console_log_.crend(); ++it) {
+            if (isConsoleError(*it)) {
+                text = *it;
+                break;
+            }
+        }
+    }
+    assistant_panel_->setContext(languageOf(editor), text);
+    static_cast<void>(showPanel(QStringLiteral("assistant")));
+    assistant_panel_->run(task);
+}
+
+void MainWindow::applyAssistantSuggestion(int line, int column, int length,
+                                         const QString& replacement) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr || line < 1 || column < 1 || length < 1) {
+        return;
+    }
+    QTextDocument* document = editor->document();
+    const QTextBlock block = document->findBlockByNumber(line - 1);
+    if (!block.isValid()) {
+        return;
+    }
+    const int position = block.position() + (column - 1);
+    QTextCursor edit = editor->textCursor();
+    edit.beginEditBlock();
+    edit.setPosition(position);
+    edit.setPosition(position + length, QTextCursor::KeepAnchor);
+    edit.insertText(replacement);
+    edit.endEditBlock();
+    editor->setTextCursor(edit);
+    // The document changed, so the report it was based on is stale. Re-run the
+    // same task over the new text so Apply never leaves a preview for old code.
+    runAssistantTask(assistant_panel_->task());
+}
+
+void MainWindow::checkLearningChallenge(const QString& challenge_id) {
+    CodeEditor* editor = currentEditor();
+    if (editor == nullptr) {
+        statusBar()->showMessage(tr("Open a document with your program first."),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    const std::vector<timewarp::lessons::Challenge>& challenges =
+        learning_store_.challenges();
+    const auto found = std::find_if(challenges.begin(), challenges.end(),
+                                    [&](const timewarp::lessons::Challenge& challenge) {
+                                        return challenge.id == challenge_id.toStdString();
+                                    });
+    if (found == challenges.end()) {
+        return;
+    }
+    const timewarp::lessons::VerifyResult result = timewarp::lessons::verify_checkpoint(
+        found->checkpoint, found->language, editor->toPlainText().toStdString());
+    if (result.passed) {
+        const bool newly =
+            learning_store_.record_challenge_completed(found->id);
+        statusBar()->showMessage(
+            newly ? tr("Challenge completed: %1").arg(QString::fromStdString(found->title))
+                  : tr("Already completed: %1").arg(QString::fromStdString(found->title)),
+            kStatusMessageMilliseconds);
+    } else {
+        statusBar()->showMessage(
+            tr("Not yet: %1").arg(QString::fromStdString(result.message)),
+            kStatusMessageMilliseconds);
+    }
+    if (learning_panel_ != nullptr) {
+        learning_panel_->refresh();
+    }
+}
+
+void MainWindow::openLearningChallenge(const QString& challenge_id) {
+    const std::vector<timewarp::lessons::Challenge>& challenges =
+        learning_store_.challenges();
+    const auto found = std::find_if(challenges.begin(), challenges.end(),
+                                    [&](const timewarp::lessons::Challenge& challenge) {
+                                        return challenge.id == challenge_id.toStdString();
+                                    });
+    if (found == challenges.end()) {
+        return;
+    }
+    openLessonCode(QString::fromUtf8(timewarp::lang::key(found->language)),
+                   QString::fromStdString(found->checkpoint.starter_code),
+                   QString::fromStdString(found->title));
+}
+
+void MainWindow::resetLearning() {
+    if (learning_panel_ == nullptr) {
+        return;
+    }
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, tr("Reset learning mode"),
+        tr("Clear the points, badges and challenges earned on this machine? The "
+           "lessons themselves are not changed."));
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+    learning_store_.reset();
+    learning_panel_->refresh();
+    statusBar()->showMessage(tr("Learning mode was reset."), kStatusMessageMilliseconds);
+}
+
+void MainWindow::exportLearning() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export learning"), QStringLiteral("learning.json"),
+        tr("JSON (*.json)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    QFile file{path};
+    if (!file.open(QIODevice::WriteOnly)) {
+        statusBar()->showMessage(tr("Could not write %1").arg(path),
+                                 kStatusMessageMilliseconds);
+        return;
+    }
+    file.write(learning_store_.export_json().toUtf8());
+    file.close();
+    statusBar()->showMessage(tr("Learning exported to %1").arg(path),
+                             kStatusMessageMilliseconds);
 }
 
 void MainWindow::goToLinePrompt() {

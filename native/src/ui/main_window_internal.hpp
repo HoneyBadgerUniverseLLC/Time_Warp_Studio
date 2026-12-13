@@ -33,6 +33,13 @@ namespace timewarp::ui::detail {
 constexpr auto kSettingGeometry = "layout/geometry";
 constexpr auto kSettingWindowState = "layout/windowState";
 constexpr auto kSettingSplitters = "layout/splitters";
+/// The workspace preset in force, and its per-preset arrangements. The preset is
+/// a name; what it arranges is stored separately so an invalid saved value can be
+/// discarded without losing the other two presets' arrangements.
+constexpr auto kSettingWorkspacePreset = "workspace/preset";
+constexpr auto kSettingWorkspacePanels = "workspace/panels";
+constexpr auto kSettingWorkspaceProjectDock = "workspace/projectDock";
+constexpr auto kSettingWorkspaceSplitters = "workspace/splitters";
 /// The documents that were open, so the next launch can reopen them.
 constexpr auto kSettingOpenFiles = "session/openFiles";
 /// The second pane's documents, kept apart so a restart puts each one back on the
@@ -291,6 +298,25 @@ struct BasicProgramLine {
     }
     return lines.isEmpty() ? QString{} : lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
+
+// -- the right column's pages ------------------------------------------------
+//
+// One table, in one place: `showPanel`, `panelKeys`, the workspace presets and
+// the tests all address the same tabs, and a second copy of this list would be
+// a second place to forget a page.
+
+/// The key `showPanel` accepts and the index of the tab `buildRightColumn` adds.
+struct PanelEntry {
+    const char* key;
+    int index;
+};
+
+constexpr PanelEntry kPanelTable[] = {
+    {"output", 0},   {"variables", 1}, {"telemetry", 2},
+    {"debug", 3},    {"lessons", 4},   {"classroom", 5},
+    {"sql", 6},      {"reference", 7}, {"assistant", 8},
+    {"learning", 9},
+};
 
 }  // namespace timewarp::ui::detail
 

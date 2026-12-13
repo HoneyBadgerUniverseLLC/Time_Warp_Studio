@@ -1,5 +1,8 @@
 # The IDE
 
+This manual describes Studio 34, including workspace presets, the restored
+Code Assistant, Learning mode and templates.
+
 This is the manual for the window: documents, projects, the REPL bar, debugging, SQL,
 the embedded terminal and appearance. The commands a language understands live in the
 [language reference](../languages/reference.md); the [automation](automation.md) API has
@@ -13,7 +16,7 @@ its own page, because it is a service you set up yourself.
 | --- | --- |
 | **Editor** | Documents as tabs, a line-number gutter, the current line highlighted, syntax colouring for the language, and a minimap |
 | **Output and Graphics** | The console, the error list, the turtle log and the canvas, with a pose strip under the canvas and a scrubber that replays the drawing |
-| **Right column** | Variables, Telemetry, Debug, Lessons, Classroom, Database and Reference |
+| **Right column** | Output, Variables, Telemetry, Debug, Lessons, Classroom, Database, Reference, Assistant and Learning |
 | **Projects dock** | The project tree (**View > Project Panel**, `Ctrl+Shift+E`) |
 | **REPL bar** | One command at a time, under the editor |
 | **Status bar** | The document's path, its language, cursor position and run state |
@@ -22,11 +25,35 @@ The status bar is the quickest place to check that the editor and the run agree 
 language: the badge shows what the engine will be asked to run, not what the file
 extension suggested.
 
+### Workspace presets
+
+One IDE, three arrangements of it. The selector in the toolbar — and **View > Workspace** —
+switches between **Essentials**, **Developer** and **Learning** without rebuilding the
+window or losing a document.
+
+| Preset | What it offers |
+| --- | --- |
+| **Essentials** | The editor, the output and graphics, and the compact chrome. The project tree and the advanced panels are away until they are asked for, which is the fresh-install default |
+| **Developer** | The project tree, Variables, Telemetry, Debug, Database, Reference and Assistant |
+| **Learning** | Lessons, the Assistant and the learning dashboard |
+
+Output is offered in every preset. Existing profiles keep their saved layout
+until a preset is selected. The right column keeps every page built; a preset decides which pages are offered. Asking
+for a page by name — a function key, the command palette, `--panel` — brings it back for
+that preset, and the choice is remembered the next time the preset is entered.
+**View > Workspace > Reset Workspace Layout** clears the window layout and the three
+presets' arrangements, and returns to the fresh Essentials default; documents, history,
+theme, preferences and learner progress are not touched.
+
 ### Documents
 
 A document's language comes from its extension. Choosing another language in the toolbar
 records an override on that document, so selecting REXX for a file called `thing.txt` is
 not undone the next time the badges refresh.
+
+**File > New from Template…** (`Ctrl+Alt+N`) opens a new document from a skeleton rather
+than a blank page: the same catalogue **Edit > Insert Snippet** uses, filtered to the
+language in front.
 
 Everything that acts on a set of documents covers both panes: a document in the split is
 unsaved work like any other, so it carries the same unsaved marker, is snapshotted by
@@ -299,6 +326,46 @@ forty thousand tiny segments".
 
 ---
 
+## The Code Assistant
+
+The **Assistant** page in the right column reads the program in front and answers four
+questions, all of them offline and none of them by running the program. The same four
+are on the **Tools** menu.
+
+| Action | What it does |
+| --- | --- |
+| **Analyze Code** | Lists what is wrong, from the same checker that draws the editor's squiggles: unclosed brackets, a `FOR` with no `NEXT`, a misspelled command |
+| **Explain Code** | A line-by-line reading of what each statement does. A line the assistant has no rule for says so rather than guessing |
+| **Explain Error** | Decodes the most recent error line from the console, and names what to check |
+| **Suggest Improvement** | Improvements with a source location and a reason. A suggestion that is a single edit shows the replacement and an **Apply** button; nothing changes until Apply is pressed, and one Apply is one undo step |
+
+The assistant works on every language. It is a set of rules over the text, not a
+claim about what the program means: the reference remains the authority on each
+command.
+
+## Learning mode
+
+The **Learning** page is an optional, quiet dashboard over the work the lessons
+have already verified. It is off until it is turned on, and nothing on it nags,
+notifies or keeps a streak.
+
+- **Points** come only from finished work: ten for each completed lesson, plus
+  the points on a challenge. Repeating a lesson or a challenge earns nothing
+  twice.
+- **Badges** are earned milestones — first lesson, five lessons, first challenge,
+  one badge per adapted challenge, and a polyglot badge for three languages.
+- **Challenges** are the historical exercises re-spelled in the syntax the
+  engines run: the calculator, the greeting, the square, the star, the
+  countdown and the Hello, World! golf. **Try it** opens the starter in a new
+  document; **Check** runs the document in front through the same verifier the
+  lessons use and records a pass.
+
+**Reset** clears the points, badges and challenges on this machine — the lesson
+progress itself is untouched. **Export** writes the dashboard as a JSON file.
+The store lives beside the lesson progress file, so an old progress file keeps
+working, and a learning file that cannot be read is recovered from rather than
+shown.
+
 ## SQL and the Database panel
 
 The application embeds SQLite. The **Database** panel opens or creates a file, lists its tables,
@@ -389,6 +456,8 @@ directory, which is how the tests avoid touching a real learner's files.
 | `F2`, `F3`, `Shift+F3` | Save, find next, find previous |
 | `Ctrl+F`, `Ctrl+H`, `Ctrl+L`, `Ctrl+Shift+F` | Find, replace, go to line, find in files |
 | `Ctrl+I` | Format code |
+| `Ctrl+Alt+N` | New from template |
+| `Ctrl+Shift+A`, `Ctrl+Shift+E`, `Ctrl+Shift+X`, `Ctrl+Shift+S` | Analyze, explain, explain error, suggest improvement |
 | `Ctrl+E`, `Ctrl+P` | Export the drawing, print the code |
 | `Ctrl+Shift+I` | Insert a snippet |
 | `Ctrl+Alt+V` | Version history |
