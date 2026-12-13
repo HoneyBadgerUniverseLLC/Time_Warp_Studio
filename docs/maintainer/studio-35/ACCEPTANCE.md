@@ -12,7 +12,7 @@ commit, platform, command, result and evidence before claiming completion.
 | Save, undo, crash recovery and data integrity | Pending | |
 | Three workspace presets and layout reset | Pending | |
 | Keyboard, scaling, contrast and dialog polish | Pending | |
-| Assistant, lessons, templates and debugger | Pending | |
+| Assistant, lessons, templates and debugger | Done | Suites `assistant_tests`, `lessons_tests`, `classroom_tests`, `ui_layout_tests`, `ui_document_tests`, `editor_services_tests`, `debug_tests`, `debugger_runner_tests` pass; API smokes verified breakpoint/step/rewind for BASIC and Logo, Scheme breakpoints with its documented rewind refusal, and Smalltalk breakpoints on assignments after commit `8538737`. Commit `8538737` (fix) and `1e7a349` (docs), `development/studio-35`. |
 | Security and privacy review | Pending | |
 | Release/debug and sanitizers | Pending | |
 | Corpus, smoke, command/REPL and curriculum | Pending | |
@@ -47,7 +47,7 @@ player accepts only `--help`, `--version`, `--screenshot <path>` and `--size
 `/tmp/hello --screenshot /tmp/hello.png --size 640x480` (works offscreen, exit
 0). Regression test: the recipe is prose, so the acceptance is that the corrected
 recipe executes cleanly and `make doc-links doc-claims lint-md` still pass.
-Status: open, fix in A2.
+Status: fixed, commit `1e7a349`.
 
 **A1-02 — Security supported-versions table omits 33.x.**
 Priority P2. Source: [SECURITY.md](../../../SECURITY.md), Supported versions.
@@ -57,4 +57,25 @@ Actual: the table lists 32.x as supported and 31.x and earlier as not,
 omitting 33.x. Proposed minimum change: update the table to 33.x and 34.x, and
 carry it forward to 35.x at release. Regression test: the table is prose, so the
 acceptance is that the supported line matches the latest published release.
-Status: open, fix in A2.
+Status: fixed, commit `1e7a349`.
+
+### A2 findings
+
+**A1-03 — Smalltalk breakpoint on an assignment line is silently skipped.**
+Priority P1. Source: [smalltalk.cpp](../../../native/src/lang/smalltalk.cpp),
+`evaluate` and the parser. Reproduction: start a debug session on
+`x := 1.\nx := 2.\nx := 3.\n` with a breakpoint on the second source line and a
+non-zero history; the run finishes without pausing. Expected: the breakpoint
+pauses before `x := 2.` runs, and a step lands on `x := 3.`. Actual: the driver
+offered pause points only at chunk boundaries and message sends, so a bare
+assignment line was never stopped at. Minimum change: record the assignment's
+source line in the parser and pause before it in the evaluator, exactly as a
+send does. Regression test: `test_smalltalk_stops_at_an_assignment` in
+`lang_tests`, which fails without the change. Status: fixed, commit `8538737`;
+all 26 suites and every program and documentation gate pass.
+
+Smalltalk and Scheme reverse execution remain the documented limitations the
+[roadmap](../roadmap.md) and [enhancement report](../enhancement-report.md) name:
+Smalltalk has no checkpoint and Scheme's state is not a value. The debugger
+verification above confirms each answers `unmoved` with its documented error
+rather than moving the run.
