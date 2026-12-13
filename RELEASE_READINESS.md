@@ -1,6 +1,6 @@
 # Studio 34 release readiness
 
-Status as of December 12, 2026: local development candidate, not released.
+Status as of December 13, 2026: GitHub release candidate, not released.
 The candidate VERSION is 34.0.0. At preparation, 33.0.0 was the latest published release.
 
 ## Implemented
@@ -42,7 +42,8 @@ the historical UI refinement report.
 - [ ] Owner acceptance of all three presets, restored tools and upgrade behavior.
 - [ ] Real Linux desktop tests on x86-64 and ARM64.
 - [x] Resolve or document the outstanding host assertions with evidence.
-- [ ] Full release CI, sanitizer builds and WebAssembly verification.
+- [x] Candidate CI, including native Release/Debug, ASan, UBSan, security, documentation and WebAssembly build (b8a1231, all applicable checks passed).
+- [ ] Release packaging-only qualification on x86-64 and ARM64 (no publication).
 - [ ] Independently install and smoke-test distribution artifacts.
 - [x] Update VERSION and release history after owner approval.
 - [ ] Publish the qualified release.

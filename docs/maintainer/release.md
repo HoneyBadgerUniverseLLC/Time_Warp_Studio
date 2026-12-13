@@ -82,15 +82,20 @@ git push origin vX.Y.Z
 The tag starts the pipeline. A release branch is optional and this project does not use
 one: the tag names a commit on `main`, and `release.yml` builds exactly that commit.
 
-To exercise the whole pipeline without spending a version, dispatch it:
+To qualify distribution packages without publishing, dispatch the workflow
+against the candidate branch:
 
 ```bash
-gh workflow run release.yml -f version=X.Y.Z
+gh workflow run release.yml --ref development/studio-34 -f version=34.0.0 -f candidate_only=true
 ```
 
-That publishes a real release and a real image, so dispatch against a throwaway version and
-delete both afterwards (`gh release delete vX.Y.Z`, and delete the image version from the
-package page).
+This builds both Linux architectures and the Flatpak, checks the staged IDE
+and extracted Debian package, validates package checksums and builds the
+container without pushing it. Download the candidate packages from the
+workflow run. No release or version tag is created and the existing
+container tags are untouched. Publication still uses an approved tag on
+main (or an explicitly publishing manual dispatch with
+`candidate_only=false`).
 
 ---
 
