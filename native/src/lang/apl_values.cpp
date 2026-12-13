@@ -215,13 +215,10 @@ Value from_flat(const std::vector<double>& shape, const std::vector<Value>& flat
     std::vector<Value> rows;
     rows.reserve(length);
     for (std::size_t index = 0; index < length; ++index) {
-        const std::size_t begin = index * total;
-        const std::size_t end = std::min(begin + total, flat.size());
-        std::vector<Value> slice;
-        if (begin < flat.size()) {
-            slice.assign(flat.begin() + static_cast<std::ptrdiff_t>(begin),
-                         flat.begin() + static_cast<std::ptrdiff_t>(end));
-        }
+        const std::size_t begin = std::min(index * total, flat.size());
+        const std::size_t count = std::min(total, flat.size() - begin);
+        const auto first = flat.begin() + static_cast<std::ptrdiff_t>(begin);
+        const std::vector<Value> slice(first, first + static_cast<std::ptrdiff_t>(count));
         rows.push_back(from_flat(rest, slice));
     }
     return Value::array(std::move(rows));
