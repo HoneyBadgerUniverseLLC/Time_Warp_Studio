@@ -111,6 +111,13 @@ the same commit that changes the behaviour.
 Newest first. The headings are the release numbers; the text under each one is what that
 release changed, in the words it was shipped with.
 
+### [35.0.0] - 2026-12-13
+
+- Correct Smalltalk debugging: a breakpoint on a bare assignment line now pauses, and stepping walks each statement.
+- Separate the Code Assistant shortcuts that collided with existing keys: Explain Code is Ctrl+Shift+D and Suggest Improvement Ctrl+Shift+R.
+- Correct the security policy's supported-versions table and the testing guide's executable smoke recipe.
+- Audit and verify the editor, recovery, debugger, assistant, templates, lessons and all ten language journeys; record the results in the Studio 35 acceptance ledger.
+
 ### [34.0.0] - 2026-12-12
 
 - Restore the offline Code Assistant, optional Learning mode and new-from-template workflow.

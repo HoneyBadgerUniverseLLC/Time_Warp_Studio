@@ -6,7 +6,7 @@ A programming environment for ten classic languages: BASIC, Logo, PILOT, FOCAL, 
 
 Native C++20 and Qt 6, with an editor, debugger, turtle graphics, interactive lessons and executable generation. Linux (x86-64 and ARM64) is the supported desktop target; a WebAssembly edition runs in a browser.
 
-[![Version](https://img.shields.io/badge/Version-34.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
+[![Version](https://img.shields.io/badge/Version-35.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
 
 [Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
