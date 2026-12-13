@@ -10,8 +10,8 @@ commit, platform, command, result and evidence before claiming completion.
 | Ten language showcase journeys | Pending | |
 | Existing project and settings upgrade | Pending | |
 | Save, undo, crash recovery and data integrity | Pending | |
-| Three workspace presets and layout reset | Pending | |
-| Keyboard, scaling, contrast and dialog polish | Pending | |
+| Three workspace presets and layout reset | Done | `ui_layout_tests` covers the fresh Essentials default, per-preset memory, reveal, reset safety and invalid-value fallback; the three presets render at 900x600 and 1400x900 in [A3 screenshots](A3.md). Offscreen host evidence; real desktop is the Linux gate. |
+| Keyboard, scaling, contrast and dialog polish | Pending | Shortcut collisions fixed (see A3-01, A3-02) and the toolbar renders at 900 px with no clipping; keyboard-only use, contrast ratios, the text ladder and focus order need a real Linux desktop. |
 | Assistant, lessons, templates and debugger | Done | Suites `assistant_tests`, `lessons_tests`, `classroom_tests`, `ui_layout_tests`, `ui_document_tests`, `editor_services_tests`, `debug_tests`, `debugger_runner_tests` pass; API smokes verified breakpoint/step/rewind for BASIC and Logo, Scheme breakpoints with its documented rewind refusal, and Smalltalk breakpoints on assignments after commit `8538737`. Commit `8538737` (fix) and `1e7a349` (docs), `development/studio-35`. |
 | Security and privacy review | Pending | |
 | Release/debug and sanitizers | Pending | |
@@ -79,3 +79,20 @@ Smalltalk and Scheme reverse execution remain the documented limitations the
 Smalltalk has no checkpoint and Scheme's state is not a value. The debugger
 verification above confirms each answers `unmoved` with its documented error
 rather than moving the run.
+
+### A3 findings
+
+**A3-01 — Explain Code and the project panel shared Ctrl+Shift+E.**
+Priority P2. Source: [main_window_menus.cpp](../../../native/src/ui/main_window_menus.cpp).
+Two actions on one shortcut, so only one fired and the other was unreachable
+from the keyboard; the [shortcuts table](../../user/the-ide.md) listed both.
+Minimum change: Explain Code now takes `Ctrl+Shift+D`; the project panel keeps
+`Ctrl+Shift+E` (its documented file-explorer key). Regression test:
+`test_assistant_and_project_panel_shortcuts_do_not_collide`. Status: fixed.
+
+**A3-02 — Suggest Improvement shared Ctrl+Shift+S with Save As.**
+Priority P2. Source: [main_window_menus.cpp](../../../native/src/ui/main_window_menus.cpp).
+`QKeySequence::SaveAs` is Ctrl+Shift+S on every desktop, so the assistant's key
+shadowed a standard file action. Minimum change: Suggest Improvement now takes
+`Ctrl+Shift+R`; the docs were corrected. Regression test: the same collision
+test asserts the two keys differ. Status: fixed.

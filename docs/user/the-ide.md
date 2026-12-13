@@ -457,7 +457,7 @@ directory, which is how the tests avoid touching a real learner's files.
 | `Ctrl+F`, `Ctrl+H`, `Ctrl+L`, `Ctrl+Shift+F` | Find, replace, go to line, find in files |
 | `Ctrl+I` | Format code |
 | `Ctrl+Alt+N` | New from template |
-| `Ctrl+Shift+A`, `Ctrl+Shift+E`, `Ctrl+Shift+X`, `Ctrl+Shift+S` | Analyze, explain, explain error, suggest improvement |
+| `Ctrl+Shift+A`, `Ctrl+Shift+D`, `Ctrl+Shift+X`, `Ctrl+Shift+R` | Analyze, explain, explain error, suggest improvement |
 | `Ctrl+E`, `Ctrl+P` | Export the drawing, print the code |
 | `Ctrl+Shift+I` | Insert a snippet |
 | `Ctrl+Alt+V` | Version history |

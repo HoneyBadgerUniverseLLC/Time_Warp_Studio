@@ -129,7 +129,8 @@ void MainWindow::buildMenuBar() {
     connect(examples_menu_, &QMenu::aboutToShow, this, [this] { rebuildExamplesMenu(); });
     file->addSeparator();
     add(file, tr("&Save"), QKeySequence::Save, [this] { saveCurrentFile(); });
-    add(file, tr("Save &As..."), QKeySequence::SaveAs, [this] { saveCurrentFileAs(); });
+    add(file, tr("Save &As..."), QKeySequence::SaveAs, [this] { saveCurrentFileAs(); })
+        ->setObjectName(QStringLiteral("saveAsAction"));
     // Ctrl+Alt+V, the shortcut the removed implementation used, and one no other
     // action here claims.
     add(file, tr("&Version History..."), timewarp::core::keySequence(Qt::CTRL | Qt::ALT, Qt::Key_V),
@@ -361,16 +362,20 @@ void MainWindow::buildMenuBar() {
     add(tools, tr("&Analyze Code"), timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_A),
         [this] { runAssistantTask(AssistantTask::Analyze); })
         ->setObjectName(QStringLiteral("analyzeCodeAction"));
+    // Ctrl+Shift+E is the project panel's key (see below), so Explain Code takes
+    // D rather than sharing one shortcut with two actions.
     add(tools, tr("&Explain Code"),
-        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_E),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_D),
         [this] { runAssistantTask(AssistantTask::Explain); })
         ->setObjectName(QStringLiteral("explainCodeAction"));
     add(tools, tr("Explain &Error"),
         timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_X),
         [this] { runAssistantTask(AssistantTask::ExplainError); })
         ->setObjectName(QStringLiteral("explainErrorAction"));
+    // Ctrl+Shift+S is Save As on every desktop, so Suggest takes R rather than
+    // sharing one shortcut with two actions.
     add(tools, tr("Suggest &Improvement"),
-        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_S),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_R),
         [this] { runAssistantTask(AssistantTask::Suggest); })
         ->setObjectName(QStringLiteral("suggestImprovementAction"));
     tools->addSeparator();

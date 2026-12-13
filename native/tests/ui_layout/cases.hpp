@@ -65,6 +65,7 @@ void test_version_history_lists_snapshots();
 void test_version_history_compares_with_the_open_document();
 void test_snippet_picker_filters_by_language();
 void test_edit_menu_has_find_in_files();
+void test_assistant_and_project_panel_shortcuts_do_not_collide();
 void test_every_right_column_page_has_a_key();
 void test_file_menu_new_opens_a_document();
 void test_file_menu_close_tab_closes_one();

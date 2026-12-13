@@ -269,6 +269,32 @@ void test_edit_menu_has_find_in_files() {
              action->shortcut() != window.findChild<QAction*>(QStringLiteral("fkey_find_in_files"))->shortcut());
 }
 
+/// The assistant actions once shared keys with two older actions: Explain Code
+/// and the project panel both used Ctrl+Shift+E, and Suggest Improvement used
+/// Ctrl+Shift+S, which is Save As. Explain Code now takes Ctrl+Shift+D and
+/// Suggest Improvement Ctrl+Shift+R, and these assertions keep the keys apart.
+
+void test_assistant_and_project_panel_shortcuts_do_not_collide() {
+    announce("assistant and project panel shortcuts");
+    MainWindow window;
+    QAction* explain = window.findChild<QAction*>(QStringLiteral("explainCodeAction"));
+    QAction* panel = window.findChild<QAction*>(QStringLiteral("projectPanelAction"));
+    QAction* suggest = window.findChild<QAction*>(QStringLiteral("suggestImprovementAction"));
+    QAction* save_as = window.findChild<QAction*>(QStringLiteral("saveAsAction"));
+    TW_CHECK(explain != nullptr);
+    TW_CHECK(panel != nullptr);
+    TW_CHECK(suggest != nullptr);
+    TW_CHECK(save_as != nullptr);
+    if (explain == nullptr || panel == nullptr || suggest == nullptr || save_as == nullptr) {
+        return;
+    }
+    TW_CHECK_EQ(explain->shortcut().toString().toStdString(), std::string{"Ctrl+Shift+D"});
+    TW_CHECK_EQ(panel->shortcut().toString().toStdString(), std::string{"Ctrl+Shift+E"});
+    TW_CHECK_EQ(suggest->shortcut().toString().toStdString(), std::string{"Ctrl+Shift+R"});
+    TW_CHECK(explain->shortcut() != panel->shortcut());
+    TW_CHECK(suggest->shortcut() != save_as->shortcut());
+}
+
 /// Every page of the right column has a key that raises it, and every key names
 /// a page. A page added to `buildRightColumn` without one is visible and
 /// unreachable from the palette, the function keys and every menu at once, which
