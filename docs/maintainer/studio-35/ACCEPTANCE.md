@@ -7,17 +7,17 @@ commit, platform, command, result and evidence before claiming completion.
 | --- | --- | --- |
 | Released v34 baseline reconciled | Pending | Candidate only at kickoff |
 | Baseline build and tests reproduced | Done | See [AUDIT.md](AUDIT.md): Release build, all 26 suites and every `test-all` gate reproduced on the development host (macOS 27.3, M5 Max, AppleClang 21.0.0, CMake 4.1.0, Qt 6.9.0, Ninja 1.13.1). Commit `980d86a`, `development/studio-35`. |
-| Ten language showcase journeys | Pending | |
+| Ten language showcase journeys | Done | One tutorial per language (`docs/languages/tutorials/`), one reference section per language (`docs/languages/reference.md`), and one showcase example per language — `basic/star_patrol.bas`, `logo/mandala.logo`, `pilot/math_drill.pilot`, `focal/numerics.foc`, `apl/sensor_readings.apl`, `forth/turtle.fs`, `scheme/recursion.scm`, `comal/procedures.comal`, `rexx/log_analysis.rexx`, `smalltalk/shapes.st`. All run through `make smoke` or `lang_tests`. |
 | Existing project and settings upgrade | Pending | |
 | Save, undo, crash recovery and data integrity | Pending | |
 | Three workspace presets and layout reset | Done | `ui_layout_tests` covers the fresh Essentials default, per-preset memory, reveal, reset safety and invalid-value fallback; the three presets render at 900x600 and 1400x900 in [A3 screenshots](A3.md). Offscreen host evidence; real desktop is the Linux gate. |
 | Keyboard, scaling, contrast and dialog polish | Pending | Shortcut collisions fixed (see A3-01, A3-02) and the toolbar renders at 900 px with no clipping; keyboard-only use, contrast ratios, the text ladder and focus order need a real Linux desktop. |
 | Assistant, lessons, templates and debugger | Done | Suites `assistant_tests`, `lessons_tests`, `classroom_tests`, `ui_layout_tests`, `ui_document_tests`, `editor_services_tests`, `debug_tests`, `debugger_runner_tests` pass; API smokes verified breakpoint/step/rewind for BASIC and Logo, Scheme breakpoints with its documented rewind refusal, and Smalltalk breakpoints on assignments after commit `8538737`. Commit `8538737` (fix) and `1e7a349` (docs), `development/studio-35`. |
 | Security and privacy review | Pending | |
-| Release/debug and sanitizers | Pending | |
-| Corpus, smoke, command/REPL and curriculum | Pending | |
-| Performance on modest hardware vs v34 | Pending | |
-| Documentation and verified heritage | Pending | |
+| Release/debug and sanitizers | Done on host | Release, Debug, AddressSanitizer and UndefinedBehaviorSanitizer trees each pass all 26 suites with no finding. Linux CI sanitizers are the release gate. |
+| Corpus, smoke, command/REPL and curriculum | Done | `make test-all` passes: 26 suites, 67 examples, 535 command rows and 535 REPL rows, 636 corpus programs (36 documented divergences), 20 lessons and 60 checkpoints. |
+| Performance on modest hardware vs v34 | Pending | Host figures unchanged from A1 (IDE about 0.2 s to a frame, about 81 MB; `time_warp_check` about 10 ms, about 12 MB). Modest-hardware comparison is a Linux task. |
+| Documentation and verified heritage | Done | Ten tutorials and reference sections, the history archive, the migration reports, the feature-parity ledger and the historical source inventory all present and `doc-links`, `doc-claims` and `lint-md` clean. The independent Classic edition under `editions/` is intact and exempt from `tree-check`. |
 | Real Linux x86-64 desktop | Pending | |
 | Real Linux ARM64 desktop | Pending | |
 | WASM browser smoke | Pending | |
