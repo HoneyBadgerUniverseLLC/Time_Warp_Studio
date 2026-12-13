@@ -5,7 +5,7 @@ commit, platform, command, result and evidence before claiming completion.
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Released v34 baseline reconciled | Pending | Candidate only at kickoff |
+| Released v34 baseline reconciled | Pending | v34 is still unreleased (latest published release is 33.0.0); `origin/development/studio-34` has no commits beyond the `a37f43a` candidate, so there are no released v34 fixes to integrate yet. |
 | Baseline build and tests reproduced | Done | See [AUDIT.md](AUDIT.md): Release build, all 26 suites and every `test-all` gate reproduced on the development host (macOS 27.3, M5 Max, AppleClang 21.0.0, CMake 4.1.0, Qt 6.9.0, Ninja 1.13.1). Commit `980d86a`, `development/studio-35`. |
 | Ten language showcase journeys | Done | One tutorial per language (`docs/languages/tutorials/`), one reference section per language (`docs/languages/reference.md`), and one showcase example per language — `basic/star_patrol.bas`, `logo/mandala.logo`, `pilot/math_drill.pilot`, `focal/numerics.foc`, `apl/sensor_readings.apl`, `forth/turtle.fs`, `scheme/recursion.scm`, `comal/procedures.comal`, `rexx/log_analysis.rexx`, `smalltalk/shapes.st`. All run through `make smoke` or `lang_tests`. |
 | Existing project and settings upgrade | Pending | |
@@ -20,8 +20,8 @@ commit, platform, command, result and evidence before claiming completion.
 | Documentation and verified heritage | Done | Ten tutorials and reference sections, the history archive, the migration reports, the feature-parity ledger and the historical source inventory all present and `doc-links`, `doc-claims` and `lint-md` clean. The independent Classic edition under `editions/` is intact and exempt from `tree-check`. |
 | Real Linux x86-64 desktop | Pending | |
 | Real Linux ARM64 desktop | Pending | |
-| WASM browser smoke | Pending | |
-| Package install, launch, checksums and provenance | Pending | |
+| WASM browser smoke | Pending | CI browser build passed (workflow run `49132574721`); an interactive smoke in a browser is an owner/Linux task. |
+| Package install, launch, checksums and provenance | Pending | Nonpublishing candidate workflow `49132127277` on `development/studio-35` (version 35.0.0): verify, x86-64, ARM64 and Flatpak jobs passed; the container image job is still building. Independent install, launch and checksum verification is a Linux task after the run completes. |
 | Owner acceptance and release approval | Pending | |
 | Public release and maintenance handoff | Pending | |
 
