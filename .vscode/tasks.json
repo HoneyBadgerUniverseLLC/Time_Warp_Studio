@@ -1,0 +1,70 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "35: baseline build and tests",
+      "type": "shell",
+      "command": "cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release && cmake --build native/build --parallel 2 && QT_QPA_PLATFORM=offscreen ctest --test-dir native/build --output-on-failure",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "35: language parity and examples",
+      "type": "shell",
+      "command": "make smoke command-matrix repl-matrix golden-check teach-check",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "35: documentation gates",
+      "type": "shell",
+      "command": "make lint-md doc-links doc-claims tree-check registry-check structure-check",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "35: debug and sanitizers",
+      "type": "shell",
+      "command": "QT_QPA_PLATFORM=offscreen make -C native test-debug && QT_QPA_PLATFORM=offscreen make -C native asan && QT_QPA_PLATFORM=offscreen make -C native asan ASAN=undefined SAN_DIR=build-ubsan ASAN_FLAGS='-fsanitize=undefined -fno-omit-frame-pointer -g'",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "35: candidate status",
+      "type": "shell",
+      "command": "git status --short --branch && git log -5 --oneline && cat docs/maintainer/studio-35/ACCEPTANCE.md",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}
