@@ -6,7 +6,7 @@ commit, platform, command, result and evidence before claiming completion.
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | Released v34 baseline reconciled | Pending | Candidate only at kickoff |
-| Baseline build and tests reproduced | Done | See [AUDIT.md](AUDIT.md): Release build, all 26 suites and every `test-all` gate reproduced on the development host (macOS 27.3, M5 Max, AppleClang 21.0.0, CMake 4.1.0, Qt 6.9.0, Ninja 1.13.1). Commit: A1 audit commit, `development/studio-35`. |
+| Baseline build and tests reproduced | Done | See [AUDIT.md](AUDIT.md): Release build, all 26 suites and every `test-all` gate reproduced on the development host (macOS 27.3, M5 Max, AppleClang 21.0.0, CMake 4.1.0, Qt 6.9.0, Ninja 1.13.1). Commit `980d86a`, `development/studio-35`. |
 | Ten language showcase journeys | Pending | |
 | Existing project and settings upgrade | Pending | |
 | Save, undo, crash recovery and data integrity | Pending | |
