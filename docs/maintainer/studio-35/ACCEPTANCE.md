@@ -21,7 +21,7 @@ commit, platform, command, result and evidence before claiming completion.
 | Real Linux x86-64 desktop | Pending | |
 | Real Linux ARM64 desktop | Pending | |
 | WASM browser smoke | Pending | CI browser build passed (workflow run `49132574721`); an interactive smoke in a browser is an owner/Linux task. |
-| Package install, launch, checksums and provenance | Pending | Nonpublishing candidate workflow `49132127277` on `development/studio-35` (version 35.0.0): verify, x86-64, ARM64 and Flatpak jobs passed; the container image job is still building. Independent install, launch and checksum verification is a Linux task after the run completes. |
+| Package install, launch, checksums and provenance | Pending | Nonpublishing candidate workflow `49132127277` on `development/studio-35` (version 35.0.0) completed with every job green: verify, x86-64, ARM64, Flatpak and the container image; the release job was skipped, no release or image was published, and the artifacts (`linux-artifact-x86_64`, `linux-artifact-arm64`, the Flatpak) are retained. Independent install, launch and checksum verification is a Linux task. |
 | Owner acceptance and release approval | Pending | |
 | Public release and maintenance handoff | Pending | |
 
