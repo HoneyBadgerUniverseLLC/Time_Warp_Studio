@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 32.x | Yes |
-| 31.x and earlier | No |
+| 33.x | Yes |
+| 32.x and earlier | No |
 
 The application is the Qt build in `native/`, and every language it runs is a C++ executor
 in that build. The Python reference engine the ports were judged against was deleted at

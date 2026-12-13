@@ -191,7 +191,7 @@ The JSON-RPC server is covered by `api_tests` and can also be smoke-tested as a 
 ```bash
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"studio.info"}' | ./api
 TIME_WARP_SKIP_BUILD=1 ./twc Examples/basic/hello.bas -o /tmp/hello
-/tmp/hello --no-svg
+/tmp/hello --screenshot /tmp/hello.png --size 640x480
 ```
 
 The generated executable is a real artifact, so that smoke test proves the compiler and the
