@@ -4,7 +4,7 @@
 # image carries, so it runs the same on Arch, Fedora and Ubuntu whether or not those
 # distributions' Qt 6 is the version this was tested against.
 #
-#   flatpak install flathub org.kde.Sdk//6.8 org.kde.Platform//6.8
+#   flatpak install flathub org.kde.Sdk//6.11 org.kde.Platform//6.11
 #   flatpak-builder --user --install --force-clean build packaging/flatpak/org.honeybadger.TimeWarpUniverse.yml
 #
 # `release.yml` builds the same manifest into a `.flatpak` bundle on every tag, so
@@ -18,7 +18,7 @@
 #     tag: v31.0.2
 id: org.honeybadger.TimeWarpUniverse
 runtime: org.kde.Platform
-runtime-version: '6.8'
+runtime-version: '6.11'
 sdk: org.kde.Sdk
 command: time_warp_ide
 

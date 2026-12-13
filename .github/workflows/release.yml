@@ -315,8 +315,11 @@ jobs:
           # "No remote refs found for 'flathub'" before compiling anything.
           sudo flatpak remote-add --if-not-exists flathub \
             https://dl.flathub.org/repo/flathub.flatpakrepo
+          manifest=packaging/flatpak/org.honeybadger.TimeWarpUniverse.yml
+          branch=$(awk -F"'" '/^runtime-version: / {print $2}' "$manifest")
+          [[ "$branch" =~ ^[0-9]+[.][0-9]+$ ]] || exit 1
           sudo flatpak install -y --noninteractive --system flathub \
-            org.kde.Sdk//6.8 org.kde.Platform//6.8
+            "org.kde.Sdk//$branch" "org.kde.Platform//$branch"
 
       - name: Build
         uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
