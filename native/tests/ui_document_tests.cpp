@@ -22,10 +22,49 @@
 // The cases themselves are in `ui_document/*.cpp`, one file per part of the
 // lifecycle, and the order they run in is `ui_document/cases.hpp`.
 
+#include <cstdlib>
+
+#include <QProcess>
+
 #include "ui_document/cases.hpp"
 #include "ui_document/support.hpp"
 
 using namespace tw::ui_document;
+
+// The helper exits without destroying the editor or running shutdown handlers.
+static void test_interrupted_session() {
+    announce("recover a completed autosave after abrupt exit");
+    const QTemporaryDir dir;
+    TW_CHECK(dir.isValid());
+    if (!dir.isValid()) {
+        return;
+    }
+    const QString path = writeFile(dir, QStringLiteral("original.bas"), "PRINT 1");
+    TW_CHECK(!path.isEmpty());
+    if (path.isEmpty()) {
+        return;
+    }
+    QProcess child;
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("TIME_WARP_DATA_DIR"), dir.path());
+    child.setProcessEnvironment(environment);
+    child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--snapshot"), path});
+    TW_CHECK(child.waitForFinished(30000));
+    TW_CHECK(child.exitStatus() == QProcess::NormalExit);
+    TW_CHECK_EQ(child.exitCode(), 42);
+
+    const timewarp::ui::AutosaveStore store{dir.filePath(QStringLiteral("autosave"))};
+    const auto copies = store.all();
+    TW_CHECK_EQ(copies.size(), 1);
+    if (!copies.isEmpty()) {
+        TW_CHECK_EQ(QFileInfo{copies.first().document}.canonicalFilePath(),
+                    QFileInfo{path}.canonicalFilePath());
+        TW_CHECK_EQ(store.read(copies.first()).toStdString(), std::string{"PRINT 2"});
+    }
+    QFile original{path};
+    TW_CHECK(original.open(QIODevice::ReadOnly));
+    TW_CHECK_EQ(original.readAll().toStdString(), std::string{"PRINT 1"});
+}
 
 int main(int argc, char** argv) {
     // Set before QApplication exists, or Qt tries to open a real display.
@@ -36,6 +75,18 @@ int main(int argc, char** argv) {
     QCoreApplication::setApplicationName(QStringLiteral("UiDocumentTests"));
     QSettings::setDefaultFormat(QSettings::IniFormat);
 
+    if (argc == 3 && app.arguments().at(1) == QStringLiteral("--snapshot")) {
+        MainWindow window;
+        if (!window.openFile(app.arguments().at(2)) || !window.currentEditor()) {
+            return 1;
+        }
+        auto cursor = window.currentEditor()->textCursor();
+        cursor.select(QTextCursor::Document);
+        cursor.insertText(QStringLiteral("PRINT 2"));
+        window.autosaveNow();
+        std::_Exit(42);
+    }
+    test_interrupted_session();
     test_language_mapping();
     test_editor_widget();
     test_find_next_selects_and_wraps();

@@ -382,7 +382,9 @@ int main(int argc, char** argv) {
             QApplication::processEvents();
         }
         QApplication::processEvents();
-        const QImage image = window.grab().toImage();
+        // Qt grabs physical pixels. The CLI promises the requested pixel size.
+        const QImage image = window.grab().toImage().scaled(
+            size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         if (!image.save(screenshot)) {
             std::fprintf(stderr, "time_warp_player: cannot write %s\n",
                          qPrintable(screenshot));

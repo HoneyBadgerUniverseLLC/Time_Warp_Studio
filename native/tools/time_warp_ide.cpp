@@ -26,7 +26,9 @@
 #include <QPixmap>
 #include <QSettings>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QTimer>
+#include <optional>
 
 #include <cstdio>
 
@@ -209,6 +211,20 @@ int main(int argc, char* argv[]) {
                                  QStringLiteral("Programs to open at startup."),
                                  QStringLiteral("[file...]"));
     parser.process(application);
+
+    // A render skips session restore. Closing its window must not replace the
+    // user's tabs and layout with the temporary scene. Keep the scratch settings
+    // alive until the window and its child widgets have all been destroyed.
+    std::optional<QTemporaryDir> renderSettings;
+    if (!parser.value(screenshotOption).isEmpty() || !parser.value(exportOption).isEmpty()) {
+        renderSettings.emplace();
+        if (!renderSettings->isValid()) {
+            std::fprintf(stderr, "time_warp_ide: cannot isolate render settings\n");
+            return 1;
+        }
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, renderSettings->path());
+    }
 
     if (parser.isSet(resetOption)) {
         // Clears this application's settings only; the default QSettings
@@ -420,9 +436,10 @@ int main(int argc, char* argv[]) {
             delay = std::max(delay, 6000);
         }
         QTimer::singleShot(delay, &application,
-                           [&window, screenshot_target, screenshotPath, exportPath] {
+                           [&window, screenshot_target, screenshotPath, exportPath, screenshotSize] {
             if (!screenshotPath.isEmpty()) {
-                const QPixmap shot = screenshot_target->grab();
+                const QPixmap shot = screenshot_target->grab().scaled(
+                    screenshotSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
                 if (!shot.save(screenshotPath)) {
                     std::fprintf(stderr, "time_warp_ide: could not write %s\n",
                                  qPrintable(screenshotPath));

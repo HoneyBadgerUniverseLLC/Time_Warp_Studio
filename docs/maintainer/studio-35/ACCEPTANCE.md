@@ -96,3 +96,25 @@ Priority P2. Source: [main_window_menus.cpp](../../../native/src/ui/main_window_
 shadowed a standard file action. Minimum change: Suggest Improvement now takes
 `Ctrl+Shift+R`; the docs were corrected. Regression test: the same collision
 test asserts the two keys differ. Status: fixed.
+
+### December 13 candidate verification
+
+On the Debian 13.8 x86-64 Dell, both downloaded archives from run
+49132127277 matched GitHub's SHA-256 digests. The five individual checksums
+passed. The Debian package installed in a separate dpkg root with dependency
+checks overridden there. A host APT simulation found no missing dependencies.
+The installed IDE, tarball and AppImage reported 35.0.0 and rendered a
+1024×768 BASIC run on X11. The host installation stayed at 33.0.0.
+A normal 35 launch on Xvfb restored sample.bas from a 34 test profile,
+retained recent files and theme, and closed cleanly. The source hash matched.
+The isolated Flatpak installed and rendered offscreen. Its binary reported
+35.0.0 but its metadata still listed 33.0.0. RPM execution remains untested.
+
+A separate screenshot run cleared the profile's open file list. The follow-up
+isolates render settings. On the Mac an explicit 1024×768 capture at 150%
+left a seeded session INI byte-identical. All 26 suites passed at 100%, 125%,
+150% and 200% after correcting physical-pixel capture and the splitter test.
+The document suite now checks recovery after an abrupt process exit following
+autosave, including original file preservation. This does not cover an
+interrupted disk write. Recheck the replacement packages and Flatpak listing
+before sign-off. Multi-file project migration and ARM64 desktop remain open.

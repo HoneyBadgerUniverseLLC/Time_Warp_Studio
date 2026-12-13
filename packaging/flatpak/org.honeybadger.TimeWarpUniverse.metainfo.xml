@@ -66,6 +66,9 @@
   </keywords>
 
   <releases>
+    <release version="35.0.0" date="2026-12-13" type="development">
+      <description><p>Studio 35 candidate with Smalltalk breakpoint fixes and distinct assistant shortcuts.</p></description>
+    </release>
     <release version="33.0.0" date="2026-12-10">
       <description><p>Consolidates the Classic edition and improves project integration.</p></description>
     </release>
