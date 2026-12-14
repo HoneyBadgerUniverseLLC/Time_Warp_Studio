@@ -17,7 +17,7 @@ cmake --build native/build -j
 ctest --test-dir native/build --output-on-failure
 ```
 
-There are 26 suites, one binary each, named for what they cover:
+There are 28 suites, one binary each, named for what they cover:
 
 | Suite | Covers |
 | --- | --- |
@@ -28,7 +28,9 @@ There are 26 suites, one binary each, named for what they cover:
 | `canvas_queue_tests`, `canvas_bridge_tests` | The command queue between an engine and the canvas |
 | `turtle_canvas_tests` | The display list, the projection, the exports, the reference's drawing conventions |
 | `ui_layout_tests` | The window: panels, docks, menus, modes, themes and workspace preset persistence/reset |
-| `assistant_tests` | Offline code analysis, explanations and suggestions |
+| `assistant_tests` | Offline code analysis; the Ask page's configured, empty and consent states; the suggested line; the settings dialog |
+| `ai_tests` | The assistant's configuration, key handling, prompt composition and reply shapes, with no socket |
+| `ai_client_tests` | The request and reply over a fake transport, and both protocols against a server the suite runs on loopback |
 | `learning_tests` | Optional dashboard, challenges, points and progress |
 | `ui_document_tests` | Documents, tabs, language detection, open and save |
 | `editor_services_tests` | Find, outline, formatting, linting, autosave, version history, the terminal's text handling |
@@ -41,8 +43,12 @@ There are 26 suites, one binary each, named for what they cover:
 | `cli_tests` | `twc` and the command-line surface |
 | `api_tests` | The JSON-RPC server over an in-memory stream |
 
-The [Studio 34 qualification record](../../RELEASE_READINESS.md) distinguishes
-development-host results from the pending Linux release matrix.
+The [Studio 35 acceptance ledger](studio-35/ULTIMATE-ACCEPTANCE.md) distinguishes
+development-host results from the pending Linux release matrix. The AI transport is
+tested without reaching the internet: `ai_tests` gives the client a transport of the
+test's own, and `ai_client_tests` points the real Qt HTTP stack at `127.0.0.1`, including
+a silent server for the timeout and a switched-off configuration that must open no
+connection at all.
 
 Other build trees must stay green:
 

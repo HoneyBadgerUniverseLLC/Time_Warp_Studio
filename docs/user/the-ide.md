@@ -339,9 +339,20 @@ are on the **Tools** menu.
 | **Explain Error** | Decodes the most recent error line from the console, and names what to check |
 | **Suggest Improvement** | Improvements with a source location and a reason. A suggestion that is a single edit shows the replacement and an **Apply** button; nothing changes until Apply is pressed, and one Apply is one undo step |
 
-The assistant works on every language. It is a set of rules over the text, not a
+The analysis half works on every language. It is a set of rules over the text, not a
 claim about what the program means: the reference remains the authority on each
 command.
+
+The **Ask** tab beside it is the optional generative half. It is off until a service is
+configured in **Tools > Assistant Settings…**, and the page names its state before
+anything is sent: **Offline only**, **Local AI** or **Online AI**. A local service
+(Ollama or LM Studio on this machine) keeps the program on the computer; a hosted
+service receives the text and needs a consent tick that names the endpoint. The
+question box, the six task buttons, **Stop**, **Insert** and the privacy notes are
+described in [the AI assistant](ai-assistant.md).
+
+The offline actions keep their keys. The AI questions have none: a key pressed by
+accident would spend a request.
 
 ## Learning mode
 
@@ -457,7 +468,8 @@ directory, which is how the tests avoid touching a real learner's files.
 | `Ctrl+F`, `Ctrl+H`, `Ctrl+L`, `Ctrl+Shift+F` | Find, replace, go to line, find in files |
 | `Ctrl+I` | Format code |
 | `Ctrl+Alt+N` | New from template |
-| `Ctrl+Shift+A`, `Ctrl+Shift+D`, `Ctrl+Shift+X`, `Ctrl+Shift+R` | Analyze, explain, explain error, suggest improvement |
+| `Ctrl+Shift+A`, `Ctrl+Shift+D`, `Ctrl+Shift+X`, `Ctrl+Shift+R` | Analyze, explain, explain error, suggest improvement (offline) |
+| `Ctrl+Shift+T` | Show the Assistant page |
 | `Ctrl+E`, `Ctrl+P` | Export the drawing, print the code |
 | `Ctrl+Shift+I` | Insert a snippet |
 | `Ctrl+Alt+V` | Version history |

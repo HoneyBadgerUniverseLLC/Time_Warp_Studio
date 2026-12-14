@@ -593,6 +593,51 @@ tool generating its usage message from the table that dispatches.
 
 ---
 
+## The AI assistant
+
+**The assistant is an addition, not a replacement.** Studio 34's offline analysis is a set
+of rules over the text; it works with no service, no key and no network, and it remains the
+default half of the page. The Ask half is optional, off until configured, and absent from
+a build without Qt Network. A feature that can fail at a socket must not be the only way to
+ask what a program does.
+
+**Two protocols, not a vendor list.** The OpenAI chat-completions shape and Anthropic's
+Messages API are the two request shapes an old-computer user is likely to have. Ollama, LM
+Studio, llama.cpp, vLLM, DeepSeek, OpenRouter and OpenAI itself speak the first; the second
+is Anthropic. A preset is a named endpoint, not a second configuration, and no model
+identifier is baked into one: vendors retire names, and `GET /models` is a better answer
+than a table that goes stale between releases.
+
+**Offline-first is a security property.** The application starts no network activity, ships
+no model, key, account or proxy, and has no discovery at startup. A local endpoint needs no
+consent because nothing leaves the machine. A remote endpoint needs an `https` address and
+an explicit consent tick, and the page names the endpoint and the text beside it before the
+first request. Plain `http` is refused for a remote host rather than warned about, because a
+warning is what a user clicks through.
+
+**The key is the user's.** `TIME_WARP_AI_API_KEY` wins and is never written; unticking "keep
+the key" deletes the stored one; `libsecret` is used where the build has it and the settings
+file restricted to its owner is the fallback. Every error path is redacted with the key
+before it reaches a status bar.
+
+**One request, no retries, no cache.** Two answers arriving out of order into one
+transcript is worse than a lost question. A second send cancels the first; Stop abandons an
+answer that is half written; a reply that finishes after cancellation is dropped rather
+than reported. The suggested next line has its own client for the same reason: a pause in
+typing must not cancel the answer being read.
+
+**Generated text is text.** It is rendered escaped, never executed, and reaches a document
+only through an explicit Insert press, as one undo step. The model has no file, shell,
+debugger or tool access, and the prompt is built from the language registry so a language
+added to the tree is a language the assistant is told about.
+
+**The automation API does not grow an `ai.ask` method in this candidate.** The JSON-RPC
+server is line-in, line-out and deliberately has no event loop; a blocking network call is a
+different contract. The command-line tool is the scriptable path, and it reads the same
+configuration the IDE writes.
+
+---
+
 ## Documentation as a gate
 
 Three rules were worth mechanising, and each exists because the alternative was a review that

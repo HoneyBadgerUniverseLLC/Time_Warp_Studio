@@ -20,7 +20,7 @@ it, so shipping one without correcting the documentation fails a gate.
 
 | Item | Why it is not there |
 | --- | --- |
-| Automatic update check | The application has no account, no telemetry and no network calls of its own. An update check would be the first one, and the packaging story — four formats and a container — makes "is there a newer version" a question the package manager already answers |
+| Automatic update check | The application has no account and no telemetry, and its one optional network client — the AI assistant — is off until the user configures an endpoint. An update check would be a call nobody asked for, and the packaging story — four formats and a container — makes "is there a newer version" a question the package manager already answers |
 | Snap | A third sandbox format beside Flatpak and AppImage, for a distribution channel this project does not build for otherwise |
 | arm64 AppImage | The ARM build of the bundling tool is not exercised by the release pipeline, and an artifact nobody has run is not one to publish. arm64 is served by the `.deb`, `.rpm` and tarball |
 | Fully static build | Qt cannot be linked statically in a way that keeps font rendering, platform plugins and the SVG module working without a build of Qt to match. The AppImage is the answer that ships |
@@ -33,7 +33,7 @@ it, so shipping one without correcting the documentation fails a gate.
 | Area | State |
 | --- | --- |
 | Shell | Documents and tabs, menus, one toolbar, status bar, settings persistence, the last session's files restored at launch |
-| Studio 34 development | Essentials, Developer and Learning presets; offline Code Assistant; optional Learning mode; new from template. See [qualification status](../../RELEASE_READINESS.md) |
+| Studio 35 development | Essentials, Developer and Learning presets; offline Code Assistant and the optional AI Ask half; optional Learning mode; new from template. See [the Studio 35 ledger](studio-35/ULTIMATE-ACCEPTANCE.md) |
 | Editor | Line-number gutter, current-line highlight, per-language syntax colouring, find and replace, find in files, go-to-line, tab stops, fonts, error squiggles with gutter markers, completion, auto-indent, Format Code, minimap, outline, two panes |
 | Projects | `.twproject` files, named groups, files and folders added to a project, drag-and-drop grouping, missing-file reporting, entry point, recent projects and session restore |
 | REPL | A persistent session per language under the editor, with the bindings each engine keeps — Scheme keeps definitions and echoes values, the line-loop languages and Logo keep variables, Smalltalk and Forth carry nothing forward |
@@ -49,7 +49,7 @@ it, so shipping one without correcting the documentation fails a gate.
 | Automation | JSON-RPC over stdin and stdout, and the `twc` terminal compiler |
 | Packaging | `make install`; tagged releases build `.deb`, `.rpm`, AppImage, tarball, Flatpak and a container image for Linux |
 | Browser | The same application built for WebAssembly: every language, the debugger, the REPL, the example corpus, and a project volume that survives a reload; see [WebAssembly](wasm.md) |
-| Quality gates | 26 CTest suites in Studio 34 in four build configurations; the frozen-corpus gate over 636 programs; 535 command rows run as programs and through the REPL; 67 example programs through the smoke gate; the documentation gates |
+| Quality gates | 28 CTest suites in Studio 35 in four build configurations; the frozen-corpus gate over 636 programs; 535 command rows run as programs and through the REPL; 67 example programs through the smoke gate; the documentation gates |
 
 ---
 

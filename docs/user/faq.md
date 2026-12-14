@@ -31,7 +31,10 @@ licence is copyleft: if you pass on a modified version, or run one as a network 
 you have to offer its source under the same terms. The full text is in
 [LICENSE](../../LICENSE).
 
-**Does it need a network?** No. The application makes no network calls of its own.
+**Does it need a network?** No. The application has no network activity by default. The
+optional AI assistant opens a connection only when you configure a service and press a
+button, or turn on the suggested line; the offline analysis needs nothing. See
+[the AI assistant](ai-assistant.md).
 
 ---
 
@@ -74,13 +77,15 @@ renaming the file.
 
 ## Using it
 
-**What are the Studio 34 workspace presets?** Essentials keeps the editor and output
-in view, Developer offers advanced tools, and Learning offers lessons and the
-optional dashboard. The presets require Studio 34; see [the IDE](the-ide.md).
+**What are the workspace presets?** Essentials keeps the editor and output in view,
+Developer offers advanced tools, and Learning offers lessons and the optional dashboard.
+The presets are part of Studio 35; see [the IDE](the-ide.md).
 
-**Does the Code Assistant use an online AI service?** No. The Studio 34 assistant
-uses local rules and the existing checker. It explains and suggests changes;
-it does not require an account or an external model.
+**Does the Code Assistant use an online AI service?** Not unless you ask it to. The
+**Analysis** half uses local rules and the existing checker and needs no service. The
+**Ask** half is optional: it speaks to an endpoint you configure — a model on this
+machine, or a hosted service you have consented to — and sends nothing until you press
+a button. See [the AI assistant](ai-assistant.md).
 
 **How do I run a program?** F9. A selection runs with `Ctrl+F9`, and `Shift+F9` stops.
 

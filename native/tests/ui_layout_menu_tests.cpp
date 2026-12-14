@@ -293,6 +293,19 @@ void test_assistant_and_project_panel_shortcuts_do_not_collide() {
     TW_CHECK_EQ(suggest->shortcut().toString().toStdString(), std::string{"Ctrl+Shift+R"});
     TW_CHECK(explain->shortcut() != panel->shortcut());
     TW_CHECK(suggest->shortcut() != save_as->shortcut());
+#ifdef TIME_WARP_HAVE_AI
+    // The AI questions are actions that spend a request, so none of them may be
+    // reachable by a stray key press. Opening the page keeps the one shortcut the
+    // Assistant has always had.
+    for (const char* name : {"aiExplainAction", "aiFixAction", "aiDiagnoseAction",
+                             "aiSettingsAction"}) {
+        QAction* action = window.findChild<QAction*>(QLatin1String{name});
+        TW_CHECK(action != nullptr);
+        if (action != nullptr) {
+            TW_CHECK(action->shortcut().isEmpty());
+        }
+    }
+#endif
 }
 
 /// Every page of the right column has a key that raises it, and every key names

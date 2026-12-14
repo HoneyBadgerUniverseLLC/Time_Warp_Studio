@@ -39,7 +39,7 @@ See [current release readiness](../../RELEASE_READINESS.md). Studio 34 remains a
 development candidate until its release gates are satisfied.
 
 ```bash
-make test                 # the 26 C++ suites on Studio 34
+make test                 # the 28 C++ suites on Studio 34
 make test-debug           # the same in Debug
 make asan                 # AddressSanitizer; ASAN=undefined for UBSan
 make golden-check         # the ports against the frozen corpus, 636 programs

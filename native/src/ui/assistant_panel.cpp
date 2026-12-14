@@ -2,12 +2,17 @@
 
 #include "timewarp/ui/assistant_panel.hpp"
 
+#ifdef TIME_WARP_HAVE_AI
+#include "timewarp/ui/ai_panel.hpp"
+#endif
+
 #include <QFrame>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -19,21 +24,28 @@ AssistantPanel::AssistantPanel(QWidget* parent) : QFrame{parent} {
     setObjectName(QStringLiteral("assistantPanel"));
 
     auto* layout = new QVBoxLayout{this};
-    layout->setContentsMargins(6, 6, 6, 6);
+    layout->setContentsMargins(0, 0, 0, 0);
+    mode_tabs_ = new QTabWidget{this};
+    mode_tabs_->setObjectName(QStringLiteral("assistantModeTabs"));
+    layout->addWidget(mode_tabs_);
+
+    analysis_page_ = new QWidget{mode_tabs_};
+    auto* page = new QVBoxLayout{analysis_page_};
+    page->setContentsMargins(6, 6, 6, 6);
 
     auto* header = new QHBoxLayout;
-    summary_ = new QLabel{tr("No analysis yet."), this};
+    summary_ = new QLabel{tr("No analysis yet."), analysis_page_};
     summary_->setWordWrap(true);
     header->addWidget(summary_, 1);
-    cancel_ = new QToolButton{this};
+    cancel_ = new QToolButton{analysis_page_};
     cancel_->setText(tr("Cancel"));
     cancel_->setToolTip(tr("Stop the running analysis"));
     cancel_->setEnabled(false);
     connect(cancel_, &QToolButton::clicked, this, &AssistantPanel::cancel);
     header->addWidget(cancel_);
-    layout->addLayout(header);
+    page->addLayout(header);
 
-    auto* scroll = new QScrollArea{this};
+    auto* scroll = new QScrollArea{analysis_page_};
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     rows_ = new QWidget{scroll};
@@ -41,8 +53,94 @@ AssistantPanel::AssistantPanel(QWidget* parent) : QFrame{parent} {
     rows_layout_->setContentsMargins(0, 0, 0, 0);
     rows_layout_->addStretch(1);
     scroll->setWidget(rows_);
-    layout->addWidget(scroll, 1);
+    page->addWidget(scroll, 1);
+    mode_tabs_->addTab(analysis_page_, tr("Analysis"));
+    mode_tabs_->setTabToolTip(mode_tabs_->count() - 1,
+                              tr("Deterministic analysis: no service, no network"));
+
+#ifdef TIME_WARP_HAVE_AI
+    ai_page_ = new AiPanel{mode_tabs_};
+    mode_tabs_->addTab(ai_page_, tr("Ask"));
+    mode_tabs_->setTabToolTip(mode_tabs_->count() - 1,
+                              tr("Ask a configured AI service about the program"));
+    connect(ai_page_, &AiPanel::configureRequested, this,
+            &AssistantPanel::configureAiRequested);
+    connect(ai_page_, &AiPanel::insertRequested, this,
+            &AssistantPanel::insertAiCodeRequested);
+    connect(ai_page_, &AiPanel::usageChanged, this, &AssistantPanel::aiUsageChanged);
+    connect(ai_page_, &AiPanel::statusMessage, this, &AssistantPanel::statusMessage);
+#endif
 }
+
+void AssistantPanel::showAnalysisPage() {
+    if (mode_tabs_ != nullptr) {
+        mode_tabs_->setCurrentWidget(analysis_page_);
+    }
+}
+
+#ifdef TIME_WARP_HAVE_AI
+void AssistantPanel::showAskPage() {
+    if (mode_tabs_ != nullptr && ai_page_ != nullptr) {
+        mode_tabs_->setCurrentWidget(ai_page_);
+    }
+}
+
+void AssistantPanel::setAiConfig(const timewarp::ai::Config& config) {
+    if (ai_page_ != nullptr) {
+        ai_page_->setConfig(config);
+        const int index = mode_tabs_->indexOf(ai_page_);
+        if (index >= 0) {
+            // The tab stays one word; the mode is named at the top of the page, so
+            // a narrow dock does not turn "Analysis" into an ellipsis.
+            mode_tabs_->setTabToolTip(
+                index, tr("Ask a model — %1").arg(ai_page_->modeLabel()));
+        }
+    }
+}
+
+const timewarp::ai::Config& AssistantPanel::aiConfig() const noexcept {
+    static const timewarp::ai::Config empty;
+    return ai_page_ != nullptr ? ai_page_->config() : empty;
+}
+
+void AssistantPanel::setAiContextProvider(
+    std::function<timewarp::ai::Context()> provider) {
+    if (ai_page_ != nullptr) {
+        ai_page_->setContextProvider(std::move(provider));
+    }
+}
+
+void AssistantPanel::ask(timewarp::ai::Task task, const QString& input) {
+    showAskPage();
+    if (ai_page_ != nullptr) {
+        ai_page_->ask(task, input);
+    }
+}
+
+void AssistantPanel::focusAiQuestion() {
+    if (ai_page_ != nullptr) {
+        ai_page_->focusInput();
+    }
+}
+
+void AssistantPanel::clearAiConversation() {
+    if (ai_page_ != nullptr) {
+        ai_page_->clearConversation();
+    }
+}
+
+bool AssistantPanel::aiConfigured() const {
+    return ai_page_ != nullptr && ai_page_->configured();
+}
+
+bool AssistantPanel::aiBusy() const { return ai_page_ != nullptr && ai_page_->busy(); }
+
+void AssistantPanel::setConversationDirectory(const QString& directory) {
+    if (ai_page_ != nullptr) {
+        ai_page_->setConversationDirectory(directory);
+    }
+}
+#endif
 
 void AssistantPanel::setContext(Language language, const QString& text) {
     language_ = language;
@@ -139,6 +237,7 @@ void AssistantPanel::display(const AssistantReport& report) {
         if (finding.isReplaceable()) {
             auto* apply = new QPushButton{
                 tr("Apply: %1").arg(finding.replacement), row};
+            apply->setObjectName(QStringLiteral("assistantApplyButton"));
             apply->setToolTip(finding.reason);
             const int finding_index = index;
             connect(apply, &QPushButton::clicked, this, [this, finding_index] {

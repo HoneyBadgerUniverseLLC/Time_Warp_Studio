@@ -69,6 +69,13 @@
 #include "timewarp/ui/panels.hpp"
 #include "timewarp/ui/snippets.hpp"
 
+#ifdef TIME_WARP_HAVE_AI
+#include <functional>
+
+#include "timewarp/ai/config.hpp"
+#include "timewarp/ai/prompt.hpp"
+#endif
+
 class QAction;
 class QActionGroup;
 class QCloseEvent;
@@ -100,6 +107,12 @@ class ClassroomMarker;
 namespace timewarp::sql {
 class Database;
 }
+
+#ifdef TIME_WARP_HAVE_AI
+namespace timewarp::ai {
+class Client;
+}
+#endif
 
 namespace timewarp::ui {
 
@@ -234,6 +247,22 @@ public:
     [[nodiscard]] AssistantPanel* assistantPanel() const noexcept {
         return assistant_panel_;
     }
+#ifdef TIME_WARP_HAVE_AI
+    /// Raises the Assistant page and puts the cursor in its question box, opening
+    /// the settings dialog when no service is configured yet.
+    void showAssistant();
+    /// Opens Assistant Settings: the endpoint, the model, the key and the switches.
+    void showAssistantSettings();
+    /// Asks the configured service one of the quick questions. None of the menu
+    /// entries that call this has a keyboard shortcut: a key pressed by accident
+    /// would spend a request.
+    void askAssistant(timewarp::ai::Task task);
+    /// Asks about the last failure rather than the program: the Console's selected
+    /// lines, else the last error, else the last printed line.
+    void askAssistantAboutOutput();
+    /// Whether an endpoint, model and consent are all in place.
+    [[nodiscard]] bool assistantConfigured() const;
+#endif
     /// The Learning Mode page, so a test can drive it.
     [[nodiscard]] LearningPanel* learningPanel() const noexcept {
         return learning_panel_;
@@ -956,6 +985,21 @@ private:
     /// Applies one suggestion from the panel as a single undoable edit.
     void applyAssistantSuggestion(int line, int column, int length,
                                   const QString& replacement);
+#ifdef TIME_WARP_HAVE_AI
+    /// What the assistant is told about the document in view: the language, the
+    /// name, the text, the selection and what the last run printed.
+    [[nodiscard]] timewarp::ai::Context aiContext() const;
+    /// Puts an answer's code into the document in view, replacing a selection or
+    /// landing at the cursor, in one undo step.
+    void insertAssistantCode(const QString& code);
+    /// A pause in typing in `editor`, for the assistant's suggested next line.
+    /// Silent about everything that goes wrong: text appearing under a caret is not
+    /// a place to report a network failure.
+    void requestInlineSuggestion(CodeEditor* editor, const QString& prefix);
+    /// Passes `inline_suggestions` from the configuration to every editor open and
+    /// to every one opened later.
+    void applyInlineSuggestionSetting();
+#endif
 
     /// Opens the snippet catalogue and creates a new document from the chosen
     /// skeleton, rather than inserting into the document in front.
@@ -1050,8 +1094,24 @@ private:
     SqlPanel* sql_panel_ = nullptr;
     /// The command reference: a view over the table the command gate drives.
     CommandReferencePanel* reference_panel_ = nullptr;
-    /// The Code Assistant page: a view over the pure analysis service.
+    /// The Code Assistant page: the offline analysis and, when configured, the
+    /// optional AI conversation.
     AssistantPanel* assistant_panel_ = nullptr;
+#ifdef TIME_WARP_HAVE_AI
+    /// The configuration in force. A setting, read once at construction: a window
+    /// that re-read the file per question would ignore an edit made in the
+    /// meantime by another copy of the application.
+    timewarp::ai::Config ai_config_;
+    /// The suggested line's own client, and the editor waiting for one. A second
+    /// client rather than the panel's: a suggestion asked for while you type must
+    /// not cancel the answer you are reading, and the panel keeps one request in
+    /// flight by design.
+    timewarp::ai::Client* inline_client_ = nullptr;
+    CodeEditor* inline_target_ = nullptr;
+    /// The text the suggestion was asked for, so an answer that arrives after the
+    /// caret moved is dropped rather than pasted after the wrong line.
+    QString inline_prefix_;
+#endif
     /// The Learning Mode page, and the store it renders. The store is owned by
     /// the window, so credit persists for as long as the window does.
     LearningPanel* learning_panel_ = nullptr;

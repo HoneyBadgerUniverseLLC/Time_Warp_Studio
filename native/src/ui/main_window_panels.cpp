@@ -13,6 +13,12 @@
 #include "timewarp/ui/learning_panel.hpp"
 #include "timewarp/ui/main_window.hpp"
 
+#ifdef TIME_WARP_HAVE_AI
+#include "timewarp/ai/client.hpp"
+#include "timewarp/ui/ai_panel.hpp"
+#include "timewarp/ui/ai_settings.hpp"
+#endif
+
 #include "timewarp/ui/desktop_notification.hpp"
 
 #include "timewarp/lang/executor.hpp"
@@ -611,6 +617,21 @@ QList<timewarp::ui::TelemetryRow> MainWindow::ideTelemetryRows() const {
         rows.append({tr("Ink length"),
                      tr("%1 units").arg(turtle_canvas_->totalStrokeLength(), 0, 'f', 1)});
     }
+#ifdef TIME_WARP_HAVE_AI
+    // The assistant's own cost, beside the run's: what an answer spent is a
+    // measurement of this session, not a price, and the counts are the ones the
+    // service reported.
+    if (assistant_panel_ != nullptr && assistant_panel_->aiPanel() != nullptr) {
+        const AiPanel::Usage usage = assistant_panel_->aiPanel()->sessionUsage();
+        if (usage.requests > 0) {
+            rows.append({tr("Assistant asks"), QString::number(usage.requests)});
+            rows.append({tr("Assistant tokens"),
+                         tr("%1 in, %2 out")
+                             .arg(usage.prompt_tokens)
+                             .arg(usage.completion_tokens)});
+        }
+    }
+#endif
     return rows;
 }
 
@@ -821,7 +842,264 @@ void MainWindow::buildAssistant() {
             [this](const QString& message) {
                 statusBar()->showMessage(message, kStatusMessageMilliseconds);
             });
+#ifdef TIME_WARP_HAVE_AI
+    // Read once, at construction. Loading settings opens no socket and starts no
+    // discovery; the assistant page stays in its empty state until the user
+    // configures it.
+    ai_config_ = timewarp::ai::load();
+    assistant_panel_->setAiContextProvider([this] { return aiContext(); });
+    assistant_panel_->setAiConfig(ai_config_);
+    connect(assistant_panel_, &AssistantPanel::configureAiRequested, this,
+            &MainWindow::showAssistantSettings);
+    connect(assistant_panel_, &AssistantPanel::insertAiCodeRequested, this,
+            &MainWindow::insertAssistantCode);
+    connect(assistant_panel_, &AssistantPanel::aiUsageChanged, this, [this] {
+        // The HUD's rows are rebuilt from the window's own counters, so a new
+        // number only has to ask for that rebuild.
+        if (telemetry_panel_ != nullptr) {
+            telemetry_panel_->setRows(ideTelemetryRows());
+        }
+    });
+
+    // The suggested line. Its own client, so a pause in typing cannot cancel an
+    // answer the reader is in the middle of.
+    inline_client_ = new timewarp::ai::Client{this};
+    connect(inline_client_, &timewarp::ai::Client::answered, this,
+            [this](const timewarp::ai::Reply& reply) {
+                CodeEditor* editor = inline_target_;
+                inline_target_ = nullptr;
+                if (editor == nullptr || !reply.ok) {
+                    return;
+                }
+                // The caret may have moved while the request was out: the answer is
+                // about the text it was asked for, so it is dropped when that text
+                // is no longer what precedes the caret.
+                const bool same_text = editor->textBeforeCursor(4000) == inline_prefix_;
+                inline_prefix_.clear();
+                if (same_text) {
+                    editor->setGhostText(reply.text);
+                }
+            });
+    connect(inline_client_, &timewarp::ai::Client::failed, this,
+            [this](const QString& /*message*/) {
+                // Silent on purpose: a suggestion that does not arrive is not an
+                // event, and a red sentence under a caret is a worse interruption
+                // than no suggestion.
+                inline_target_ = nullptr;
+                inline_prefix_.clear();
+            });
+    applyInlineSuggestionSetting();
+#endif
 }
+
+#ifdef TIME_WARP_HAVE_AI
+
+timewarp::ai::Context MainWindow::aiContext() const {
+    timewarp::ai::Context context;
+    const CodeEditor* editor = currentEditor();
+    if (editor == nullptr) {
+        return context;
+    }
+    context.language = displayName(languageOf(editor));
+    context.file_name = nameOf(editor);
+    context.source = editor->toPlainText();
+    // A selection is what the user means when there is one: "explain this" pointed
+    // at six lines is a question about six lines.
+    if (editor->textCursor().hasSelection()) {
+        QString selected = editor->textCursor().selectedText();
+        // QTextCursor separates paragraphs with U+2029, which a model reads as a
+        // character rather than a line break.
+        selected.replace(QChar::ParagraphSeparator, QLatin1Char('\n'));
+        context.selection = selected;
+    }
+    // What the last run said, for "find what is wrong with this". Bounded: the
+    // console holds every run of the session, and a thousand lines of an earlier
+    // program is not evidence about this one.
+    if (errors_view_ != nullptr) {
+        const QString errors = errors_view_->toPlainText().trimmed();
+        if (!errors.isEmpty()) {
+            context.last_output += tr("Errors:\n%1").arg(errors.right(2000));
+        }
+    }
+    if (console_view_ != nullptr) {
+        const QString output = console_view_->toPlainText().trimmed();
+        if (!output.isEmpty()) {
+            if (!context.last_output.isEmpty()) {
+                context.last_output += QStringLiteral("\n\n");
+            }
+            context.last_output += tr("Output:\n%1").arg(output.right(4000));
+        }
+    }
+    return context;
+}
+
+void MainWindow::insertAssistantCode(const QString& code) {
+    if (code.trimmed().isEmpty()) {
+        return;
+    }
+    CodeEditor* editor = currentEditor();
+    // No document open, or the document in front is read-only: the answer is a
+    // program, and a program with nowhere to go would be lost, but writing into a
+    // buffer the user cannot edit is worse. It opens in a new document, which is
+    // what the user would have done next.
+    if (editor == nullptr || editor->isReadOnly()) {
+        editor = newFile();
+    }
+    if (editor == nullptr) {
+        return;
+    }
+    QTextCursor cursor = editor->textCursor();
+    cursor.beginEditBlock();
+    if (cursor.hasSelection()) {
+        cursor.removeSelectedText();
+    }
+    cursor.insertText(code);
+    cursor.endEditBlock();
+    editor->setTextCursor(cursor);
+    editor->setFocus();
+    setExecutionState(tr("ready"),
+                      tr("The answer was inserted into %1").arg(nameOf(editor)));
+}
+
+bool MainWindow::assistantConfigured() const {
+    return assistant_panel_ != nullptr && assistant_panel_->aiConfigured();
+}
+
+void MainWindow::showAssistant() {
+    static_cast<void>(showPanel(QStringLiteral("assistant")));
+    if (assistant_panel_ == nullptr) {
+        return;
+    }
+    assistant_panel_->showAskPage();
+    assistant_panel_->focusAiQuestion();
+    if (!assistantConfigured()) {
+        // A page saying "not configured" and nothing else is a dead end; the one
+        // window that fixes it is a click away.
+        showAssistantSettings();
+    }
+}
+
+void MainWindow::showAssistantSettings() {
+    auto* dialog = new AiSettingsDialog{ai_config_, this};
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &AiSettingsDialog::saved, this,
+            [this](const timewarp::ai::Config& config) {
+                ai_config_ = config;
+                timewarp::ai::save(config);
+                if (assistant_panel_ != nullptr) {
+                    assistant_panel_->setAiConfig(config);
+                }
+                applyInlineSuggestionSetting();
+                setExecutionState(tr("ready"),
+                                  tr("Assistant settings saved — %1")
+                                      .arg(timewarp::ai::summary(config)));
+            });
+    dialog->open();
+}
+
+void MainWindow::askAssistant(timewarp::ai::Task task) {
+    static_cast<void>(showPanel(QStringLiteral("assistant")));
+    if (assistant_panel_ == nullptr) {
+        return;
+    }
+    assistant_panel_->showAskPage();
+    if (!assistantConfigured()) {
+        // A menu entry that reports "not configured" and stops is a dead end. The
+        // window it needs is one click away, and the question can be asked again
+        // with the button that is still in front of the user.
+        showAssistantSettings();
+        setExecutionState(tr("ready"),
+                          tr("Choose a service and a model, then ask again"));
+        return;
+    }
+    assistant_panel_->ask(task);
+    assistant_panel_->focusAiQuestion();
+}
+
+void MainWindow::askAssistantAboutOutput() {
+    static_cast<void>(showPanel(QStringLiteral("assistant")));
+    if (assistant_panel_ == nullptr) {
+        return;
+    }
+    assistant_panel_->showAskPage();
+    // What "this error" means, in the order a reader means it: the lines they
+    // selected, then what the run reported as an error, then the last thing the
+    // program printed. The Console keeps every run of the session, so the newest is
+    // the one worth asking about.
+    QString reported;
+    if (console_view_ != nullptr) {
+        reported = console_view_->textCursor().selectedText().trimmed();
+        reported.replace(QChar::ParagraphSeparator, QLatin1Char('\n'));
+    }
+    if (reported.isEmpty() && errors_view_ != nullptr) {
+        reported = detail::lastNonEmptyLine(errors_view_->toPlainText());
+    }
+    if (reported.isEmpty() && console_view_ != nullptr) {
+        reported = detail::lastNonEmptyLine(console_view_->toPlainText());
+    }
+    if (reported.isEmpty()) {
+        setExecutionState(tr("ready"),
+                          tr("Run the program first: there is no output to ask about"));
+        return;
+    }
+    if (!assistantConfigured()) {
+        showAssistantSettings();
+        setExecutionState(tr("ready"),
+                          tr("Choose a service and a model, then ask again"));
+        return;
+    }
+    assistant_panel_->ask(timewarp::ai::Task::Diagnose, reported);
+    assistant_panel_->focusAiQuestion();
+}
+
+void MainWindow::applyInlineSuggestionSetting() {
+    if (inline_client_ != nullptr && !ai_config_.inline_suggestions) {
+        // Turning it off has to take back a request already on its way, or a line
+        // would appear after the switch that asked for none.
+        inline_client_->cancel();
+        inline_target_ = nullptr;
+        inline_prefix_.clear();
+    }
+    editor_settings_.inline_suggestions = ai_config_.inline_suggestions;
+    for (QTabWidget* tabs : {editor_tabs_, editor_tabs_secondary_}) {
+        if (tabs == nullptr) {
+            continue;
+        }
+        for (int index = 0; index < tabs->count(); ++index) {
+            if (auto* editor = qobject_cast<CodeEditor*>(tabs->widget(index));
+                editor != nullptr) {
+                editor->applySettings(editor_settings_);
+            }
+        }
+    }
+}
+
+void MainWindow::requestInlineSuggestion(CodeEditor* editor, const QString& prefix) {
+    if (editor == nullptr || inline_client_ == nullptr ||
+        !ai_config_.inline_suggestions || prefix.trimmed().isEmpty()) {
+        return;
+    }
+    if (!timewarp::ai::ready(ai_config_, nullptr)) {
+        return;
+    }
+    if (inline_client_->busy()) {
+        // The next pause asks again; superseding an answer already on its way would
+        // spend a request to arrive at the same place.
+        return;
+    }
+    timewarp::ai::Context context;
+    context.language = displayName(languageOf(editor));
+    context.file_name = nameOf(editor);
+    // The program *up to the caret*: what comes next is the question.
+    context.source = prefix;
+    inline_target_ = editor;
+    inline_prefix_ = prefix;
+    inline_client_->send(ai_config_,
+                         timewarp::ai::build_prompt(timewarp::ai::Task::Continue, context,
+                                                    QString{}));
+}
+
+#endif  // TIME_WARP_HAVE_AI
 
 void MainWindow::buildLearning() {
     learning_panel_ = new LearningPanel{right_tabs_};
