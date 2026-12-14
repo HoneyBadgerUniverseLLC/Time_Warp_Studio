@@ -50,6 +50,14 @@ test's own, and `ai_client_tests` points the real Qt HTTP stack at `127.0.0.1`, 
 a silent server for the timeout and a switched-off configuration that must open no
 connection at all.
 
+For a reproducible interface capture, `time_warp_ide --screenshot` uses a temporary
+settings profile unless `TIME_WARP_DATA_DIR` is set; when it is set, that isolated profile
+is used, so a capture can seed a theme, a workspace preset or an assistant configuration
+without touching a live profile. `--workspace developer --panel assistant
+--assistant-page ask` raises the Ask half for a picture. See the
+[Studio 35 acceptance ledger](studio-35/ULTIMATE-ACCEPTANCE.md) for the four Assistant
+screenshots and their sizes.
+
 Other build trees must stay green:
 
 ```bash

@@ -123,10 +123,10 @@ error; the build uses the tree's own warning policy.
 | Debug tree | `make -C native test-debug CMAKE_FLAGS=...` | 28 of 28 suites passed in the unoptimised tree, 44.55 s |
 | AddressSanitizer | configured with `-fsanitize=address -fno-omit-frame-pointer -g`, then `ctest` | 28 of 28 suites passed, 68.30 s. Leak detection is not supported on this host, so the Linux ASan job remains the leak gate |
 | UndefinedBehaviorSanitizer | configured with `-fsanitize=undefined -fno-sanitize-recover=all`, then `ctest` | 28 of 28 suites passed, 53.68 s |
-| Full gate | `make test-all` | Passed: 28 suites; 67 example programs; 535 command rows and 535 REPL rows; 636 corpus programs with 36 documented divergences; 20 lessons and 60 checkpoints; 236 links, 71 files of claims and Markdown, tree, registry and structure all clean |
-| Structure | `make structure-check` | 0 allowlisted files, none over budget; 386 source files checked |
-| Registry | `make registry-check` | One table; 329 source files checked |
-| Tree | `make tree-check` | No Python outside `editions/`; 736 files checked |
+| Full gate | `make test-all` | Passed: 28 suites; 67 example programs; 535 command rows and 535 REPL rows; 636 corpus programs with 36 documented divergences; 20 lessons and 60 checkpoints; 237 links, 73 files of claims and Markdown, tree, registry and structure all clean |
+| Structure | `make structure-check` | 0 allowlisted files, none over budget; 403 source files checked |
+| Registry | `make registry-check` | One table; 344 source files checked |
+| Tree | `make tree-check` | No Python outside `editions/`; 759 files checked |
 | UI scale | `QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.25 ./native/build/assistant_tests` (also 1.5 and 2) | 82 checks pass at every scale; `ui_layout_tests` passes 1873 checks at each |
 | CLI | `time_warp_ai check`, `models`, `explain` against a loopback mock on `127.0.0.1:18081` | `check` exits 1 with "assistant off"; `models` lists two; `explain` prints the streamed answer and exits 0 |
 
