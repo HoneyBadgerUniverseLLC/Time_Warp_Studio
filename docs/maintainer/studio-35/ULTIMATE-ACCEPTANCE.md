@@ -130,6 +130,9 @@ error; the build uses the tree's own warning policy.
 | UI scale | `QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.25 ./native/build/assistant_tests` (also 1.5 and 2) | 82 checks pass at every scale; `ui_layout_tests` passes 1873 checks at each |
 | CLI | `time_warp_ai check`, `models`, `explain` against a loopback mock on `127.0.0.1:18081` | `check` exits 1 with "assistant off"; `models` lists two; `explain` prints the streamed answer and exits 0 |
 
+Every row in the table above is **PASS** on the development host. Every item in
+[What remains unverified](#what-remains-unverified) is **NOT TESTED**; no row is **FAIL**.
+
 The AI transport is exercised without the internet. `ai_tests` gives the client a
 transport of the test's own and covers both request bodies, both reply envelopes, both
 streams, a split event, refusals, redaction, cancellation, supersession and consent.
@@ -166,6 +169,12 @@ These are recorded as NOT TESTED, not as passed:
   text ladder.
 - ARM64 desktop and RPM execution.
 - Package installation from the candidate artifacts, checksums and provenance.
+- Performance and memory against the same-host Studio 34 reading.
+- A fresh Trivy or equivalent source/dependency scan in this pass. `security.yml` remains
+  the scheduled gate.
+- Multi-file project migration, crash recovery after an interrupted write, and the prior
+  RPM and replacement-package rechecks. The existing suites and the December 13 record
+  cover the parts this change did not touch; they were not re-exercised here.
 - An interactive browser smoke. The browser build omits the assistant deliberately.
 
 ## Deliberate scope

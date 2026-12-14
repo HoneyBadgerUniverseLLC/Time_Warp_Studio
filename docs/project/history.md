@@ -113,6 +113,8 @@ release changed, in the words it was shipped with.
 
 ### [35.0.0] - 2026-12-13
 
+- Restore the genuine AI coding assistant beside the offline analysis: an optional Ask half for a model on this machine (Ollama, LM Studio) or a hosted OpenAI-compatible or Anthropic service. Off until configured; a hosted endpoint needs an https address and explicit consent; a private-network endpoint needs the same consent and says its traffic is unencrypted; the page previews what would be sent and where.
+- Add Assistant Settings with model discovery, connection test, key storage and the opt-in suggested line; add the `time_warp_ai` command; keep generated code out of the engine until an explicit Insert.
 - Correct Smalltalk debugging: a breakpoint on a bare assignment line now pauses, and stepping walks each statement.
 - Separate the Code Assistant shortcuts that collided with existing keys: Explain Code is Ctrl+Shift+D and Suggest Improvement Ctrl+Shift+R.
 - Correct the security policy's supported-versions table and the testing guide's executable smoke recipe.
