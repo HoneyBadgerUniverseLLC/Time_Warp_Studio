@@ -1,6 +1,6 @@
 # Architecture
 
-## Time Warp Studio v34.0.0 — System design
+## Time Warp Studio v35.0.0 — System design
 
 The application is one process on Linux, or the same process compiled to WebAssembly
 for a browser. Ten interpreters, the Qt 6 window that drives them, the lesson
@@ -451,7 +451,7 @@ out when the run ends, and `ProfileReportDialog` shows it longest first.
 
 ## The workspace libraries
 
-Five libraries sit beside the engines, each with one job.
+Six libraries sit beside the engines, each with one job.
 
 **`timewarp_project`** is a JSON view over programs that already exist: a root, an ordered
 list of groups, and files with the group each belongs to. Paths inside the root are stored
@@ -487,6 +487,15 @@ streams or an embedding application all drive it. It owns a `sql::Database` and 
 window uses. Its REPL sessions are the same `ReplSession` the REPL bar drives, and its debug
 sessions wrap `lang::DebugSession` and `DebuggerRunner` rather than growing a third stepping
 loop. The surface is documented in [automation](../user/automation.md).
+
+**`timewarp_ai`** is the optional assistant: a configuration, a prompt composer, a
+conversation store and one class that opens a socket. The configuration and the prompt are
+pure functions, which is what lets `ai_tests` assert them without a network. The client takes
+a `QNetworkAccessManager` it does not own, so `ai_client_tests` can point it at a server on
+loopback. It is built only when Qt Network is present; a build without it has no Ask page,
+no AI menu entries and no `time_warp_ai`, because a client with no transport is not a
+smaller feature. The page and the settings dialog are views over this library, and the
+editor's suggested line is a second client the window owns.
 
 `time_warp_ide --compile` writes a standalone artifact: the source is embedded as bytes, the
 generated player links `timewarp_lang` or `timewarp_scheme`, and `graphics::RecordingHost`
@@ -622,7 +631,7 @@ modules under `native/cmake/`.
 | `libraries.cmake` | The Qt-free libraries: expression, Scheme, language, canvas, audio, I/O |
 | `qt.cmake` | Qt 6, and the `TIME_WARP_QT` name the other modules use for it |
 | `tools.cmake` | The command-line tools that need no Qt: `time_warp_check`, the gates, the icon generator |
-| `libraries-qt.cmake` | The Qt libraries: canvas bridge, debugger, SQL, projects, lessons, API, the interface |
+| `libraries-qt.cmake` | The Qt libraries: canvas bridge, debugger, SQL, projects, lessons, AI, API, the interface |
 | `packaging.cmake` | Install rules, the desktop entry and CPack |
 
 `include()` rather than `add_subdirectory()` on purpose: one directory scope keeps the

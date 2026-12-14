@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "name": "Studio 35 \u2014 Definitive Edition",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "window.title": "Time Warp Studio 35 \u2014 ${activeEditorShort}",
+    "editor.formatOnSave": false
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "ms-vscode.cmake-tools",
+      "github.copilot-chat"
+    ]
+  }
+}

@@ -26,11 +26,14 @@
 #include <QPixmap>
 #include <QSettings>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QTimer>
+#include <optional>
 
 #include <cstdio>
 
 #include "timewarp/ui/app.hpp"
+#include "timewarp/ui/assistant_panel.hpp"
 #include "timewarp/ui/deeplink.hpp"
 #include "timewarp/ui/main_window.hpp"
 #include "timewarp/ui/standalone.hpp"
@@ -157,6 +160,13 @@ int main(int argc, char* argv[]) {
         QStringLiteral("name")};
     parser.addOption(workspaceOption);
 
+    const QCommandLineOption assistantPageOption{
+        QStringLiteral("assistant-page"),
+        QStringLiteral("With --panel assistant, raise one of its two halves: "
+                       "analysis (offline) or ask (the configured AI service)."),
+        QStringLiteral("name")};
+    parser.addOption(assistantPageOption);
+
     const QCommandLineOption themeOption{
         QStringLiteral("theme"),
         QStringLiteral("Apply a theme by name for this session (for example "
@@ -209,6 +219,28 @@ int main(int argc, char* argv[]) {
                                  QStringLiteral("Programs to open at startup."),
                                  QStringLiteral("[file...]"));
     parser.process(application);
+
+    // A render skips session restore. Closing its window must not replace the
+    // user's tabs and layout with the temporary scene. Keep the scratch settings
+    // alive until the window and its child widgets have all been destroyed.
+    //
+    // `TIME_WARP_DATA_DIR` is itself an explicit request for an isolated profile --
+    // the qualification and screenshot runs set it -- so a render honours that
+    // rather than inventing a second scratch directory the caller cannot seed.
+    const bool isolated_profile =
+        !qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed().isEmpty();
+    std::optional<QTemporaryDir> renderSettings;
+    const bool render = !parser.value(screenshotOption).isEmpty() ||
+                        !parser.value(exportOption).isEmpty();
+    if (render && !isolated_profile) {
+        renderSettings.emplace();
+        if (!renderSettings->isValid()) {
+            std::fprintf(stderr, "time_warp_ide: cannot isolate render settings\n");
+            return 1;
+        }
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, renderSettings->path());
+    }
 
     if (parser.isSet(resetOption)) {
         // Clears this application's settings only; the default QSettings
@@ -360,6 +392,37 @@ int main(int argc, char* argv[]) {
         enginePanel = chosen == QLatin1String("lessons") || chosen == QLatin1String("classroom");
     }
 
+    if (parser.isSet(assistantPageOption)) {
+        const QString page = parser.value(assistantPageOption).trimmed().toLower();
+        if (page != QLatin1String("analysis") && page != QLatin1String("ask")) {
+            std::fprintf(stderr,
+                         "time_warp_ide: --assistant-page expects analysis or ask, "
+                         "got \"%s\"\n",
+                         qPrintable(parser.value(assistantPageOption)));
+            return 2;
+        }
+        if (!parser.isSet(panelOption)) {
+            std::fprintf(stderr,
+                         "time_warp_ide: --assistant-page needs --panel assistant\n");
+            return 2;
+        }
+        if (timewarp::ui::AssistantPanel* assistant = window.assistantPanel();
+            assistant != nullptr) {
+            if (page == QLatin1String("analysis")) {
+                assistant->showAnalysisPage();
+            } else {
+#ifdef TIME_WARP_HAVE_AI
+                assistant->showAskPage();
+#else
+                std::fprintf(stderr,
+                             "time_warp_ide: this build has no AI assistant, so "
+                             "--assistant-page ask is not available\n");
+                return 2;
+#endif
+            }
+        }
+    }
+
     const QStringList arguments = parser.positionalArguments();
     if (arguments.isEmpty() && screenshotPath.isEmpty() && exportPath.isEmpty() &&
         !player && !haveDeepLink) {
@@ -420,9 +483,10 @@ int main(int argc, char* argv[]) {
             delay = std::max(delay, 6000);
         }
         QTimer::singleShot(delay, &application,
-                           [&window, screenshot_target, screenshotPath, exportPath] {
+                           [&window, screenshot_target, screenshotPath, exportPath, screenshotSize] {
             if (!screenshotPath.isEmpty()) {
-                const QPixmap shot = screenshot_target->grab();
+                const QPixmap shot = screenshot_target->grab().scaled(
+                    screenshotSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
                 if (!shot.save(screenshotPath)) {
                     std::fprintf(stderr, "time_warp_ide: could not write %s\n",
                                  qPrintable(screenshotPath));

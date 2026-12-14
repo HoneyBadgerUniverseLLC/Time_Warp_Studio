@@ -112,6 +112,7 @@ int main(int argc, char** argv) {
     test_print_entries_follow_the_component();
     test_help_menu_opens_the_documentation();
     test_edit_menu_has_find_in_files();
+    test_assistant_and_project_panel_shortcuts_do_not_collide();
     test_snippet_picker_filters_by_language();
     test_find_in_files_offers_replace();
     test_version_history_lists_snapshots();

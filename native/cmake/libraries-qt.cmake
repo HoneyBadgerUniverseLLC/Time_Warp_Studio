@@ -114,6 +114,100 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
+# The AI assistant (Qt Core and Qt Network)
+#
+# Where the endpoint is, how a conversation is composed, and the one class that
+# carries it. The IDE's page and settings dialog are views over this, and
+# `time_warp_ai` is the same thing from a terminal.
+#
+# The transport is an optional module in the build but not an optional part of the
+# feature: a Qt built without Network gets no assistant at all -- no page, no menu
+# entries and no command -- rather than a dial that reports a failure every time it
+# is used. The browser build omits it for the same reason: a page that ships an API
+# key in a browser is not an assistant this project will ship.
+# ---------------------------------------------------------------------------
+
+if(TIME_WARP_QT_FOUND AND NOT TW_BUILD_WASM)
+    find_package(${TIME_WARP_QT} QUIET COMPONENTS Network)
+
+    if(${TIME_WARP_QT}Network_FOUND)
+        add_library(timewarp_ai
+            src/ai/client.cpp
+            src/ai/config.cpp
+            src/ai/history.cpp
+            src/ai/keyring.cpp
+            src/ai/prompt.cpp
+            # Listed so AUTOMOC scans them: the Q_OBJECT class lives in the header,
+            # which is outside this target's source directory.
+            include/timewarp/ai/client.hpp
+            include/timewarp/ai/config.hpp
+            include/timewarp/ai/history.hpp
+            include/timewarp/ai/keyring.hpp
+            include/timewarp/ai/prompt.hpp
+        )
+        add_library(timewarp::ai ALIAS timewarp_ai)
+
+        target_include_directories(timewarp_ai
+            PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        )
+        target_compile_features(timewarp_ai PUBLIC cxx_std_20)
+        target_link_libraries(timewarp_ai PUBLIC
+            ${TIME_WARP_QT}::Core ${TIME_WARP_QT}::Network)
+        set_target_properties(timewarp_ai PROPERTIES AUTOMOC ON)
+
+        # The key's home when the machine has one. Optional: a build without
+        # libsecret keeps the key in the settings file as it always did, and
+        # `TIME_WARP_AI_KEYRING=file` refuses the system store.
+        find_package(PkgConfig QUIET)
+        if(PkgConfig_FOUND)
+            pkg_check_modules(LIBSECRET IMPORTED_TARGET libsecret-1)
+        endif()
+        if(LIBSECRET_FOUND)
+            target_link_libraries(timewarp_ai PRIVATE PkgConfig::LIBSECRET)
+            target_compile_definitions(timewarp_ai PRIVATE TIME_WARP_HAVE_LIBSECRET=1)
+            message(STATUS "libsecret found: the assistant key goes in the system keyring")
+        else()
+            message(STATUS "libsecret not found: the assistant key stays in the settings file")
+        endif()
+
+        target_compile_options(timewarp_ai PRIVATE
+            -Wall -Wextra -Wpedantic -Wshadow -Wcast-qual ${TIME_WARP_GNU_WARNING_FLAGS}
+            ${TIME_WARP_NULL_DEREFERENCE}
+        )
+        if(TIME_WARP_EXPR_WERROR)
+            target_compile_options(timewarp_ai PRIVATE -Werror)
+        endif()
+
+        # The same assistant from a shell, for a script and for a person who wants
+        # to know whether the key works without opening a window.
+        if(TIME_WARP_BUILD_HOST_TOOLS)
+            add_executable(time_warp_ai tools/ai_cli.cpp)
+            target_link_libraries(time_warp_ai PRIVATE timewarp::ai)
+            timewarp_enable_warnings(time_warp_ai)
+        endif()
+
+        if(TIME_WARP_EXPR_BUILD_TESTS)
+            add_executable(ai_tests tests/ai_tests.cpp)
+            target_link_libraries(ai_tests PRIVATE timewarp::ai)
+            target_include_directories(ai_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+            timewarp_enable_warnings(ai_tests)
+            add_test(NAME ai_tests COMMAND ai_tests)
+
+            # The transport has its own binary: the configuration and prompt are
+            # pure, the wire and the loopback server are not, and a failure should
+            # name which half it was in.
+            add_executable(ai_client_tests tests/ai_client_tests.cpp)
+            target_link_libraries(ai_client_tests PRIVATE timewarp::ai ${TIME_WARP_QT}::Network)
+            target_include_directories(ai_client_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+            timewarp_enable_warnings(ai_client_tests)
+            add_test(NAME ai_client_tests COMMAND ai_client_tests)
+        endif()
+    else()
+        message(STATUS "${TIME_WARP_QT} Network not found: skipping the AI assistant")
+    endif()
+endif()
+
+# ---------------------------------------------------------------------------
 # SQL (Qt Core + SQLite)
 #
 # SQLite is embedded, so a learner's database is a file rather than a server.
@@ -480,6 +574,20 @@ if(TIME_WARP_QT_FOUND)
             target_compile_options(timewarp_ui_core PRIVATE -Werror)
         endif()
 
+        # The Ask page and its settings dialog exist only in a build that has a
+        # transport. A Qt without Network, and the browser build, compile the
+        # offline half alone; the sources are appended rather than written into the
+        # list so that build does not fail on a missing `timewarp::ai`.
+        set(TIME_WARP_UI_AI_SOURCES "")
+        if(TARGET timewarp::ai)
+            set(TIME_WARP_UI_AI_SOURCES
+                src/ui/ai_panel.cpp
+                src/ui/ai_settings.cpp
+                include/timewarp/ui/ai_panel.hpp
+                include/timewarp/ui/ai_settings.hpp
+            )
+        endif()
+
         add_library(timewarp_ui
             src/ui/app.cpp
             src/ui/app_paths.cpp
@@ -543,6 +651,7 @@ if(TIME_WARP_QT_FOUND)
             src/ui/version_history.cpp
             src/ui/wasm_deeplink.cpp
             src/ui/wasm_storage.cpp
+            ${TIME_WARP_UI_AI_SOURCES}
             # Listed so AUTOMOC scans them: the Q_OBJECT classes live in headers
             # outside this target's source directory.
             include/timewarp/ui/assistant.hpp
@@ -593,6 +702,12 @@ if(TIME_WARP_QT_FOUND)
         # The canvas, the runner and the palette. `timewarp_ui` is the authoring
         # shell around them; `time_warp_player` links only the core.
         target_link_libraries(timewarp_ui PUBLIC timewarp::ui_core)
+        # The assistant's library, public because the page's header names its
+        # types: a caller that constructs the panel includes `ai/config.hpp`.
+        if(TARGET timewarp::ai)
+            target_link_libraries(timewarp_ui PUBLIC timewarp::ai)
+            target_compile_definitions(timewarp_ui PUBLIC TIME_WARP_HAVE_AI=1)
+        endif()
         # The window owns the execution pipeline: the interpreter runs on a
         # `DebuggerRunner` thread, pushes turtle commands into the canvas queue,
         # and `CanvasBridge` drains them on the GUI thread. Guarded because the
@@ -726,6 +841,9 @@ if(TIME_WARP_QT_FOUND)
         # and it is the same report the gates read.
         if(TARGET time_warp_check)
             install(TARGETS time_warp_check RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+        endif()
+        if(TARGET time_warp_ai)
+            install(TARGETS time_warp_ai RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
         endif()
         if(TARGET time_warp_api)
             install(TARGETS time_warp_api
@@ -909,6 +1027,12 @@ if(TIME_WARP_QT_FOUND)
             # read-only behaviour need a QApplication, which the suite creates.
             add_executable(assistant_tests tests/assistant_tests.cpp)
             target_link_libraries(assistant_tests PRIVATE timewarp::ui)
+            # The assistant's transport, when this build has one, and the network
+            # module with it: the suite points a client at a server it runs itself
+            # on loopback, so no test reaches the internet.
+            if(TARGET timewarp::ai)
+                target_link_libraries(assistant_tests PRIVATE timewarp::ai ${TIME_WARP_QT}::Network)
+            endif()
             target_include_directories(assistant_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
             timewarp_enable_warnings(assistant_tests)
             add_test(NAME assistant_tests COMMAND assistant_tests)

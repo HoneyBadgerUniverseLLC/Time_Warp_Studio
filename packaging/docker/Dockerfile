@@ -78,7 +78,7 @@ LABEL org.opencontainers.image.title="Time Warp Studio" \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libqt6widgets6 libqt6gui6 libqt6core6 libqt6sql6-sqlite \
-        libqt6printsupport6 libsqlite3-0 zlib1g \
+        libqt6printsupport6 libqt6network6 ca-certificates libsqlite3-0 zlib1g \
         fontconfig fonts-dejavu-core alsa-utils libgl1 \
     && rm -rf /var/lib/apt/lists/*
 

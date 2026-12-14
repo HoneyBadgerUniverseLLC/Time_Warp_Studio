@@ -96,7 +96,7 @@ Everything is C++ built from this tree. There is no interpreter to install and n
 outside the independent Classic edition under `editions/`.
 
 ```bash
-make test              # the 26 C++ suites
+make test              # the 28 C++ suites
 make test-all          # test, smoke, both command matrices, the corpus, curriculum and docs
 make smoke             # every example program through the native engines
 make command-matrix    # every command-table row as a program

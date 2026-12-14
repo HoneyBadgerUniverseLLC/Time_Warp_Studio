@@ -178,6 +178,7 @@ void test_profiling_counts_each_line();
 void test_profiling_is_off_unless_asked();
 void test_logo_stops_at_a_breakpoint_and_steps();
 void test_smalltalk_stops_at_a_message_send();
+void test_smalltalk_stops_at_an_assignment();
 void test_repl_snippet_keeps_bindings();
 void test_repl_new_clears_basic_bindings();
 void test_basic_question_mark_is_print();

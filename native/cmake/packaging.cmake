@@ -57,6 +57,12 @@ set(CPACK_DEBIAN_PACKAGE_DEPENDS
 # Only when this build was made with it: a package that names a library the
 # binary does not link is a needless install, and one that omits a library the
 # binary does link fails to start.
+if(TARGET timewarp_ai)
+    string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libqt6network6")
+    if(LIBSECRET_FOUND)
+        string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libsecret-1-0")
+    endif()
+endif()
 if(${TIME_WARP_QT}Svg_FOUND)
     string(APPEND CPACK_DEBIAN_PACKAGE_DEPENDS ", libqt6svg6")
 endif()

@@ -129,7 +129,8 @@ void MainWindow::buildMenuBar() {
     connect(examples_menu_, &QMenu::aboutToShow, this, [this] { rebuildExamplesMenu(); });
     file->addSeparator();
     add(file, tr("&Save"), QKeySequence::Save, [this] { saveCurrentFile(); });
-    add(file, tr("Save &As..."), QKeySequence::SaveAs, [this] { saveCurrentFileAs(); });
+    add(file, tr("Save &As..."), QKeySequence::SaveAs, [this] { saveCurrentFileAs(); })
+        ->setObjectName(QStringLiteral("saveAsAction"));
     // Ctrl+Alt+V, the shortcut the removed implementation used, and one no other
     // action here claims.
     add(file, tr("&Version History..."), timewarp::core::keySequence(Qt::CTRL | Qt::ALT, Qt::Key_V),
@@ -361,16 +362,20 @@ void MainWindow::buildMenuBar() {
     add(tools, tr("&Analyze Code"), timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_A),
         [this] { runAssistantTask(AssistantTask::Analyze); })
         ->setObjectName(QStringLiteral("analyzeCodeAction"));
+    // Ctrl+Shift+E is the project panel's key (see below), so Explain Code takes
+    // D rather than sharing one shortcut with two actions.
     add(tools, tr("&Explain Code"),
-        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_E),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_D),
         [this] { runAssistantTask(AssistantTask::Explain); })
         ->setObjectName(QStringLiteral("explainCodeAction"));
     add(tools, tr("Explain &Error"),
         timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_X),
         [this] { runAssistantTask(AssistantTask::ExplainError); })
         ->setObjectName(QStringLiteral("explainErrorAction"));
+    // Ctrl+Shift+S is Save As on every desktop, so Suggest takes R rather than
+    // sharing one shortcut with two actions.
     add(tools, tr("Suggest &Improvement"),
-        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_S),
+        timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_R),
         [this] { runAssistantTask(AssistantTask::Suggest); })
         ->setObjectName(QStringLiteral("suggestImprovementAction"));
     tools->addSeparator();
@@ -378,6 +383,30 @@ void MainWindow::buildMenuBar() {
         timewarp::core::keySequence(Qt::CTRL | Qt::SHIFT, Qt::Key_T),
         [this] { static_cast<void>(showPanel(QStringLiteral("assistant"))); })
         ->setObjectName(QStringLiteral("showAssistantAction"));
+#ifdef TIME_WARP_HAVE_AI
+    // The AI half of the same page. It sits after the offline entries because it is
+    // the optional one: these actions spend a request, and an unconfigured one opens
+    // the settings dialog instead of sending.
+    //
+    // None of the questions has a shortcut. A key pressed by accident would spend a
+    // request at somebody else's service, which is the one thing a menu item must
+    // not do. Opening the page keeps the one shortcut it always had.
+    tools->addSeparator();
+    add(tools, tr("Ask the Assistant to &Explain"), QKeySequence{},
+        [this] { askAssistant(timewarp::ai::Task::Explain); })
+        ->setObjectName(QStringLiteral("aiExplainAction"));
+    add(tools, tr("Ask the Assistant to &Fix"), QKeySequence{},
+        [this] { askAssistant(timewarp::ai::Task::Fix); })
+        ->setObjectName(QStringLiteral("aiFixAction"));
+    // The one question that starts from what the run said rather than from the
+    // program: the Console already holds the error, so the action names it.
+    add(tools, tr("Ask About the Last &Error"), QKeySequence{},
+        [this] { askAssistantAboutOutput(); })
+        ->setObjectName(QStringLiteral("aiDiagnoseAction"));
+    add(tools, tr("Assistant &Settings..."), QKeySequence{},
+        [this] { showAssistantSettings(); })
+        ->setObjectName(QStringLiteral("aiSettingsAction"));
+#endif
 
     // -- Run --------------------------------------------------------------
     QMenu* run = bar->addMenu(tr("&Run"));

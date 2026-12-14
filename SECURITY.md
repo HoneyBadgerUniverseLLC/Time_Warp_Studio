@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 32.x | Yes |
-| 31.x and earlier | No |
+| 35.x | Yes |
+| 34.x and earlier | No |
 
 The application is the Qt build in `native/`, and every language it runs is a C++ executor
 in that build. The Python reference engine the ports were judged against was deleted at
@@ -36,16 +36,56 @@ release notes unless you prefer otherwise, and the fix ships as a patch release.
 
 ## What the surface is
 
-Time Warp Studio is an offline desktop application. It ships no server component, binds no
-port and listens on nothing. Two things in it reach outside the process, and both are
-deliberate:
+Time Warp Studio is an offline-first desktop application. It ships no server component,
+binds no port and listens on nothing. Three things in it reach outside the process, and
+all three are deliberate:
 
 | Reaches | What, and when |
 | --- | --- |
 | **A shell** | The embedded terminal, and only if you enable it in Settings. It runs your own login shell on a pseudo-terminal, with your privileges, in the current document's folder |
 | **An audio device** | `SOUND` and `PLAY` write a WAV and hand it to `pw-play`, `paplay`, `aplay`, `ffplay` or `play` |
+| **An AI service** | Only when you enable the assistant and configure an endpoint, and only when you press a button or turn on the opt-in suggested line. Off by default, with no endpoint, no discovery at startup and no account |
 
 Nothing else opens a socket, starts a process or reads a device.
+
+### The AI assistant
+
+The assistant is the one optional network client in the tree. Its controls are
+proportionate to what it sends:
+
+- **Off until configured.** There is no bundled endpoint, model or account, and starting
+  the application performs no network activity. Opening Assistant Settings asks a local
+  endpoint for its model list, because that is an explicit act; a hosted endpoint is asked
+  only when **Find models…** or **Test connection** is pressed.
+- **Consent before a remote request.** A hosted endpoint is unusable until the checkbox in
+  Assistant Settings has been ticked for it. A local endpoint (`localhost`, `127.0.0.1`,
+  `::1` or a `.localhost` name) needs no consent because nothing leaves the machine.
+- **Encrypted transport.** A hosted endpoint must use `https`; plain `http` is refused for
+  a public address. A loopback service may use `http`, and so may a private-network service
+  (RFC 1918, link-local, or a `.local`/`.lan` name) after the same explicit consent a
+  hosted service needs; the dialog says that the traffic is unencrypted and readable on
+  that network. There is no certificate-ignore switch, and a redirect is
+  not followed at all, so a key is never forwarded to an address the user did not
+  name.
+- **A key is a secret.** `TIME_WARP_AI_API_KEY` wins over the settings file and is never
+  written. A stored key goes to the freedesktop secret service when the build found
+  `libsecret`, else to the settings file restricted to its owner. It is never logged,
+  never shown, and is redacted from every error path. `TIME_WARP_AI_KEYRING` can refuse
+  the system store.
+- **Bounded context.** The program or selection is capped at 12,000 characters, the last
+  run's output at 4,000, the conversation at twelve turns, and the reply by the configured
+  ceiling. A request has a timeout and can be stopped.
+- **Untrusted output.** A reply is text and is treated as such: rendered escaped, never
+  executed, and inserted into a document only by an explicit **Insert** press, as one undo
+  step. The model has no file, shell, debugger or tool access.
+- **A stored conversation is opt-in.** It is written only when the user ticks the box, is
+  restricted to its owner, and is deleted when the box is unticked.
+
+The CLI (`time_warp_ai`) reads the same configuration. Typing a question there is the
+consent for the endpoint it names or reads; nothing is sent by `check` or `config`.
+
+What a *program* still cannot do is open a network connection. The assistant is part of
+the application, not an engine command, and no language gains a socket.
 
 ### A program is not a sandbox
 
@@ -97,7 +137,9 @@ device, or leave the directory it was given.
 ### Dependencies
 
 C++20 with Qt 6 (Widgets, Core, Gui), SQLite, zlib for classroom bundles, and optionally
-Qt Svg and Qt PrintSupport for drawing export and printing. Linux
+Qt Svg and Qt PrintSupport for drawing export and printing. The AI assistant needs Qt
+Network and, where available, `libsecret`; a build without Network has no assistant at
+all, and one without `libsecret` keeps the key in the settings file as described above. Linux
 only. There is no interpreter at run time and no third-party runtime beyond Qt and SQLite;
 keep them updated. `security.yml` scans the tree with Trivy on every push and weekly, and
 uploads the result as SARIF, so a finding appears in the repository's Security tab rather

@@ -183,6 +183,7 @@ int main() {
     test_profiling_is_off_unless_asked();
     test_logo_stops_at_a_breakpoint_and_steps();
     test_smalltalk_stops_at_a_message_send();
+    test_smalltalk_stops_at_an_assignment();
     test_repl_snippet_keeps_bindings();
     test_repl_new_clears_basic_bindings();
     test_basic_question_mark_is_print();

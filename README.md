@@ -6,15 +6,15 @@ A programming environment for ten classic languages: BASIC, Logo, PILOT, FOCAL, 
 
 Native C++20 and Qt 6, with an editor, debugger, turtle graphics, interactive lessons and executable generation. Linux (x86-64 and ARM64) is the supported desktop target; a WebAssembly edition runs in a browser.
 
-[![Version](https://img.shields.io/badge/Version-34.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
+[![Version](https://img.shields.io/badge/Version-35.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
 
 [Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
-## What is new in Studio 34
+## What is new in Studio 35
 
-Studio 34 brings back the offline Code Assistant, optional Learning mode and new-from-template workflow. The native IDE has three workspace presets: Essentials, Developer and Learning. All use the same editor and engines.
+Studio 35 is the definitive edition. The offline Code Assistant keeps its deterministic analysis, and gains an optional **Ask** half: a model on this machine (Ollama or LM Studio) or a hosted OpenAI-compatible or Anthropic service can explain, fix, comment, translate or write a program. No service is configured or contacted by default; a hosted endpoint needs explicit consent, the page names the endpoint and the text beside it before anything is sent, and a command-line tool reads the same configuration. The three workspace presets, Learning mode, templates, debugger, SQL, terminal and executable generation are unchanged.
 
-For qualification and release status, see the [Studio 34 status](RELEASE_READINESS.md) and [IDE guide](docs/user/the-ide.md).
+The offline analysis still needs no service and no network. See the [AI assistant guide](docs/user/ai-assistant.md), the [IDE guide](docs/user/the-ide.md), and the [Studio 35 acceptance ledger](docs/maintainer/studio-35/ULTIMATE-ACCEPTANCE.md).
 
 ## Install
 

@@ -558,10 +558,15 @@ void test_splitter_positions_survive_a_restart() {
         TW_CHECK(std::abs(fraction(second->mainSplitter(), 0) -
                           static_cast<double>(savedMain.at(0)) /
                               (savedMain.at(0) + savedMain.at(1))) < 0.01);
-        TW_CHECK(std::abs(fraction(second->editorColumnSplitter(), 0) -
-                          static_cast<double>(savedColumn.at(0)) /
-                              (savedColumn.at(0) + savedColumn.at(1))) < 0.02);
-        // And the REPL bar, being small and height-driven, survives verbatim.
+        // The REPL has zero stretch. When a scaled screen shrinks the restored
+        // window, the editor absorbs the height change and the REPL keeps its
+        // pixel height. Only equal total heights imply equal proportions.
+        TW_CHECK(column.at(0) > 0);
+        if (column.at(0) + column.at(1) == savedColumn.at(0) + savedColumn.at(1)) {
+            TW_CHECK(std::abs(fraction(second->editorColumnSplitter(), 0) -
+                              static_cast<double>(savedColumn.at(0)) /
+                                  (savedColumn.at(0) + savedColumn.at(1))) < 0.02);
+        }
         TW_CHECK(std::abs(column.at(1) - savedColumn.at(1)) <= 8);
     }
 

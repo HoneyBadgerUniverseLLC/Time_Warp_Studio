@@ -177,7 +177,7 @@ the program itself is not there yet.
 ## Check the build
 
 ```bash
-ctest --test-dir native/build --output-on-failure   # the 26 suites on the Studio 34 branch
+ctest --test-dir native/build --output-on-failure   # the 28 suites on the Studio 35 branch
 make smoke                                          # the 67 example programs it runs
 make command-matrix                                 # one row per command
 make repl-matrix                                    # the same rows through the REPL

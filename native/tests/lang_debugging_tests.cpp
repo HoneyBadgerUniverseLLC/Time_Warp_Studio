@@ -196,4 +196,36 @@ void test_smalltalk_stops_at_a_message_send() {
     TW_CHECK_EQ(host.ops.size(), std::size_t{2});
 }
 
+void test_smalltalk_stops_at_an_assignment() {
+    std::printf("-- debug: smalltalk assignment\n");
+    RecordingHost host;
+    Interpreter interpreter{Language::Smalltalk, host};
+    // Three bare assignments: no message send, so the only pause points the old
+    // driver offered were the single chunk boundary. A breakpoint on the second
+    // line was therefore never hit.
+    interpreter.load_program("x := 1.\nx := 2.\nx := 3.\n");
+
+    timewarp::lang::DebugSession session;
+    PauseRecorder recorder;
+    recorder.attach(session);
+    // Zero-based source line 1, which holds `x := 2.`.
+    session.set_breakpoints({1});
+    interpreter.set_debug_session(&session);
+
+    std::thread worker{[&] {
+        interpreter.run();
+        recorder.finish();
+    }};
+
+    TW_CHECK(recorder.wait_line(2));
+
+    // One step lands on the next assignment, not on a send that is not there.
+    session.request_step();
+    TW_CHECK(recorder.wait_line(3));
+
+    session.request_continue();
+    TW_CHECK(recorder.wait_finished());
+    worker.join();
+}
+
 }  // namespace tw::lang_tests

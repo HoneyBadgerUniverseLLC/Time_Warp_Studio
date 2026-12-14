@@ -5,7 +5,7 @@
   Flatpak id, and the file is named after it.
 
   Everything here is true of the program as it ships: the languages, and the fact
-  that it makes no network call of its own. The URLs are the
+  that the sandbox runs offline by default. The URLs are the
   project's own; a screenshot is the one thing a listing wants that this file does
   not carry yet, because a repository screenshot is a file that goes stale silently
   and the release page is where the current ones are.
@@ -27,8 +27,8 @@
     </p>
     <p>
       A checked curriculum of 20 lessons and 60 checkpoints ships with it for
-      teaching, and the whole application is offline: it makes no network call of
-      its own. Formerly called Time Warp Universe.
+      teaching. The offline assistant works without a service. The optional AI
+      assistant needs network permission and a configured provider. Formerly called Time Warp Universe.
     </p>
   </description>
 
@@ -66,6 +66,9 @@
   </keywords>
 
   <releases>
+    <release version="35.0.0" date="2026-12-13" type="development">
+      <description><p>Studio 35 candidate with Smalltalk breakpoint fixes and distinct assistant shortcuts.</p></description>
+    </release>
     <release version="33.0.0" date="2026-12-10">
       <description><p>Consolidates the Classic edition and improves project integration.</p></description>
     </release>

@@ -1,5 +1,9 @@
 # Studio 34 release readiness
 
+> **Historical record.** This page is the Studio 34 candidate record. The Studio 35
+> candidate and its evidence are in
+> [ULTIMATE-ACCEPTANCE.md](docs/maintainer/studio-35/ULTIMATE-ACCEPTANCE.md).
+
 Status as of December 13, 2026: GitHub release candidate, not released.
 The candidate VERSION is 34.0.0. At preparation, 33.0.0 was the latest published release.
 
