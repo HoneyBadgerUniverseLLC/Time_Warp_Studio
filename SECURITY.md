@@ -64,8 +64,9 @@ proportionate to what it sends:
   a public address. A loopback service may use `http`, and so may a private-network service
   (RFC 1918, link-local, or a `.local`/`.lan` name) after the same explicit consent a
   hosted service needs; the dialog says that the traffic is unencrypted and readable on
-  that network. There is no certificate-ignore switch, and a redirect is followed only
-  when it is no less safe than the endpoint given.
+  that network. There is no certificate-ignore switch, and a redirect is
+  not followed at all, so a key is never forwarded to an address the user did not
+  name.
 - **A key is a secret.** `TIME_WARP_AI_API_KEY` wins over the settings file and is never
   written. A stored key goes to the freedesktop secret service when the build found
   `libsecret`, else to the settings file restricted to its owner. It is never logged,

@@ -158,8 +158,9 @@ A key is a secret. Three things follow, and all three are deliberate.
 
 The key is never logged, never shown in a message, and stripped from anything a service
 sends back — a proxy that echoes the request in an error still cannot put the key in the
-status bar. There is no "ignore the certificate" switch, and a redirect is followed only
-when it is no less safe than the endpoint you gave.
+status bar. There is no "ignore the certificate" switch, and a redirect is not followed at all:
+a key is never forwarded to an address you did not name. A service that redirects is
+reported, and the final address is what belongs in the endpoint field.
 
 The environment variables that override the stored configuration:
 

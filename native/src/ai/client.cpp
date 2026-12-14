@@ -129,6 +129,10 @@ constexpr int kErrorDetailCharacters = 300;
         return QStringLiteral("the endpoint was not found — the base URL should end at "
                               "the version path, such as https://api.openai.com/v1");
     }
+    if (status >= 300 && status < 400) {
+        return QStringLiteral("the endpoint redirected — use the final address as the "
+                              "base URL, so a key is never forwarded elsewhere");
+    }
     if (status == 413) {
         return QStringLiteral("the program is too large for this model");
     }
@@ -174,8 +178,13 @@ QNetworkRequest models_request(const Config& config) {
     request.setRawHeader("Accept", "application/json");
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TimeWarpStudio"));
     request.setTransferTimeout(config.timeout_seconds * 1000);
+    // A redirect is not followed at all. Qt's redirect handling can carry the
+    // request headers -- including the key -- to the new location, and the one
+    // thing this client must never do is forward a credential to an address the
+    // user did not name. The service is expected to answer at the endpoint given;
+    // a 3xx is reported as a sentence that names the problem.
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                         QNetworkRequest::NoLessSafeRedirectPolicy);
+                         QNetworkRequest::ManualRedirectPolicy);
     const QString key = effective_key(config);
     if (!key.isEmpty()) {
         if (config.protocol == Protocol::Anthropic) {
@@ -211,10 +220,10 @@ QNetworkRequest request_for(const Config& config) {
     request.setRawHeader("Accept", "application/json");
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TimeWarpStudio"));
     request.setTransferTimeout(config.timeout_seconds * 1000);
-    // A redirect is followed only when it is no less safe than the URL given, so an
-    // https endpoint cannot be redirected down to plain http behind the user's back.
+    // No redirect is followed: a key must not be forwarded to an address the user
+    // did not name. A service that redirects is reported rather than chased.
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
-                         QNetworkRequest::NoLessSafeRedirectPolicy);
+                         QNetworkRequest::ManualRedirectPolicy);
 
     const QString key = effective_key(config);
     if (!key.isEmpty()) {

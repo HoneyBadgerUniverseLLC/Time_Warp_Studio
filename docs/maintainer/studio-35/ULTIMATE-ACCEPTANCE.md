@@ -54,6 +54,20 @@ tool or tests for any of those.
 | No command-line tool | `time_warp_ai` |
 | No tests or documentation | `ai_tests`, `ai_client_tests`, extended `assistant_tests`, the AI guide and this ledger |
 
+## Staged implementation
+
+The work was done in test-backed increments, in this order:
+
+| Stage | Change | Left green |
+| --- | --- | --- |
+| 1 | Reproduce the baseline at `e665a1b`: Release build and 26 suites | 26/26 |
+| 2 | Restore `timewarp::ai`: configuration, prompts, conversation store, key seam, client; `ai_tests` | New suite; existing suites unchanged |
+| 3 | Ask page, settings dialog, consent, discovery, preview; `assistant_tests` extended | UI suites |
+| 4 | Editor ghost line and the window's second client | Editor suites |
+| 5 | `time_warp_ai`; exercised against a loopback mock | CLI answers and lists |
+| 6 | Menus, palette visibility, screenshots, the AI guide and this ledger | Every documentation gate |
+| 7 | Final `make test-all`, Debug tree, sanitizer tree | Recorded below |
+
 ## What was restored
 
 - **Offline analysis is unchanged.** Analyze, Explain, Explain Error and Suggest
@@ -86,7 +100,7 @@ tool or tests for any of those.
 | Off by default; no endpoint, account or startup network activity | `Config`, `MainWindow::buildAssistant` | `test_readiness`, `test_the_ai_page_is_quiet_until_configured` |
 | Remote consent, re-asked when the endpoint changes | `Config::ready`, `AiSettingsDialog` | `test_a_remote_endpoint_needs_consent`, `test_a_remote_service_needs_consent` |
 | `https` required for a public endpoint; plain `http` allowed only for loopback and private networks with consent | `Config::reachable` | `test_plain_http_is_refused_remotely`, `test_a_private_network_endpoint_is_allowed_with_consent` |
-| No certificate bypass; no less-safe redirect | `request_for`, `models_request` | `test_request_headers` |
+| No certificate bypass; a redirect is refused so the key is never forwarded | `request_for`, `models_request` | `test_request_headers`, `test_parse_errors` |
 | Key from the environment wins; a stored key is removable | `config.cpp` | `test_environment_wins`, `test_saved_configuration_round_trip` |
 | Key redacted from every error path | `redact` in `Client` | `test_client_reports_and_redacts`, `test_redaction` |
 | Bounded program, output, history and reply | `prompt.cpp`, `Config`, `history.hpp` | `test_prompt_truncates_a_huge_program`, `test_saved_configuration_round_trip`, `test_the_conversation_store` |
@@ -105,7 +119,10 @@ error; the build uses the tree's own warning policy.
 | --- | --- | --- |
 | Configure | `cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release -G Ninja -DCMAKE_PROJECT_INCLUDE=/tmp/tws-wrapopengl-host-fix.cmake` | Passed. The include is a host-only fix for the missing AGL framework, not a tree change |
 | Build | `cmake --build native/build -j` | Passed |
-| Suites | `ctest --test-dir native/build --output-on-failure` | 28 of 28 passed. `ai_tests` 189 checks, `ai_client_tests` 131 checks, `assistant_tests` 82 checks |
+| Suites | `ctest --test-dir native/build --output-on-failure` | 28 of 28 passed. `ai_tests` 189 checks, `ai_client_tests` 133 checks, `assistant_tests` 82 checks |
+| Debug tree | `make -C native test-debug CMAKE_FLAGS=...` | 28 of 28 suites passed in the unoptimised tree, 44.55 s |
+| AddressSanitizer | configured with `-fsanitize=address -fno-omit-frame-pointer -g`, then `ctest` | 28 of 28 suites passed, 68.30 s. Leak detection is not supported on this host, so the Linux ASan job remains the leak gate |
+| UndefinedBehaviorSanitizer | configured with `-fsanitize=undefined -fno-sanitize-recover=all`, then `ctest` | 28 of 28 suites passed, 53.68 s |
 | Full gate | `make test-all` | Passed: 28 suites; 67 example programs; 535 command rows and 535 REPL rows; 636 corpus programs with 36 documented divergences; 20 lessons and 60 checkpoints; 236 links, 71 files of claims and Markdown, tree, registry and structure all clean |
 | Structure | `make structure-check` | 0 allowlisted files, none over budget; 386 source files checked |
 | Registry | `make registry-check` | One table; 329 source files checked |
@@ -149,7 +166,6 @@ These are recorded as NOT TESTED, not as passed:
   text ladder.
 - ARM64 desktop and RPM execution.
 - Package installation from the candidate artifacts, checksums and provenance.
-- AddressSanitizer and UndefinedBehaviorSanitizer in this pass.
 - An interactive browser smoke. The browser build omits the assistant deliberately.
 
 ## Deliberate scope

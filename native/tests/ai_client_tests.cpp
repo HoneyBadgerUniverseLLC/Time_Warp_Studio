@@ -309,10 +309,10 @@ void test_request_headers() {
     TW_CHECK_EQ(openai.rawHeader("Authorization").toStdString(), std::string{"Bearer sk-test"});
     TW_CHECK_EQ(openai.header(QNetworkRequest::ContentTypeHeader).toString(),
                 QStringLiteral("application/json"));
-    // A redirect is followed only when it is no less safe, so https cannot become
-    // http behind the user's back.
+    // A redirect is not followed at all, so the key cannot be forwarded to an
+    // address the user did not name.
     TW_CHECK(openai.attribute(QNetworkRequest::RedirectPolicyAttribute).toInt() ==
-             static_cast<int>(QNetworkRequest::NoLessSafeRedirectPolicy));
+             static_cast<int>(QNetworkRequest::ManualRedirectPolicy));
 
     Config anthropic = config;
     anthropic.protocol = Protocol::Anthropic;
@@ -383,6 +383,11 @@ void test_parse_errors() {
                                                  "<html><body>bad gateway</body></html>");
     TW_CHECK(!html.ok);
     TW_CHECK(html.error.contains(QStringLiteral("internal error")));
+
+    // A redirect is not chased, because the key would go with it.
+    const Reply moved = timewarp::ai::parse_reply(Protocol::OpenAi, 302, QString{}.toUtf8());
+    TW_CHECK(!moved.ok);
+    TW_CHECK(moved.error.contains(QStringLiteral("redirected")));
 
     // A 200 with nothing in it is reported as an error rather than shown as an
     // empty answer.
