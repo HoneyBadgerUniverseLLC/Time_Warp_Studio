@@ -8,7 +8,7 @@
 #if defined(TIME_WARP_HAVE_DBUS)
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
-#include <QDBusInterface>
+#include <QDBusMessage>
 #include <QDBusReply>
 #endif
 
@@ -53,25 +53,23 @@ bool notifications_reachable() {
 
 bool notifyDesktop(const QString& title, const QString& body, int timeout_ms) {
 #if defined(TIME_WARP_HAVE_DBUS)
-    QDBusInterface service{QStringLiteral("org.freedesktop.Notifications"),
-                           QStringLiteral("/org/freedesktop/Notifications"),
-                           QStringLiteral("org.freedesktop.Notifications"),
-                           QDBusConnection::sessionBus()};
-    if (!service.isValid()) {
-        // No session bus, or nothing owning the name: a machine with no desktop
-        // notification service, which is a normal way to run this application.
+    const QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) {
         return false;
     }
-    // The call is given a short timeout: it runs on the GUI thread at the end of a
-    // run, and a notification daemon that has stopped answering must not hold the
-    // window for the twenty-five seconds the default would.
+    // Avoid synchronous interface introspection and daemon startup on a
+    // headless host. Notify has eight arguments. The transport deadline
+    // belongs to the bus call, separate from the notification lifetime.
+    QDBusMessage request = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"),
+        QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+    request.setAutoStartService(false);
+    request << QStringLiteral("Time Warp Studio") << lastNotificationId()
+            << QStringLiteral("time-warp-universe") << title << body << QStringList{}
+            << QVariantMap{} << timeout_ms;
     constexpr int kCallTimeoutMs = 2000;
-    const QDBusReply<uint> reply =
-        service.call(QStringLiteral("Notify"), QStringLiteral("Time Warp Studio"),
-                     // The id of the box this replaces, so two runs in a row leave
-                     // one notification rather than two.
-                     lastNotificationId(), QStringLiteral("time-warp-universe"), title,
-                     body, QStringList{}, QVariantMap{}, timeout_ms, kCallTimeoutMs);
+    const QDBusReply<uint> reply = bus.call(request, QDBus::Block, kCallTimeoutMs);
     if (!reply.isValid()) {
         // Nothing to replace next time: whatever box is out there is not ours.
         lastNotificationId() = 0;
