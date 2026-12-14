@@ -330,8 +330,10 @@ jobs:
           cache-key: flatpak-builder-${{ hashFiles('native/**', 'packaging/flatpak/**') }}
 
       - name: Checksum the bundle
-        run: sha256sum "Time_Warp_Universe-${{ needs.verify.outputs.version }}-x86_64.flatpak" > \
-          "Time_Warp_Universe-${{ needs.verify.outputs.version }}-x86_64.flatpak.sha256"
+        run: |
+          bundle="Time_Warp_Universe-${{ needs.verify.outputs.version }}-x86_64.flatpak"
+          sha256sum "$bundle" > "$bundle.sha256"
+          sha256sum --check "$bundle.sha256"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
