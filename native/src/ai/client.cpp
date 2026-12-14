@@ -412,7 +412,7 @@ void Client::post(const Config& config, const QNetworkRequest& request, const QB
             // before aborting, and this handler already returned for that; a
             // cancellation that reaches here is therefore the deadline, and saying
             // "cancelled" would blame the user for the network.
-            const auto error = static_cast<QNetworkReply::NetworkError>(reply->error());
+            const auto error = reply->error();
             const QString message =
                 error == QNetworkReply::OperationCanceledError
                     ? QStringLiteral("the request timed out — the service did not "

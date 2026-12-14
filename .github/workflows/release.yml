@@ -154,6 +154,7 @@ jobs:
       - name: Exercise the staged IDE
         run: |
           version="${{ needs.verify.outputs.version }}"
+          stage/usr/bin/time_warp_ai --help
           stage/usr/bin/time_warp_ide --version | grep -F "$version"
           for workspace in essentials developer learning; do
             TIME_WARP_DATA_DIR="$RUNNER_TEMP/profile-$workspace" \

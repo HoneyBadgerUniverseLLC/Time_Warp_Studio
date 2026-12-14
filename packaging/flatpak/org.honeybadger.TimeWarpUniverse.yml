@@ -58,6 +58,7 @@ modules:
     sources:
       - type: dir
         path: ../..
+      - /app/bin/time_warp_ai --help
     post-install:
       # Flathub matches the desktop entry, the icon and the AppStream file to the
       # application id, so the three are named after it here rather than in the

@@ -331,3 +331,15 @@ not an assistant this project will ship.
 What a real model says is not a property of this program and is not asserted by any test.
 The suites prove that the request is well formed, that the reply is read, and that a
 failure reaches the reader as a sentence.
+
+## Flatpak network access
+
+The Flatpak runs offline by default. To use a local server such as Ollama or a
+hosted provider, close Studio and start one session with network access.
+
+```sh
+flatpak run --share=network org.honeybadger.TimeWarpUniverse
+```
+
+This grants network access to the whole application for that session. The
+assistant still needs configuration. Launch normally to return to offline use.

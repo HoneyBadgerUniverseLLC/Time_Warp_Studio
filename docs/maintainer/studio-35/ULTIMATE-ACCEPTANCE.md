@@ -5,8 +5,7 @@ the genuine AI coding assistant restored beside it as an optional layer. This pa
 what was changed, how it was tested, what remains unverified, and the exact revision an
 owner can approve.
 
-Status: **candidate for owner sign-off**, not released. Version 35.0.0. Nothing has been
-pushed, tagged, published or deployed.
+Status: **candidate for owner sign-off**, not released. Version 35.0.0. Draft [PR #41](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/pull/41) tracks qualification. No release tag has been created.
 
 ## Candidate revision
 
@@ -156,13 +155,23 @@ The narrow render shows the page's scroll area, which is what keeps the question
 the buttons reachable when the right dock is dragged small. No control is clipped at
 1400x900; at 900x600 the page scrolls rather than squashing its rows.
 
+## Release preparation on December 13
+
+- At `6eb10ac`, the Mac passed 28 suites. The CLI sent only a synthetic BASIC
+  example to local Ollama using `hb-coder-7b:32k` and correctly explained the
+  output of `10 PRINT 6 * 7`. No hosted service was used.
+- The first Linux build rejected a redundant Qt network error cast. The fix
+  keeps strict warnings enabled. The installer now includes the assistant CLI.
+  The staged Linux and Flatpak builds check that the installed command starts.
+- The Flatpak keeps its offline default. The AI guide describes one-session
+  network access. Linux package checks remain pending until the new run passes.
+
 ## What remains unverified
 
 These are recorded as NOT TESTED, not as passed:
 
 - A live request to a hosted provider. No real key or paid service was used.
-- A live request to a running Ollama or LM Studio instance. The protocol shapes are
-  tested against a loopback server, not against the vendors' current builds.
+- A live request to LM Studio. Ollama was exercised separately above.
 - Anthropic's `/v1/models` behaviour on a real account. The dialog's fallback is to type
   the model name.
 - Real Linux desktop keyboard-only use, contrast, focus order and the 100/125/150/200%
