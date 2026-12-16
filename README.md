@@ -10,6 +10,14 @@ Native C++20 and Qt 6, with an editor, debugger, turtle graphics, interactive le
 
 [Try it in your browser](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Linux downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
+## A bit of history
+
+Time Warp Studio traces its ancestry to **FREDDIE PILOT**, a PILOT editor and interpreter I wrote in 1981, at age fifteen, for my father's 6502-based KIM-1. The original handwritten machine-code listings included editor V3.0 (July 1981) and interpreter V4.0 (August 1981).
+
+Forty-five years later, those listings were recovered and the original system was brought back to life. [HB PILOT](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT) preserves the original and amended 6502 editions alongside the modern successor. Time Warp Studio carries that early interest in language interpreters and integrated programming environments forward, now with ten classic languages in a native C++20 IDE.
+
+This is a historical and conceptual lineage, not a claim that the modern IDE is a direct port of the 1981 machine code. The [original notebook photographs](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT/tree/main/freddie/original/photos) and [historical account](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT/blob/main/docs/HISTORY.md) are available in the HB PILOT archive.
+
 ## What is new in Studio 35
 
 Studio 35 is the definitive edition. The offline Code Assistant keeps its deterministic analysis, and gains an optional **Ask** half: a model on this machine (Ollama or LM Studio) or a hosted OpenAI-compatible or Anthropic service can explain, fix, comment, translate or write a program. No service is configured or contacted by default; a hosted endpoint needs explicit consent, the page names the endpoint and the text beside it before anything is sent, and a command-line tool reads the same configuration. The three workspace presets, Learning mode, templates, debugger, SQL, terminal and executable generation are unchanged.
