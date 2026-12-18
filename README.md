@@ -42,4 +42,4 @@ Snap packaging and the automatic update check are not available. See the [roadma
 
 [Time Warp Classic](editions/classic/README.md) remains an independently installable Python edition under its original [MIT license](editions/classic/LICENSE).
 
-Studio is licensed under the [AGPL v3](LICENSE).
+Original Studio code is [AGPL-3.0-only](LICENSE). See [licence history](docs/migration/LICENSE_REVIEW.md) for earlier MIT grants and the transition; separate Classic and third-party components retain their existing terms.
