@@ -37,6 +37,21 @@ window or losing a document.
 | **Developer** | The project tree, Variables, Telemetry, Debug, Database, Reference and Assistant |
 | **Learning** | Lessons, the Assistant and the learning dashboard |
 
+In a fresh Developer workspace, Compact Developer tools keeps Output available
+and pins Assistant, Debug, Reference and Telemetry. **More** opens every right-column
+page, including Variables, Database, Lessons and Classroom. A page opened from
+More stays visible while it is active; selecting another page hides its unpinned
+tab. Use **More > Pinned tools (up to five)** to choose additional direct-access
+pages, or restore the default pins. Unpinning a page does not close its contents.
+The embedded terminal retains its separate opt-in setting and Output sub-tab.
+
+Clear **More > Compact Developer tools** to restore the classic Developer
+arrangement. Existing saved Developer arrangements start in classic mode unless
+the user has explicitly chosen Compact. The classic arrangement and pin list
+are remembered separately; neither changes the editor, project or the other
+workspace presets. Output is always available; the More button remains when the
+right column is narrow.
+
 Output is offered in every preset. Existing profiles keep their saved layout
 until a preset is selected. The right column keeps every page built; a preset decides which pages are offered. Asking
 for a page by name — a function key, the command palette, `--panel` — brings it back for

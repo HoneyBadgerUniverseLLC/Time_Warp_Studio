@@ -101,6 +101,8 @@ void test_workspace_switch_keeps_documents_and_split();
 void test_workspace_selector_and_menu_are_wired();
 void test_workspace_preset_wins_over_saved_dock_state();
 void test_workspace_invalid_saved_preset_falls_back();
+void test_developer_tool_pins_and_overflow();
+void test_legacy_developer_arrangement_is_preserved();
 void test_splitter_positions_survive_a_restart();
 void test_left_column_gets_the_larger_share_on_growth();
 void test_project_panel_shows_groups_and_files();

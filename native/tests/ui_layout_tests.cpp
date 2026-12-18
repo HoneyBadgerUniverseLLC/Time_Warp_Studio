@@ -154,6 +154,8 @@ int main(int argc, char** argv) {
     test_workspace_selector_and_menu_are_wired();
     test_workspace_preset_wins_over_saved_dock_state();
     test_workspace_invalid_saved_preset_falls_back();
+    test_developer_tool_pins_and_overflow();
+    test_legacy_developer_arrangement_is_preserved();
 
     test_splitter_positions_survive_a_restart();
     test_left_column_gets_the_larger_share_on_growth();

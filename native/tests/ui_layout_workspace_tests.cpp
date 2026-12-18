@@ -44,10 +44,15 @@ void test_workspace_switch_and_per_preset_memory() {
     // Developer offers the project tree and the advanced tools.
     window->setWorkspacePreset(WorkspacePreset::Developer);
     TW_CHECK(window->workspacePreset() == WorkspacePreset::Developer);
-    TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
+    TW_CHECK(window->compactDeveloperTools());
+    TW_CHECK(!window->workspacePanelVisible(QStringLiteral("variables")));
+    TW_CHECK(window->workspacePanelVisible(QStringLiteral("telemetry")));
     TW_CHECK(window->workspacePanelVisible(QStringLiteral("debug")));
-    TW_CHECK(window->workspacePanelVisible(QStringLiteral("sql")));
+    TW_CHECK(!window->workspacePanelVisible(QStringLiteral("sql")));
     TW_CHECK(window->workspacePanelVisible(QStringLiteral("assistant")));
+    window->setCompactDeveloperTools(false);
+    TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
+    TW_CHECK(window->workspacePanelVisible(QStringLiteral("sql")));
     TW_CHECK(!window->workspacePanelVisible(QStringLiteral("lessons")));
     TW_CHECK(!window->workspacePanelVisible(QStringLiteral("learning")));
     if (auto* dock = window->findChild<QDockWidget*>(QStringLiteral("projectDock"))) {
@@ -274,6 +279,107 @@ void test_workspace_invalid_saved_preset_falls_back() {
     TW_CHECK(window->workspacePreset() == WorkspacePreset::Essentials);
     if (auto* selector = window->workspaceSelector()) {
         TW_CHECK_EQ(selector->currentData().toString(), QStringLiteral("essentials"));
+    }
+    QSettings().clear();
+}
+
+void test_developer_tool_pins_and_overflow() {
+    announce("Developer compact pins, overflow and classic fallback");
+    QSettings().clear();
+    {
+        const std::unique_ptr<MainWindow> window = shownWindow();
+        window->setWorkspacePreset(WorkspacePreset::Developer);
+        const QStringList defaults{QStringLiteral("assistant"), QStringLiteral("debug"),
+                                   QStringLiteral("reference"), QStringLiteral("telemetry")};
+        TW_CHECK(window->compactDeveloperTools());
+        TW_CHECK_EQ(window->developerPinnedPanels(), defaults);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("output")));
+        for (const QString& key : defaults) {
+            TW_CHECK(window->workspacePanelVisible(key));
+        }
+
+        auto* picker = window->findChild<QToolButton*>(QStringLiteral("toolPicker"));
+        TW_CHECK(picker != nullptr);
+        if (picker == nullptr || picker->menu() == nullptr) {
+            return;
+        }
+        QMenu* menu = picker->menu();
+        QMetaObject::invokeMethod(menu, "aboutToShow");
+        auto* variables = menu->findChild<QAction*>(QStringLiteral("moreTool_variables"));
+        TW_CHECK(variables != nullptr);
+        if (variables != nullptr) {
+            variables->trigger();
+            TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
+            TW_CHECK_EQ(window->rightTabs()->currentIndex(), 1);
+        }
+        TW_CHECK(window->showPanel(QStringLiteral("telemetry")));
+        TW_CHECK(!window->workspacePanelVisible(QStringLiteral("variables")));
+        TW_CHECK_EQ(window->rightTabs()->currentIndex(), 2);
+        TW_CHECK(!window->terminalEnabled());
+
+        QMetaObject::invokeMethod(menu, "aboutToShow");
+        auto* pins_menu = menu->findChild<QMenu*>(QStringLiteral("pinnedToolsMenu"));
+        TW_CHECK(pins_menu != nullptr);
+        if (pins_menu != nullptr) {
+            auto* variable_pin = pins_menu->findChild<QAction*>(QStringLiteral("pinTool_variables"));
+            TW_CHECK(variable_pin != nullptr);
+            if (variable_pin != nullptr) {
+                variable_pin->trigger();
+                TW_CHECK(window->developerPinnedPanels().contains(QStringLiteral("variables")));
+                TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
+            }
+        }
+        window->setDeveloperPinnedPanels({QStringLiteral("variables"), QStringLiteral("sql"),
+            QStringLiteral("debug"), QStringLiteral("reference"), QStringLiteral("telemetry"),
+            QStringLiteral("assistant"), QStringLiteral("variables"), QStringLiteral("unknown"),
+            QStringLiteral("output")});
+        TW_CHECK_EQ(window->developerPinnedPanels().size(), 5);
+        TW_CHECK(!window->developerPinnedPanels().contains(QStringLiteral("assistant")));
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("output")));
+        window->setWorkspacePreset(WorkspacePreset::Learning);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("lessons")));
+        TW_CHECK(!window->workspacePanelVisible(QStringLiteral("variables")));
+        window->setWorkspacePreset(WorkspacePreset::Developer);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("sql")));
+        window->setCompactDeveloperTools(false);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("assistant")));
+        TW_CHECK(window->showPanel(QStringLiteral("classroom")));
+        window->setCompactDeveloperTools(true);
+        TW_CHECK(!window->workspacePanelVisible(QStringLiteral("classroom")));
+        window->setCompactDeveloperTools(false);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("classroom")));
+        window->setCompactDeveloperTools(true);
+        window->saveLayout();
+    }
+    {
+        const std::unique_ptr<MainWindow> second = shownWindow();
+        TW_CHECK(second->compactDeveloperTools());
+        TW_CHECK(second->developerPinnedPanels().contains(QStringLiteral("variables")));
+        TW_CHECK(second->workspacePanelVisible(QStringLiteral("variables")));
+        second->resetWorkspaceLayout();
+        TW_CHECK(second->workspacePreset() == WorkspacePreset::Essentials);
+        TW_CHECK(second->developerPinnedPanels().contains(QStringLiteral("assistant")));
+        TW_CHECK(!second->developerPinnedPanels().contains(QStringLiteral("variables")));
+    }
+    QSettings().clear();
+}
+
+void test_legacy_developer_arrangement_is_preserved() {
+    announce("legacy Developer arrangement is preserved");
+    QSettings().clear();
+    QSettings{}.setValue(QStringLiteral("workspace/preset"), QStringLiteral("developer"));
+    QSettings{}.setValue(QStringLiteral("workspace/panels/developer"),
+                         QStringList{QStringLiteral("output"), QStringLiteral("classroom")});
+    {
+        const auto window = shownWindow();
+        TW_CHECK(!window->compactDeveloperTools());
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("classroom")));
+        TW_CHECK(!window->workspacePanelVisible(QStringLiteral("telemetry")));
+        window->setCompactDeveloperTools(true);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("telemetry")));
+        window->setCompactDeveloperTools(false);
+        TW_CHECK(window->workspacePanelVisible(QStringLiteral("classroom")));
     }
     QSettings().clear();
 }
