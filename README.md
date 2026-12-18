@@ -42,4 +42,6 @@ Snap packaging and the automatic update check are not available. See the [roadma
 
 [Time Warp Classic](editions/classic/README.md) remains an independently installable Python edition under its original [MIT license](editions/classic/LICENSE).
 
+The standalone [Time Warp Classic repository](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic) and [Time Warp 2000](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_2000) are separate editions; see their own instructions and terms.
+
 Original Studio code is [AGPL-3.0-only](LICENSE). See [licence history](docs/migration/LICENSE_REVIEW.md) for earlier MIT grants and the transition; separate Classic and third-party components retain their existing terms.
