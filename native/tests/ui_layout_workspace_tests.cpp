@@ -293,6 +293,8 @@ void test_developer_tool_pins_and_overflow() {
                                    QStringLiteral("reference"), QStringLiteral("telemetry")};
         TW_CHECK(window->compactDeveloperTools());
         TW_CHECK_EQ(window->developerPinnedPanels(), defaults);
+        TW_CHECK_EQ(window->rightTabs()->tabBar()->objectName(), QStringLiteral("compactToolTabs"));
+        TW_CHECK(window->rightTabs()->tabIcon(0).isNull());
         TW_CHECK(window->workspacePanelVisible(QStringLiteral("output")));
         for (const QString& key : defaults) {
             TW_CHECK(window->workspacePanelVisible(key));
@@ -343,6 +345,8 @@ void test_developer_tool_pins_and_overflow() {
         TW_CHECK(window->workspacePanelVisible(QStringLiteral("variables")));
         TW_CHECK(window->workspacePanelVisible(QStringLiteral("sql")));
         window->setCompactDeveloperTools(false);
+        TW_CHECK(window->rightTabs()->tabBar()->objectName().isEmpty());
+        TW_CHECK(!window->rightTabs()->tabIcon(0).isNull());
         TW_CHECK(window->workspacePanelVisible(QStringLiteral("assistant")));
         TW_CHECK(window->showPanel(QStringLiteral("classroom")));
         window->setCompactDeveloperTools(true);

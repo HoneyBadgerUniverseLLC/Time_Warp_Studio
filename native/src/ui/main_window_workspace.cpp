@@ -25,6 +25,8 @@
 #include <QToolButton>
 #include <QScopedValueRollback>
 #include <QTabBar>
+#include <QStyle>
+#include <QIcon>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -223,6 +225,9 @@ void MainWindow::refreshCompactToolTabs() {
 }
 
 void MainWindow::buildToolPicker() {
+    for (int index = 0; index < right_tabs_->count(); ++index) {
+        right_tabs_->widget(index)->setProperty("classicToolIcon", right_tabs_->tabIcon(index));
+    }
     tool_picker_ = new QToolButton{right_tabs_};
     tool_picker_->setObjectName(QStringLiteral("toolPicker"));
     tool_picker_->setText(tr("More"));
@@ -240,7 +245,7 @@ void MainWindow::buildToolPicker() {
                 continue;
             }
             const QString key = QString::fromLatin1(entry.key);
-            QAction* action = menu->addAction(right_tabs_->tabIcon(entry.index),
+            QAction* action = menu->addAction(right_tabs_->widget(entry.index)->property("classicToolIcon").value<QIcon>(),
                                                right_tabs_->tabText(entry.index));
             action->setObjectName(QStringLiteral("moreTool_%1").arg(key));
             connect(action, &QAction::triggered, this, [this, key] { (void)showPanel(key); });
@@ -293,8 +298,21 @@ void MainWindow::applyWorkspaceTabVisibility(WorkspacePreset preset) {
         return;
     }
     const QScopedValueRollback<bool> guard{updating_tool_tabs_, true};
+    const bool compact = preset == WorkspacePreset::Developer && compactDeveloperTools();
+    auto* bar = right_tabs_->tabBar();
+    const QString bar_name = compact ? QStringLiteral("compactToolTabs") : QString{};
+    if (bar->objectName() != bar_name) {
+        bar->setObjectName(bar_name);
+        bar->style()->unpolish(bar);
+        bar->style()->polish(bar);
+        bar->updateGeometry();
+        for (int index = 0; index < right_tabs_->count(); ++index) {
+            right_tabs_->setTabIcon(index, compact ? QIcon{} :
+                right_tabs_->widget(index)->property("classicToolIcon").value<QIcon>());
+        }
+    }
     QStringList visible;
-    if (preset == WorkspacePreset::Developer && compactDeveloperTools()) {
+    if (compact) {
         visible = developerPinnedPanels();
         visible.prepend(QStringLiteral("output"));
     } else {

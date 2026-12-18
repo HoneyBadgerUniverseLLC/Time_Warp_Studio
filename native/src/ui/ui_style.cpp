@@ -259,6 +259,8 @@ QTabBar::tab {
     margin: 0px;
     min-height: 20px;
 }
+/* Compact Developer: keep directly pinned labels readable at normal widths. */
+QTabBar#compactToolTabs::tab { padding: 7px 3px; }
 QTabBar::tab:hover:!selected { color: %%text%%; background-color: %%raised%%; }
 QTabBar::tab:selected {
     color: %%text%%;
