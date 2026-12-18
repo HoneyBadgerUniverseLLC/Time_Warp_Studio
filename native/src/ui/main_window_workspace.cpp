@@ -21,11 +21,16 @@
 #include <QComboBox>
 #include <QDockWidget>
 #include <QSettings>
+#include <QMenu>
+#include <QToolButton>
+#include <QScopedValueRollback>
+#include <QTabBar>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
 
 #include <QSet>
+#include <iterator>
 #include <QStringList>
 
 namespace timewarp::ui {
@@ -63,6 +68,35 @@ namespace {
 [[nodiscard]] QString panelsKey(WorkspacePreset preset) {
     return QStringLiteral("%1/%2").arg(QString::fromLatin1(kSettingWorkspacePanels),
                                        MainWindow::workspacePresetKey(preset));
+}
+
+constexpr auto kCompactTools = "workspace/compactDeveloperTools";
+constexpr auto kPinnedPanels = "workspace/developerPinnedPanels";
+constexpr int kMaxPinnedPanels = 5;
+
+[[nodiscard]] QStringList defaultPins() {
+    return {QStringLiteral("assistant"), QStringLiteral("debug"),
+            QStringLiteral("reference"), QStringLiteral("telemetry")};
+}
+
+[[nodiscard]] QStringList validPins(const QStringList& keys) {
+    QStringList result;
+    for (const QString& key : keys) {
+        const QString normalized = key.trimmed().toLower();
+        if (normalized == QLatin1String("output") || result.contains(normalized)) {
+            continue;
+        }
+        for (const PanelEntry& entry : kPanelTable) {
+            if (normalized == QLatin1String(entry.key)) {
+                result << normalized;
+                break;
+            }
+        }
+        if (result.size() == kMaxPinnedPanels) {
+            break;
+        }
+    }
+    return result;
 }
 
 [[nodiscard]] QString dockKey(WorkspacePreset preset) {
@@ -124,6 +158,9 @@ void MainWindow::loadWorkspacePreset() {
                                   settings.contains(QString::fromLatin1(kSettingGeometry));
     if (stored.isEmpty() && has_saved_layout) {
         workspace_preset_ = WorkspacePreset::Developer;
+        if (!settings.contains(QLatin1String(kCompactTools))) {
+            QSettings{}.setValue(QLatin1String(kCompactTools), false);
+        }
         updateWorkspaceSelector();
         return;
     }
@@ -137,11 +174,132 @@ void MainWindow::loadWorkspacePreset() {
     updateWorkspaceSelector();
 }
 
+bool MainWindow::compactDeveloperTools() const {
+    const QSettings settings;
+    // Existing saved Developer arrangements remain Classic unless the user
+    // explicitly chooses Compact; a fresh Developer workspace is Compact.
+    return settings.value(QLatin1String(kCompactTools),
+                          !settings.contains(panelsKey(WorkspacePreset::Developer))).toBool();
+}
+
+QStringList MainWindow::developerPinnedPanels() const {
+    return validPins(QSettings{}.value(QLatin1String(kPinnedPanels), defaultPins()).toStringList());
+}
+
+void MainWindow::setCompactDeveloperTools(bool compact) {
+    if (workspace_preset_ == WorkspacePreset::Developer && !compactDeveloperTools()) {
+        saveWorkspaceSnapshot();
+    }
+    QSettings{}.setValue(QLatin1String(kCompactTools), compact);
+    if (workspace_preset_ == WorkspacePreset::Developer) {
+        applyWorkspaceTabVisibility(workspace_preset_);
+    }
+}
+
+void MainWindow::setDeveloperPinnedPanels(const QStringList& keys) {
+    QSettings{}.setValue(QLatin1String(kPinnedPanels), validPins(keys));
+    if (workspace_preset_ == WorkspacePreset::Developer && compactDeveloperTools()) {
+        refreshCompactToolTabs();
+    }
+}
+
+void MainWindow::refreshCompactToolTabs() {
+    if (updating_tool_tabs_ || right_tabs_ == nullptr ||
+        workspace_preset_ != WorkspacePreset::Developer || !compactDeveloperTools() ||
+        right_tabs_->count() != static_cast<int>(std::size(kPanelTable))) {
+        return;
+    }
+    const QScopedValueRollback<bool> guard{updating_tool_tabs_, true};
+    const QStringList pins = developerPinnedPanels();
+    const int active = right_tabs_->currentIndex();
+    // The current unpinned page is transient. Never hide it mid-interaction;
+    // it disappears from the strip when the user selects another page.
+    for (const PanelEntry& entry : kPanelTable) {
+        if (entry.index >= 0 && entry.index < right_tabs_->count()) {
+            right_tabs_->setTabVisible(entry.index, entry.index == 0 ||
+                entry.index == active || pins.contains(QLatin1String(entry.key)));
+        }
+    }
+}
+
+void MainWindow::buildToolPicker() {
+    tool_picker_ = new QToolButton{right_tabs_};
+    tool_picker_->setObjectName(QStringLiteral("toolPicker"));
+    tool_picker_->setText(tr("More"));
+    tool_picker_->setAccessibleName(tr("More tools"));
+    tool_picker_->setToolTip(tr("Open any tool or customize the Developer workspace"));
+    tool_picker_->setPopupMode(QToolButton::InstantPopup);
+    auto* menu = new QMenu{tool_picker_};
+    menu->setObjectName(QStringLiteral("toolPickerMenu"));
+    tool_picker_->setMenu(menu);
+    right_tabs_->setCornerWidget(tool_picker_, Qt::TopRightCorner);
+    connect(menu, &QMenu::aboutToShow, this, [this, menu] {
+        menu->clear();
+        for (const PanelEntry& entry : kPanelTable) {
+            if (entry.index >= right_tabs_->count()) {
+                continue;
+            }
+            const QString key = QString::fromLatin1(entry.key);
+            QAction* action = menu->addAction(right_tabs_->tabIcon(entry.index),
+                                               right_tabs_->tabText(entry.index));
+            action->setObjectName(QStringLiteral("moreTool_%1").arg(key));
+            connect(action, &QAction::triggered, this, [this, key] { (void)showPanel(key); });
+        }
+        if (workspace_preset_ != WorkspacePreset::Developer) {
+            return;
+        }
+        menu->addSeparator();
+        QAction* compact = menu->addAction(tr("Compact Developer tools"));
+        compact->setObjectName(QStringLiteral("compactDeveloperToolsAction"));
+        compact->setCheckable(true);
+        compact->setChecked(compactDeveloperTools());
+        connect(compact, &QAction::toggled, this, &MainWindow::setCompactDeveloperTools);
+        auto* pins_menu = menu->addMenu(tr("Pinned tools (up to five)"));
+        pins_menu->setObjectName(QStringLiteral("pinnedToolsMenu"));
+        const QStringList pins = developerPinnedPanels();
+        for (const PanelEntry& entry : kPanelTable) {
+            if (entry.index == 0 || entry.index >= right_tabs_->count()) {
+                continue;
+            }
+            const QString key = QString::fromLatin1(entry.key);
+            QAction* action = pins_menu->addAction(right_tabs_->tabText(entry.index));
+            action->setObjectName(QStringLiteral("pinTool_%1").arg(key));
+            action->setCheckable(true);
+            action->setChecked(pins.contains(key));
+            action->setEnabled(action->isChecked() || pins.size() < kMaxPinnedPanels);
+            connect(action, &QAction::toggled, this, [this, key](bool checked) {
+                QStringList chosen = developerPinnedPanels();
+                if (checked) {
+                    chosen << key;
+                } else {
+                    chosen.removeAll(key);
+                }
+                setDeveloperPinnedPanels(chosen);
+            });
+        }
+        pins_menu->addSeparator();
+        QAction* reset = pins_menu->addAction(tr("Restore default pins"));
+        reset->setObjectName(QStringLiteral("restoreDefaultPinsAction"));
+        connect(reset, &QAction::triggered, this, [this] {
+            setDeveloperPinnedPanels(defaultPins());
+        });
+    });
+    connect(right_tabs_, &QTabWidget::currentChanged, this,
+            [this](int) { refreshCompactToolTabs(); });
+}
+
 void MainWindow::applyWorkspaceTabVisibility(WorkspacePreset preset) {
     if (right_tabs_ == nullptr) {
         return;
     }
-    QStringList visible = QSettings{}.value(panelsKey(preset)).toStringList();
+    const QScopedValueRollback<bool> guard{updating_tool_tabs_, true};
+    QStringList visible;
+    if (preset == WorkspacePreset::Developer && compactDeveloperTools()) {
+        visible = developerPinnedPanels();
+        visible.prepend(QStringLiteral("output"));
+    } else {
+        visible = QSettings{}.value(panelsKey(preset)).toStringList();
+    }
     if (visible.isEmpty()) {
         visible = defaultPanels(preset);
     }
@@ -188,7 +346,9 @@ void MainWindow::saveWorkspaceSnapshot() const {
         }
     }
     QSettings settings;
-    settings.setValue(panelsKey(workspace_preset_), visible);
+    if (workspace_preset_ != WorkspacePreset::Developer || !compactDeveloperTools()) {
+        settings.setValue(panelsKey(workspace_preset_), visible);
+    }
     if (project_dock_ != nullptr) {
         settings.setValue(dockKey(workspace_preset_), project_dock_->isVisible());
     }

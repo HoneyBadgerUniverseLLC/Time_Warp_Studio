@@ -555,6 +555,12 @@ public:
     /// Whether the right column is offering the page named by its key. False for
     /// a key that is not a page.
     [[nodiscard]] bool workspacePanelVisible(const QString& key) const;
+    /// Compact Developer uses fixed Output plus up to five user-pinned pages.
+    [[nodiscard]] bool compactDeveloperTools() const;
+    [[nodiscard]] QStringList developerPinnedPanels() const;
+    void setCompactDeveloperTools(bool compact);
+    void setDeveloperPinnedPanels(const QStringList& keys);
+
 
     /// The command palette (F10, Ctrl+Shift+P).
     void showCommandPalette();
@@ -775,6 +781,8 @@ private:
     void buildCentralColumn();
     void buildEditorColumn(QSplitter* parent);
     void buildRightColumn(QSplitter* parent);
+    void buildToolPicker();
+    void refreshCompactToolTabs();
     void buildOutputColumn();
     void buildFunctionKeyBar();
     void buildMenuBar();
@@ -1038,6 +1046,8 @@ private:
     ResizableTabWidget* editor_tabs_ = nullptr;
     ResizableTabWidget* editor_tabs_secondary_ = nullptr;
     ResizableTabWidget* right_tabs_ = nullptr;
+    QToolButton* tool_picker_ = nullptr;
+    bool updating_tool_tabs_ = false;
     QSplitter* main_splitter_ = nullptr;
     QSplitter* editor_column_splitter_ = nullptr;
     QSplitter* editor_pane_splitter_ = nullptr;

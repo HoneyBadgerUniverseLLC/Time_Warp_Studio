@@ -532,6 +532,9 @@ bool MainWindow::openStandaloneProgram(const QString& languageKey,
             }
         }
         right_tabs_->setCurrentWidget(output);
+        if (tool_picker_ != nullptr) {
+            tool_picker_->setVisible(false);
+        }
         if (QTabBar* tabs = right_tabs_->tabBar()) {
             tabs->setVisible(false);
         }

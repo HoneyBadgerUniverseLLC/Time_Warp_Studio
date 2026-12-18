@@ -626,6 +626,7 @@ void MainWindow::buildRightColumn(QSplitter* parent) {
         }
     });
 
+    buildToolPicker();
     parent->addWidget(right_tabs_);
 }
 
