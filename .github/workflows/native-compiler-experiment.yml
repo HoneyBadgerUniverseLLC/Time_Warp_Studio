@@ -1,14 +1,14 @@
 name: Native compiler experiment
 on:
   push:
-    branches: [main, 'experiment/native-basic-compiler-*', 'experiment/native-pilot-compiler-*', 'experiment/native-rexx-compiler-*']
+    branches: [main, 'development/studio-20', 'experiment/native-basic-compiler-*', 'experiment/native-pilot-compiler-*', 'experiment/native-rexx-compiler-*']
     paths:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'
       - 'native/experiments/native-rexx/**'
       - '.github/workflows/native-compiler-experiment.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'development/studio-20']
     paths:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'

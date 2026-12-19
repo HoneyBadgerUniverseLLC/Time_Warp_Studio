@@ -109,7 +109,10 @@ int main(int argc, char* argv[]) {
                        "environment for BASIC, APL, Logo, PILOT, FOCAL, Scheme, "
                        "COMAL, REXX, Smalltalk and Forth."));
     parser.addHelpOption();
-    parser.addVersionOption();
+    const QCommandLineOption versionOption{
+        {QStringLiteral("v"), QStringLiteral("version")},
+        QStringLiteral("Displays version information.")};
+    parser.addOption(versionOption);
 
     const QCommandLineOption screenshotOption{
         QStringLiteral("screenshot"),
@@ -219,6 +222,10 @@ int main(int argc, char* argv[]) {
                                  QStringLiteral("Programs to open at startup."),
                                  QStringLiteral("[file...]"));
     parser.process(application);
+    if (parser.isSet(versionOption)) {
+        std::printf("Time Warp Studio %s\n", qPrintable(timewarp::ui::version()));
+        return 0;
+    }
 
     // A render skips session restore. Closing its window must not replace the
     // user's tabs and layout with the temporary scene. Keep the scratch settings

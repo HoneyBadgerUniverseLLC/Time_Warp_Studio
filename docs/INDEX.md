@@ -8,11 +8,11 @@ inside the application: the Help pane is built from the headings and tables belo
 listed here is a page you can read from inside the application, and one that is not listed is a
 page the Help pane does not know about.
 
-This inherited manual describes Studio 35. TransWarp is a separate development
-project; see [development direction](maintainer/TRANSWARP.md),
+This inherited manual describes Studio 35. Studio 20 is the next development
+branch, formerly called TransWarp; see [development direction](maintainer/TRANSWARP.md),
 [lineage and compilers](maintainer/LINEAGE-AND-COMPILERS.md) and
 [delivery milestones](maintainer/DELIVERY-MILESTONES.md). Inherited release
-readiness does not establish TransWarp release qualification.
+readiness does not establish Studio 20 release qualification.
 
 The set is organised by who is reading: the four audiences want different things from
 the same application.

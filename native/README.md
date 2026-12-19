@@ -37,3 +37,6 @@ The design notes that used to live here are now in the documentation set:
 
 Building, installing and troubleshooting a build are in
 [getting started](../docs/user/getting-started.md).
+
+The Studio 20 development profile retains the former TransWarp identifiers and
+data directory for compatibility. It does not migrate earlier Studio releases.

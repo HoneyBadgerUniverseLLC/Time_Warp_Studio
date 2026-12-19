@@ -1,4 +1,4 @@
-# TransWarp: lineage and native compiler program
+# Time Warp Studio 20: lineage and native compiler program
 
 Development audit, 2026-12-19. This is an evidence-led successor plan, not a
 claim that all historical capabilities have been restored. Original repositories
@@ -52,7 +52,7 @@ in isolated JAMES-compiler-review and TempleCode-review directories.
 
 ## Product decisions and proposed implementation order
 
-| Area | Best evidence | TransWarp direction |
+| Area | Best evidence | Studio 20 direction |
 | --- | --- | --- |
 | Native compilation | JAMES C emitters, early Time Warp compiler.py | Real compiler frontends, shared typed intermediate representation, explicit native target and runtime ABI; no source-appending disguised as compilation |
 | Mixed-language development | JAMES III, TempleCode, Rust TW BASIC | Add TempleCode compatibility as its own dialect; explore typed interop and multi-language projects without changing classic semantics |
@@ -89,9 +89,9 @@ in isolated JAMES-compiler-review and TempleCode-review directories.
    do not copy its code until provenance/grant is confirmed. Do not impose
    licensing claims on the user's source or outputs.
 6. External language toolchain adapters can expand the IDE (C/C++, Rust,
-   Python, Pascal, COBOL, Fortran, etc.) but are distinct from TransWarp-owned
+   Python, Pascal, COBOL, Fortran, etc.) but are distinct from Studio 20-owned
    compiler frontends; toolchains must be detected and their availability
    shown honestly.
 
 No release, tags, external publication, app-store changes, or automatic
-migration. Working development branch remains independent of Time Warp 35.x.
+migration. Working development branch remains independent of the published Time Warp 35.x release series.

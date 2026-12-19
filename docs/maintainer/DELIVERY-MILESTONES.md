@@ -1,4 +1,4 @@
-# TransWarp Studio delivery milestones
+# Time Warp Studio 20 delivery milestones
 
 Each phase has a measurable completion condition. The sequence is proposed
 engineering scope, not a release promise. Issues track individual assignments;
@@ -53,7 +53,7 @@ refactoring; existing accessibility, session and layout checks remain green.
 
 ## M4 — toolchains, profiling and extensions
 
-- Distinguish real TransWarp compiler frontends, external toolchain adapters
+- Distinguish real Studio 20 compiler frontends, external toolchain adapters
   and existing player export. Consider C/C++, Rust, Pascal, COBOL and Fortran
   adapters where installed and verified.
 - Add observable profiling, source/line data, deterministic analysis and

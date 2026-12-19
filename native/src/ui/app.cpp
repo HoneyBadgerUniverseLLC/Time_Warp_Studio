@@ -19,6 +19,7 @@ void applyApplicationIdentity() {
     QCoreApplication::setOrganizationName(QStringLiteral("TransWarpStudio"));
     QCoreApplication::setApplicationName(QStringLiteral("TransWarpStudio"));
     QCoreApplication::setApplicationVersion(version());
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Time Warp Studio 20"));
 
 #ifdef __EMSCRIPTEN__
     // The browser's default is an INI file in the in-memory home directory, which a
@@ -53,7 +54,8 @@ void applyApplicationIdentity() {
     }
     QGuiApplication::setDesktopFileName(desktop);
 
-    // No automatic preference migration: this successor must coexist with Time Warp.
+    // Keep the old development profile identifiers for compatibility. Do not
+    // migrate preferences from published Time Warp releases.
 }
 
 QString version() { return QString::fromUtf8(TIME_WARP_VERSION); }

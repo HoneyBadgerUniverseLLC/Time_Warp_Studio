@@ -20,9 +20,9 @@ name: Security
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'development/studio-20']
   pull_request:
-    branches: [main]
+    branches: [main, 'development/studio-20']
   schedule:
     # Weekly, because a vulnerability appears against an unchanged tree. A scanner
     # that only runs on a commit answers a question about last week.

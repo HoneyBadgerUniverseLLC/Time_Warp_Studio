@@ -290,6 +290,7 @@ int main(int argc, char** argv) {
     QCoreApplication::setApplicationName(QStringLiteral("TransWarp Player"));
     QCoreApplication::setOrganizationName(QStringLiteral("TransWarpStudio"));
     QCoreApplication::setApplicationVersion(QString::fromLatin1(TIME_WARP_VERSION));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Time Warp Player"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(
@@ -297,7 +298,10 @@ int main(int argc, char** argv) {
                        "artifact written by --compile, or the source file named "
                        "on the command line."));
     parser.addHelpOption();
-    parser.addVersionOption();
+    const QCommandLineOption versionOption{
+        {QStringLiteral("v"), QStringLiteral("version")},
+        QStringLiteral("Displays version information.")};
+    parser.addOption(versionOption);
     const QCommandLineOption screenshotOption{
         QStringLiteral("screenshot"),
         QStringLiteral("Render one frame to <path> and exit."),
@@ -312,6 +316,10 @@ int main(int argc, char** argv) {
                                  QStringLiteral("A program to run. Without one, the "
                                                 "program appended to this executable."));
     parser.process(app);
+    if (parser.isSet(versionOption)) {
+        std::printf("Time Warp Player %s\n", qPrintable(QCoreApplication::applicationVersion()));
+        return 0;
+    }
 
     // A source file on the command line wins over an appended payload: an author
     // iterating on a program runs `time_warp_player game.bas` in a loop, and the

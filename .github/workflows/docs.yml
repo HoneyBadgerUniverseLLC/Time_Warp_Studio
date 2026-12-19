@@ -13,7 +13,7 @@ name: Docs
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'development/studio-20' ]
     paths:
       - 'docs/**'
       - 'README.md'
@@ -23,7 +23,7 @@ on:
       - 'native/tools/docs/**'
       - '.github/workflows/docs.yml'
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'development/studio-20' ]
     paths:
       - 'docs/**'
       - 'README.md'

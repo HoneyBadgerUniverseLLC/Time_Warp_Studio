@@ -9,7 +9,7 @@ name: Version metadata
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'development/studio-20']
     paths:
       - 'VERSION'
       - 'README.md'
@@ -18,7 +18,7 @@ on:
       - 'native/tools/docs/**'
       - '.github/workflows/version.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'development/studio-20']
     paths:
       - 'VERSION'
       - 'README.md'

@@ -2,14 +2,14 @@ name: Native (C++)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'development/studio-20']
     paths:
       - 'native/**'
       - 'Examples/**'
       - 'VERSION'
       - '.github/workflows/native.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'development/studio-20']
     paths:
       - 'native/**'
       - 'Examples/**'

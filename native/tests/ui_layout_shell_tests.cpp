@@ -121,7 +121,7 @@ void test_window_frame_properties() {
     MainWindow window;
 
     TW_CHECK_EQ(window.minimumSize(), QSize(900, 600));
-    TW_CHECK(window.windowTitle().startsWith(QStringLiteral("TransWarp Studio v")));
+    TW_CHECK(window.windowTitle().startsWith(QStringLiteral("Time Warp Studio v")));
     TW_CHECK_EQ(window.objectName(), QStringLiteral("mainWindow"));
     // One stylesheet, scoped by object name, so it must be present.
     TW_CHECK(!window.styleSheet().isEmpty());
@@ -387,6 +387,7 @@ void test_the_desktop_entry_follows_the_packaging() {
     TW_CHECK_EQ(QGuiApplication::desktopFileName(), QStringLiteral("transwarp-studio"));
     TW_CHECK_EQ(QCoreApplication::organizationName(), QStringLiteral("TransWarpStudio"));
     TW_CHECK_EQ(QCoreApplication::applicationName(), QStringLiteral("TransWarpStudio"));
+    TW_CHECK_EQ(QGuiApplication::applicationDisplayName(), QStringLiteral("Time Warp Studio 20"));
 
     qputenv("FLATPAK_ID", QByteArray{"org.honey-badger.TransWarpStudio"});
     timewarp::ui::applyApplicationIdentity();

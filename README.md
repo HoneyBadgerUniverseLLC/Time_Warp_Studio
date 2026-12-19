@@ -1,48 +1,55 @@
-# TransWarp Studio
+# Time Warp Studio 20
 
-![Development version](https://img.shields.io/badge/Version-0.1.0-orange)
+![Time Warp Studio](hb-classic-banner.svg)
 
-TransWarp Studio is the next-generation development environment from Honey Badger
-Universe LLC, building on the entire JAMES IDE, TempleCode, Super-PILOT and Time
-Warp lineage. It is intended as a potential successor to Time Warp Studio, not
-another maintenance release.
+Time Warp Studio is a local-first integrated development environment from Honey Badger Universe LLC. It brings the expressive simplicity of classic programming languages into a contemporary workspace for writing, running, debugging and learning from real programs.
 
-**Development status:** experimental source baseline, not a release. The native
-Studio 35.1 foundation passed all 28 inherited regression suites on macOS ARM64.
-Other platforms and independent packaging still need qualification.
+![Development version](https://img.shields.io/badge/Version-20.0.0-orange)
 
-## What works today
+[Published release: 35.0.0](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases/tag/v35.0.0).
 
-- Ten native language engines: BASIC, PILOT, Logo, COMAL, FOCAL, APL, Scheme,
-  REXX, Smalltalk and Forth.
-- Editor, project documents, debugger, REPL, lessons, notebooks, graphics,
-  sound, SQLite, deterministic local analysis and optional consent-based AI.
-- Separate application profile and read-only project inspection.
-- Existing player export, which embeds a program in an executable containing
-  its runtime; this is not native language code generation.
+[Development direction](docs/maintainer/TRANSWARP.md) | [Compiler program](docs/maintainer/LINEAGE-AND-COMPILERS.md) | [Delivery milestones](docs/maintainer/DELIVERY-MILESTONES.md) | [Documentation](docs/INDEX.md)
 
-## What we are building
+## What Time Warp Studio is
 
-- Genuine compilers that generate independently runnable executables, beginning
-  with a strictly validated BASIC subset, then PILOT, Logo and broader coverage.
-- TempleCode compatibility and deliberate multi-language project workflows.
-- Project-wide diagnostics, build configurations, refactoring, profiling and
-  source-mapped debugging.
-- Toolchain discovery and optional external compilers; portable artifacts,
-  explicit dependencies and independent qualification.
-- A polished, uncluttered desktop-first workspace with learning tools and
-  local-first execution. AI remains optional.
+The desktop application is written in C++20 with Qt 6. Ten built-in interpreters support BASIC, Logo, PILOT, FOCAL, APL, Forth, Scheme, COMAL, REXX and Smalltalk. No separate language runtime is required to use those interpreters.
 
-See the [development roadmap](docs/maintainer/TRANSWARP.md), the
-[lineage and compiler program](docs/maintainer/LINEAGE-AND-COMPILERS.md) and
-[delivery milestones](docs/maintainer/DELIVERY-MILESTONES.md). The
-[documentation index](docs/INDEX.md) includes inherited Studio references;
-not every inherited installation or packaging instruction applies to TransWarp.
+The editor, debugger, project tools, interactive console, turtle graphics, sound, SQLite, examples and lessons work together in one environment. Workspace presets let users choose a straightforward editor, a more complete development workspace or a learning-oriented layout.
+
+The Studio is not a virtual-computer emulator. Previously integrated computer systems have their own projects, documented in the [migration guide](docs/maintainer/migration.md). Programming language engines and their graphics and sound capabilities remain part of Studio.
+
+## Studio 20
+
+Studio 20 includes development work in the following areas:
+
+- Native compilation that produces independently runnable executables without embedding the interpreter.
+- Project-wide diagnostics, configurable build and run workflows, and clearer debugging tools.
+- Compatibility research across historical language dialects and separately qualified support for additional compiler toolchains.
+- A desktop-first workspace that stays approachable for learners and useful for experienced developers.
+
+The native compiler experiments currently support limited BASIC expressions and statements, PILOT literal text and forward jumps, and REXX literal `SAY` statements. These frontends emit C, which a host compiler turns into native executables. They are not full-language compilers and are not yet integrated into the IDE. The existing player export instead contains the source program and its interpreter runtime.
+
+The Studio 20 development build on macOS ARM64 passed all 28 C++ regression suites. The BASIC, PILOT and REXX compiler experiments passed all 39 compiler tests and 32 exact interpreter-versus-native output comparisons within their documented subsets. See the [compiler program](docs/maintainer/LINEAGE-AND-COMPILERS.md) for scope and planned work.
+
+## Local-first by design
+
+The offline Code Assistant analyzes programs deterministically without a network connection. The Studio does not require an account, and has no telemetry. AI is optional: the **Ask** feature can use a locally configured model or a hosted OpenAI-compatible or Anthropic service. No service is enabled by default; a hosted endpoint requires explicit consent and the interface identifies what will be sent and where. The command-line assistant uses the same configuration.
+
+AI can suggest explanations, changes, comments and translations; it is not required to edit, run, debug or learn a language.
+
+See the [AI assistant guide](docs/user/ai-assistant.md) and [IDE guide](docs/user/the-ide.md) for details.
+
+## A bit of history
+
+Time Warp Studio traces its conceptual roots to **FREDDIE PILOT**, a PILOT editor and interpreter I wrote in 1981, at age fifteen, for my father's 6502-based KIM-1. Surviving handwritten machine-code listings identify editor V3.0 (July 27, 1981) and interpreter V4.0 (August 22, 1981).
+
+Years later, Super-PILOT and subsequent development environments explored how those ideas could work on contemporary computers. In December 2026 the handwritten listings were used to reconstruct the 1981 editor and interpreter and run them in a 6502 emulator. [HB PILOT](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT) preserves the original listings, the amended 6502 edition and the modern successor.
+
+Time Warp Studio carries forward that interest in language design and integrated programming environments. It is not a direct port of the 1981 machine code. The [original notebook photographs](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT/tree/main/freddie/original/photos), [historical account](https://github.com/HoneyBadgerUniverseLLC/HB_PILOT/blob/main/docs/HISTORY.md) and [Studio release history](docs/project/history.md) document the lineage.
 
 ## Development
 
-An existing C++20 and Qt 6 toolchain is required for the inherited native IDE.
-Build from a dedicated checkout and use a separate development profile.
+Build from a dedicated checkout with a C++20 compiler and Qt 6. The development profile stays separate from the published Studio editions.
 
 ```sh
 cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release
@@ -50,15 +57,29 @@ cmake --build native/build --parallel
 QT_QPA_PLATFORM=offscreen ctest --test-dir native/build --output-on-failure
 ```
 
-No installer, package, deploy or release workflow is authorized yet. Snap
-packaging and an automatic update check are not implemented. The
-[Time Warp Studio repository](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio)
-remains independent and existing installations are not automatically migrated.
+Existing development settings and environment identifiers are retained for compatibility. No published installation is automatically migrated. No installer, package, deployment or release workflow is enabled for Studio 20 publication.
+
+## Install
+
+The published Studio 35.0.0 release is available for Apple Silicon macOS and Linux on x86-64 and ARM64. The browser edition runs with WebAssembly.
+
+| Platform | Available download |
+| --- | --- |
+| macOS (Apple Silicon) | [Signed and notarized DMG](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases/download/v35.0.0/Time-Warp-Studio-35.0.0-macOS-arm64.dmg) |
+| Debian, Ubuntu, Mint, Pop!_OS | `.deb` (x86-64 / ARM64) |
+| Fedora, RHEL, openSUSE | `.rpm` (x86-64 / ARM64) |
+| Other Linux distributions | Architecture-specific tarball; x86-64 AppImage or Flatpak where suitable |
+
+Download from the [release page](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases/tag/v35.0.0), where checksums and format-specific instructions are available. The Linux packages and certain artifact names retain the earlier Time Warp Universe identifiers for compatibility. See the [getting started guide](docs/user/getting-started.md) for Linux installation and source-build instructions.
+
+Snap packaging and an automatic update check are not available. See the [roadmap](docs/maintainer/roadmap.md).
+
+## Related editions
+
+[Time Warp Classic](editions/classic/README.md) is a separate, intentionally smaller Python/Tkinter edition with its own language selection. It remains available under its original [MIT license](editions/classic/LICENSE) in this tree and in the [standalone Classic repository](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic).
+
+[Time Warp 2000](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_2000) is a separate native Win32 development project for Windows 2000, rather than a Windows build of the current Studio.
 
 ## Licensing
 
-Original Studio code retains AGPL-3.0-only; earlier grants, Classic code and
-third-party terms remain in force. See [LICENSE](LICENSE) and
-[NOTICE-HB.md](NOTICE-HB.md). Compiler runtime and output distribution terms
-must be reviewed before distribution; no claim is made that inherited
-licensing terms automatically apply to a user's source code.
+The current Studio source code is [AGPL-3.0-only](LICENSE), subject to existing grants and applicable third-party terms. The [licence history](docs/migration/LICENSE_REVIEW.md) records the earlier MIT grants and subsequent transition. Classic and other separately licensed components retain their original grants. See the [project notice](NOTICE-HB.md). Compiler-runtime and generated-artifact distribution terms require review; the existing Studio license does not by itself establish rights or obligations for programs users create.

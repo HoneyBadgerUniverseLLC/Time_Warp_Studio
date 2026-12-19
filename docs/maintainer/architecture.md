@@ -1,8 +1,8 @@
 # Architecture
 
-## TransWarp Studio v0.1.0 — Inherited system design
+## Time Warp Studio v20.0.0 — Inherited system design
 
-The design below describes the Studio 35 foundation. TransWarp extensions and
+The design below describes the Studio 35 foundation. Studio 20 extensions and
 compiler boundaries are planned in [delivery milestones](DELIVERY-MILESTONES.md).
 
 The application is one process on Linux, or the same process compiled to WebAssembly

@@ -194,7 +194,7 @@ void test_the_player_reports_its_version() {
     announce("player version");
     const Run run = runPlayer({QStringLiteral("--version")});
     TW_CHECK_EQ(run.exit_code, 0);
-    TW_CHECK(run.output.contains(QStringLiteral("TransWarp Player")));
+    TW_CHECK(run.output.contains(QStringLiteral("Time Warp Player")));
 }
 
 }  // namespace

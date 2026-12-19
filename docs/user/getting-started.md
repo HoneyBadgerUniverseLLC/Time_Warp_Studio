@@ -5,7 +5,7 @@ needed to run all ten languages is in the repository: there is no interpreter to
 and nothing is fetched at run time. This page takes a machine with a Linux distribution
 on it to a program running in the application, and then to a build you can work on.
 
-This guide is inherited from Time Warp Studio. TransWarp has no approved
+This guide is inherited from Studio 35. Studio 20 has no approved
 installer; see the [development build instructions](../../README.md#development).
 
 ---

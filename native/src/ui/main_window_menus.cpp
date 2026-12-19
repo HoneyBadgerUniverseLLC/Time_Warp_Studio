@@ -674,16 +674,16 @@ void MainWindow::buildMenuBar() {
     // its own so the two cannot disagree about which key opens the table.
     add(help, tr("&Keyboard Shortcuts"), {}, [this] { showShortcutHelp(); })
         ->setObjectName(QStringLiteral("shortcutsAction"));
-    add(help, tr("&About TransWarp Studio"), {}, [this] {
+    add(help, tr("&About Time Warp Studio"), {}, [this] {
         QMessageBox::about(
-            this, tr("About TransWarp Studio"),
-            tr("<b>TransWarp Studio</b> %1"
+            this, tr("About Time Warp Studio"),
+            tr("<b>Time Warp Studio</b> %1"
                "<p>A programming environment for ten languages: BASIC, APL, Logo, "
                "PILOT, FOCAL, Scheme, COMAL, REXX, Smalltalk and Forth, with an "
                "integrated turtle graphics canvas."
                "<p>Everything runs in this process: no account, no telemetry, and "
                "nothing sent unless you ask it to."
-               "<p>Next-generation development successor to Time Warp Studio.")
+               "<p>Studio 20 development version; earlier releases remain independent.")
                 .arg(timewarp::ui::version()));
     });
     add(help, tr("About &Qt"), {}, [this] { QMessageBox::aboutQt(this); });
