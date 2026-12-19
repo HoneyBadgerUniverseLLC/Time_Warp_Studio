@@ -11,12 +11,12 @@ Variables are case-insensitive. Integers are signed 64-bit, checked at runtime
 for arithmetic overflow. Source is limited to 1 MiB. Unsupported syntax and
 malformed source fail with no C output. This intentionally differs from the
 general BASIC interpreter's numeric and formatting behavior; full language
-parity and IDE integration are not established.
+parity is not established.
 
 Build and run the independent test:
 
     python3 native/experiments/native-basic/test_compiler.py -v
 
 It compiles the frontend, generates C, compiles and runs native executables in
-temporary directories, and checks rejection cases. The compiler is not yet
-wired into the Studio UI, project system or installer.
+temporary directories, and checks rejection cases. The compiler is available through the desktop Run menu’s native build actions.
+Full project and installer qualification remain separate.

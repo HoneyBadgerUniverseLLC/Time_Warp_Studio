@@ -26,6 +26,13 @@ FIXTURES = [
     ("blank", "   \n", b""),
     ("empty", "", b""),
     ("padding", '  (display   "trimmed"  )   (newline)  \n', b"trimmed\n"),
+    ("arithmetic-addition", "(display (+ 2 3)) (newline)", b"5\n"),
+    ("arithmetic-subtraction", "(display (- 2 3)) (newline)", b"-1\n"),
+    ("arithmetic-multiplication", "(display (* -3 5)) (newline)", b"-15\n"),
+    ("define-and-display", "(define x 5)\n(display x) (newline)", b"5\n"),
+    ("define-multiple", "(define x 3)\n(define y 7)\n(display (+ x y)) (newline)", b"10\n"),
+    ("nested-expressions", "(display (+ (* 2 3) (- 5 1))) (newline)", b"10\n"),
+    ("case-sensitive", "(define X 10)\n(define x 20)\n(display (+ X x)) (newline)", b"30\n"),
 ]
 
 
@@ -71,7 +78,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented literal display/newline subset is compared; no failures are excluded.")
+    print("Only the documented literal display/newline and bounded numeric binding subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

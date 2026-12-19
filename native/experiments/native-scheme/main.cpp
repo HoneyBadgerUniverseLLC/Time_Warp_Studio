@@ -7,9 +7,12 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 
 namespace {
 constexpr std::size_t max_source = 1024 * 1024;
+constexpr std::size_t max_bindings = 1024;
+constexpr int max_depth = 32;
 std::string encode_octal(std::string_view s) {
     std::string result;
     for(char c : s) {
@@ -20,62 +23,151 @@ std::string encode_octal(std::string_view s) {
     }
     return result;
 }
-std::string compile(std::istream& input) {
-    std::ostringstream body;
-    std::string line;
-    int physical=0;
-    while(std::getline(input,line)) {
-        ++physical;
-        if(!line.empty() && line.back()=='\r') line.pop_back();
-        const auto fail=[physical](const std::string& message) {
-            throw std::runtime_error("line "+std::to_string(physical)+": "+message);
-        };
-        for(unsigned char c : line)
-            if(c<32 || c>126) fail("non-ASCII or control byte");
-        const auto start=line.find_first_not_of(' ');
-        if(start==std::string::npos) continue;
-        const auto end=line.find_last_not_of(' ');
-        const auto text=std::string_view(line).substr(start,end-start+1);
-        constexpr std::string_view prefix = "(display";
-        if (!text.starts_with(prefix) || text.size() <= prefix.size() ||
-            text[prefix.size()] != ' ') fail("expected (display followed by space");
-        const auto pos = text.find_first_not_of(' ', prefix.size());
-        if (pos == std::string_view::npos) fail("missing operand");
-        std::size_t end_arg = pos;
-        if (text[pos] == '"') {
-            const auto close = text.find('"', pos + 1);
-            if (close == std::string_view::npos) fail("missing closing quote");
-            const auto literal = text.substr(pos + 1, close - pos - 1);
+
+bool letter(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+bool digit(char c) { return c >= '0' && c <= '9'; }
+
+class LineParser {
+public:
+    LineParser(std::string_view text, int line,
+               std::unordered_map<std::string, std::size_t>& bindings, bool& arithmetic)
+        : text_(text), line_(line), bindings_(bindings), arithmetic_(arithmetic) {}
+
+    void emit(std::ostringstream& body) {
+        if (text_.starts_with("(define ")) {
+            pos_ = 8;
+            spaces();
+            const std::string name = identifier();
+            require_space();
+            const std::string value = expr(0);
+            close();
+            spaces();
+            if (pos_ != text_.size()) fail("trailing forms after define");
+            if (bindings_.contains(name)) fail("duplicate binding is not supported");
+            if (bindings_.size() >= max_bindings) fail("too many bindings");
+            const auto id = bindings_.size();
+            bindings_.emplace(name, id);
+            body << "    long long v" << id << " = " << value << ";\n"
+                 << "    (void)v" << id << ";\n";
+            return;
+        }
+        if (!text_.starts_with("(display ")) fail("expected display or numeric define");
+        pos_ = 9;
+        spaces();
+        if (pos_ < text_.size() && text_[pos_] == '"') {
+            const auto end = text_.find('"', pos_ + 1);
+            if (end == std::string_view::npos) fail("missing closing quote");
+            const auto literal = text_.substr(pos_ + 1, end - pos_ - 1);
             if (literal.find('\\') != std::string_view::npos) fail("unsupported string escape");
             body << "    if (puts(\"" << encode_octal(literal) << "\") == EOF) return 1;\n";
-            end_arg = close + 1;
+            pos_ = end + 1;
         } else {
-            if (text[end_arg] == '-') ++end_arg;
-            const auto digit_start = end_arg;
-            while (end_arg < text.size() && text[end_arg] >= '0' && text[end_arg] <= '9')
-                ++end_arg;
-            if (digit_start == end_arg) fail("expected integer or quoted string");
-            int value = 0;
-            const auto parsed = std::from_chars(text.data() + pos, text.data() + end_arg, value);
-            if (parsed.ec != std::errc{} || parsed.ptr != text.data() + end_arg ||
-                value < -32768 || value > 32767) fail("integer out of range");
-            body << "    if (printf(\"%ld\\n\", (long)(" << value << ")) < 0) return 1;\n";
+            const std::string value = expr(0);
+            body << "    if (printf(\"%lld\\n\", " << value << ") < 0) return 1;\n";
         }
-        // Require exactly the two forms, allowing spaces before display's close.
-        const auto close_display = text.find_first_not_of(' ', end_arg);
-        if (close_display == std::string_view::npos || text[close_display] != ')')
-            fail("expected closing display parenthesis");
-        if (close_display + 1 >= text.size() || text[close_display + 1] != ' ')
-            fail("expected space before (newline)");
-        const auto next = text.find_first_not_of(' ', close_display + 1);
-        if (next == std::string_view::npos || text.substr(next) != "(newline)")
-            fail("expected (newline) and end of line");
+        close();
+        require_space();
+        if (text_.substr(pos_) != "(newline)") fail("expected (newline) and end of line");
     }
-    if(input.bad()) throw std::runtime_error("source read failed");
+private:
+    std::string_view text_;
+    int line_;
+    std::unordered_map<std::string, std::size_t>& bindings_;
+    bool& arithmetic_;
+    std::size_t pos_ = 0;
+
+    [[noreturn]] void fail(const std::string& message) const {
+        throw std::runtime_error("line " + std::to_string(line_) + ": " + message);
+    }
+    void spaces() { while (pos_ < text_.size() && text_[pos_] == ' ') ++pos_; }
+    void require_space() {
+        if (pos_ >= text_.size() || text_[pos_] != ' ') fail("expected separating space");
+        spaces();
+    }
+    void close() {
+        spaces();
+        if (pos_ == text_.size() || text_[pos_] != ')') fail("expected closing parenthesis");
+        ++pos_;
+    }
+    std::string identifier() {
+        if (pos_ == text_.size() || !letter(text_[pos_])) fail("expected binding identifier");
+        const std::size_t first = pos_++;
+        while (pos_ < text_.size() &&
+               (letter(text_[pos_]) || digit(text_[pos_]) || text_[pos_] == '-')) ++pos_;
+        if (pos_ - first > 32) fail("binding identifier exceeds 32 characters");
+        const std::string name(text_.substr(first, pos_ - first));
+        if (name == "define" || name == "display" || name == "newline") fail("reserved binding name");
+        return name;
+    }
+    std::string expr(int depth) {
+        if (depth > max_depth) fail("expression nesting exceeds 32");
+        spaces();
+        if (pos_ == text_.size()) fail("missing numeric expression");
+        if (text_[pos_] == '(') {
+            ++pos_;
+            if (pos_ == text_.size()) fail("missing operator");
+            const char op = text_[pos_++];
+            if (op != '+' && op != '-' && op != '*') fail("unsupported numeric operator");
+            require_space();
+            const std::string left = expr(depth + 1);
+            require_space();
+            const std::string right = expr(depth + 1);
+            close();
+            arithmetic_ = true;
+            return "checked(" + left + " " + op + " " + right + ")";
+        }
+        if (letter(text_[pos_])) {
+            const std::string name = identifier();
+            const auto binding = bindings_.find(name);
+            if (binding == bindings_.end()) fail("undefined numeric binding: " + name);
+            return "v" + std::to_string(binding->second);
+        }
+        const std::size_t first = pos_;
+        if (text_[pos_] == '-') ++pos_;
+        const std::size_t digits = pos_;
+        while (pos_ < text_.size() && digit(text_[pos_])) ++pos_;
+        if (digits == pos_) fail("expected bounded integer");
+        int value = 0;
+        const auto parsed = std::from_chars(text_.data() + first, text_.data() + pos_, value);
+        if (parsed.ec != std::errc{} || parsed.ptr != text_.data() + pos_ ||
+            value < -32768 || value > 32767) fail("integer outside -32768..32767");
+        return std::to_string(value) + "LL";
+    }
+};
+
+std::string compile(std::istream& input) {
+    std::ostringstream body;
+    std::unordered_map<std::string, std::size_t> bindings;
+    bool arithmetic = false;
+    std::string line;
+    int physical = 0;
+    while (std::getline(input,line)) {
+        ++physical;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        for (unsigned char c : line) {
+            if (c < 32 || c > 126) throw std::runtime_error(
+                "line " + std::to_string(physical) + ": non-ASCII or control byte");
+        }
+        const auto start = line.find_first_not_of(' ');
+        if (start == std::string::npos) continue;
+        const auto end = line.find_last_not_of(' ');
+        LineParser(std::string_view(line).substr(start,end-start+1), physical, bindings, arithmetic).emit(body);
+    }
+    if (input.bad()) throw std::runtime_error("source read failed");
     std::ostringstream out;
-    out<<"#include <stdio.h>\n#include <stdlib.h>\n";
-    out<<"int main(void) {\n"<<body.str();
-    out<<"    return fflush(stdout) == EOF ? 1 : 0;\n}\n";
+    out << "#include <stdio.h>\n#include <stdlib.h>\n";
+    if (arithmetic) {
+        // Operands are always signed-32-bit. Their product fits a signed
+        // long long before the explicit range check.
+        out << "static long long checked(long long value) {\n"
+               "    if (value < -2147483648LL || value > 2147483647LL) {\n"
+               "        fputs(\"numeric result outside signed 32-bit range\\n\", stderr);\n"
+               "        exit(1);\n    }\n    return value;\n}\n";
+    }
+    out << "int main(void) {\n" << body.str()
+        << "    return fflush(stdout) == EOF ? 1 : 0;\n}\n";
     return out.str();
 }
 }

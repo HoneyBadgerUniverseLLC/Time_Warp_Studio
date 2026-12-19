@@ -142,7 +142,79 @@ class CompilerTests(unittest.TestCase):
         self.reject('(display "valid") (newline)\n(display 32768) (newline)')
 
     def test_unsupported_expression(self):
-        self.reject("(display (+ 2 3)) (newline)")
+        self.reject("(display (/ 2 3)) (newline)")
+
+    def test_arithmetic_addition(self):
+        self.native("(display (+ 2 3)) (newline)", "5\n")
+
+    def test_arithmetic_subtraction(self):
+        self.native("(display (- 2 3)) (newline)", "-1\n")
+
+    def test_arithmetic_multiplication(self):
+        self.native("(display (* -3 5)) (newline)", "-15\n")
+
+    def test_define_and_display(self):
+        self.native("(define x 5)\n(display x) (newline)", "5\n")
+
+    def test_define_multiple_variables(self):
+        self.native("(define x 3)\n(define y 7)\n(display (+ x y)) (newline)", "10\n")
+
+    def test_nested_expressions(self):
+        self.native("(display (+ (* 2 3) (- 5 1))) (newline)", "10\n")
+
+    def test_case_sensitive_identifiers(self):
+        self.native("(define X 10)\n(define x 20)\n(display (+ X x)) (newline)", "30\n")
+
+    def test_bound_limits(self):
+        # Test max bindings
+        source = "\n".join([f"(define var{i} {i})" for i in range(1024)]) + "\n(display 0) (newline)"
+        self.native(source, "0\n")
+        self.reject(source + "\n(define too-many 0)")
+
+    def test_depth_limits(self):
+        expression = "1"
+        for _ in range(32):
+            expression = "(+ " + expression + " 1)"
+        self.native("(display " + expression + ") (newline)", "33\n")
+        self.reject("(display (+ " + expression + " 1)) (newline)")
+
+    def test_malformed_forms(self):
+        self.reject("(define x 5 (display x) (newline)")  # Missing closing paren
+        self.reject("(define x 5) (define y 10) (display (+ x y)) (newline) (define z 15)")  # Extra forms
+
+    def test_undefined_bindings(self):
+        self.reject("(display x) (newline)")  # Undefined variable
+        self.reject("(define x 5)\n(display y) (newline)")  # Undefined variable in later expression
+
+    def test_source_injection_no_partial_c(self):
+        for bad in ("(define x 5) (display x) (newline)",
+                    "(define x 5)\n(define x 2)", "(define x;bad 1)",
+                    "(display (+ 1 2 3)) (newline)", "(display (+ 1)) (newline)",
+                    "(display (+1 2)) (newline)", "(display (* 1 32768)) (newline)",
+                    "(define " + "a"*33 + " 1)"):
+            self.reject('(display "valid") (newline)\n' + bad)
+
+    def test_runtime_overflow_detection(self):
+        for expr in ("(* (* 32767 32767) 3)", "(* (* -32768 32767) 3)"):
+            with self.subTest(expr=expr):
+                result = self.emit("(display " + expr + ") (newline)")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                c = self.work / "overflow.c"
+                exe = self.work / "overflow"
+                c.write_text(result.stdout)
+                subprocess.run(shlex.split(os.environ.get("CC", "cc")) +
+                               ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                                str(c), "-o", str(exe)], check=True, timeout=30)
+                run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=5)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(run.stdout, "")
+                self.assertIn("signed 32-bit range", run.stderr)
+
+    def test_generated_native_operations(self):
+        result = self.emit("(define x 5)\n(display (* x 2)) (newline)")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("long long v0", result.stdout)
+        self.assertIn("checked(v0 * 2LL)", result.stdout)
 
 
 if __name__ == "__main__":

@@ -176,6 +176,8 @@ int main(int argc, char** argv) {
                  QStringLiteral(" variables"));
     languageCase({"focal", "01.10 T 2+3\n", "5.00\n"}, dir,
                  QStringLiteral(" arithmetic"));
+    languageCase({"scheme", "(define x 2)\n(display (* x 3)) (newline)\n", "6\n"},
+                 dir, QStringLiteral(" bindings"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }
