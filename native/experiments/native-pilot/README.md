@@ -5,17 +5,20 @@ Experimental C++20 CLI that compiles a subset of PILOT to C11. No interpreter em
 ## Scope
 
 This frontend supports only:
+
 - `T:` - Type literal text (trimmed outer spaces, internal spaces preserved)
 - `R:` - Ignored remark lines
 - `E:` - Final end statement
 - Blank lines (ignored)
+- Labels (`*LABEL`, ASCII letters only, case-sensitive to match the interpreter)
+- Unconditional forward jumps (`J: LABEL`)
 
 ## Limitations
 
 The following are **NOT** supported and will cause compilation errors:
+
 - Variable substitution (`$NAME` or `#NAME`)
-- Labels (`*LABEL`)
-- Jumps (`J:`, `JY:`, `JN:`)
+- Backward jumps, duplicate/undefined labels, and conditional jumps (`JY:`, `JN:`)
 - Conditionals (`IF...THEN`)
 - Input (`A:`)
 - Matching (`M:`)
@@ -39,6 +42,7 @@ E:
 ```
 
 Compiles to C:
+
 ```c
 #include <stdio.h>
 #include <stdlib.h>

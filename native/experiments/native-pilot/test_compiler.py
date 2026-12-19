@@ -102,6 +102,22 @@ class CompilerTests(unittest.TestCase):
         self.native('  t:  42 !  \nE:\n', '42 !\n')
         self.native('E:\n', '')
 
+    def test_forward_jumps(self):
+        self.native("T: start\nJ: SECOND\nT: skip\n*SECOND\nT: landed\nE:\n", "start\nlanded\n")
+        self.native("J: EndLabel\nJ: EndLabel\nT: skip\n*EndLabel\nT: ok\nE:\n", "ok\n")
+        self.native("J: ONE\n*ONE\nJ: TWO\nT: skip\n*TWO\nE:\n", "")
+
+    def test_invalid_jumps(self):
+        for source in ("J: MISSING\nE:\n", "J: a\n*A\nE:\n", "*A\n*A\nE:\n",
+                       "*A\nJ: A\nE:\n", "J: A1\n*A\nE:\n",
+                       "JY: A\n*A\nE:\n", "J: A\nT: $NAME\n*A\nE:\n",
+                       "E:\n*A\n", "J: A\nJ: MISSING\n*A\nE:\n"):
+            with self.subTest(source=source):
+                result = self.emit(source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line", result.stderr)
+
     def test_size_limit(self):
         result = self.emit('T: ' + "x" * (1024 * 1024) + "\nE:\n")
         self.assertNotEqual(result.returncode, 0)

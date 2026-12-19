@@ -9,6 +9,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 FIXTURES = [
+    ("forward-jump", "T: start\nJ: SECOND\nT: skip\n*SECOND\nT: landed\nE:\n", b"start\nlanded\n"),
+    ("chained-jump", "J: ONE\n*ONE\nJ: TWO\nT: skip\n*TWO\nT: end\nE:\n", b"end\n"),
+    ("label-case", "J: EndLabel\n*EndLabel\nT: ok\nE:\n", b"ok\n"),
     ("hello", "T: Hello, World\nE:\n", b"Hello, World\n"),
     ("case", "t: MixedCase\ne:\n", b"MixedCase\n"),
     ("remark", "R: ignored\nT: after remark\nE:\n", b"after remark\n"),
