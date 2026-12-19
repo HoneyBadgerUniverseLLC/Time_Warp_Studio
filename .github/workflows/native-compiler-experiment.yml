@@ -11,6 +11,8 @@ on:
       - 'native/experiments/native-focal/**'
       - 'native/experiments/native-comal/**'
       - 'native/experiments/native-apl/**'
+      - 'native/experiments/native-smalltalk/**'
+      - 'native/experiments/native-scheme/**'
       - '.github/workflows/native-compiler-experiment.yml'
   pull_request:
     branches: [main, 'development/studio-20']
@@ -23,6 +25,8 @@ on:
       - 'native/experiments/native-focal/**'
       - 'native/experiments/native-comal/**'
       - 'native/experiments/native-apl/**'
+      - 'native/experiments/native-smalltalk/**'
+      - 'native/experiments/native-scheme/**'
       - '.github/workflows/native-compiler-experiment.yml'
 permissions:
   contents: read
@@ -50,3 +54,7 @@ jobs:
         run: python3 -B native/experiments/native-comal/test_compiler.py -v
       - name: Compile and qualify native APL artifacts
         run: python3 -B native/experiments/native-apl/test_compiler.py -v
+      - name: Compile and qualify native Smalltalk artifacts
+        run: python3 -B native/experiments/native-smalltalk/test_compiler.py -v
+      - name: Compile and qualify native Scheme artifacts
+        run: python3 -B native/experiments/native-scheme/test_compiler.py -v

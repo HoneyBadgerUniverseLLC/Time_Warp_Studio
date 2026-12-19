@@ -110,9 +110,13 @@ jobs:
 
       - name: Compare native compiler outputs with the language interpreters
         run: |
-          for language in basic pilot rexx forth logo focal comal apl; do
+          for language in basic pilot rexx forth logo focal comal apl smalltalk; do
             python3 -B "native/experiments/native-${language}/differential_test.py" --lang-cli native/build/lang_cli
           done
+          python3 -B native/experiments/native-scheme/differential_test.py --scheme-cli native/build/scheme_cli
+
+      - name: Build and execute standalone artifacts through the shared driver
+        run: python3 -B native/tests/native_compile_integration.py --driver native/build/time_warp_native_compile
 
       # The three checks below run the project's own Makefile targets rather than
       # repeating their CMake invocations here. The Makefile is what a developer

@@ -84,3 +84,22 @@ target_compile_definitions(time_warp_icon PRIVATE
     TIME_WARP_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(time_warp_icon PRIVATE ZLIB::ZLIB)
 timewarp_enable_warnings(time_warp_icon)
+
+# Native code generation: standalone language frontends plus a Qt Core build
+# driver that invokes the selected host C11 toolchain without a shell.
+set(TIME_WARP_NATIVE_COMPILER_KEYS basic pilot logo comal rexx scheme focal apl smalltalk forth)
+set(TIME_WARP_NATIVE_COMPILER_TARGETS)
+foreach(language IN LISTS TIME_WARP_NATIVE_COMPILER_KEYS)
+    set(frontend time_warp_compile_${language})
+    add_executable(${frontend} experiments/native-${language}/main.cpp)
+    target_compile_features(${frontend} PRIVATE cxx_std_20)
+    timewarp_enable_warnings(${frontend})
+    list(APPEND TIME_WARP_NATIVE_COMPILER_TARGETS ${frontend})
+endforeach()
+add_executable(time_warp_native_compile tools/native_compile.cpp)
+target_link_libraries(time_warp_native_compile PRIVATE ${TIME_WARP_QT}::Core)
+timewarp_enable_warnings(time_warp_native_compile)
+add_dependencies(time_warp_native_compile ${TIME_WARP_NATIVE_COMPILER_TARGETS})
+include(GNUInstallDirs)
+install(TARGETS time_warp_native_compile ${TIME_WARP_NATIVE_COMPILER_TARGETS}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
