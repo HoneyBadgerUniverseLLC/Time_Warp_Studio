@@ -6,6 +6,8 @@ on:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'
       - 'native/experiments/native-rexx/**'
+      - 'native/experiments/native-forth/**'
+      - 'native/experiments/native-logo/**'
       - '.github/workflows/native-compiler-experiment.yml'
   pull_request:
     branches: [main, 'development/studio-20']
@@ -13,6 +15,8 @@ on:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'
       - 'native/experiments/native-rexx/**'
+      - 'native/experiments/native-forth/**'
+      - 'native/experiments/native-logo/**'
       - '.github/workflows/native-compiler-experiment.yml'
 permissions:
   contents: read
@@ -30,3 +34,7 @@ jobs:
         run: python3 -B native/experiments/native-pilot/test_compiler.py -v
       - name: Compile and qualify native REXX artifacts
         run: python3 -B native/experiments/native-rexx/test_compiler.py -v
+      - name: Compile and qualify native Forth artifacts
+        run: python3 -B native/experiments/native-forth/test_compiler.py -v
+      - name: Compile and qualify native Logo artifacts
+        run: python3 -B native/experiments/native-logo/test_compiler.py -v

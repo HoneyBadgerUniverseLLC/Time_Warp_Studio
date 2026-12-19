@@ -108,6 +108,12 @@ jobs:
       - name: Test (Release)
         run: ctest --test-dir native/build --output-on-failure
 
+      - name: Compare native compiler outputs with the language interpreters
+        run: |
+          for language in basic pilot rexx forth logo; do
+            python3 -B "native/experiments/native-${language}/differential_test.py" --lang-cli native/build/lang_cli
+          done
+
       # The three checks below run the project's own Makefile targets rather than
       # repeating their CMake invocations here. The Makefile is what a developer
       # runs, so a Makefile that has rotted fails this job instead of failing
