@@ -110,7 +110,7 @@ jobs:
 
       - name: Compare native compiler outputs with the language interpreters
         run: |
-          for language in basic pilot rexx forth logo focal comal; do
+          for language in basic pilot rexx forth logo focal comal apl; do
             python3 -B "native/experiments/native-${language}/differential_test.py" --lang-cli native/build/lang_cli
           done
 
