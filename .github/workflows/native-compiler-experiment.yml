@@ -1,14 +1,16 @@
 name: Native compiler experiment
 on:
   push:
-    branches: [main, 'experiment/native-basic-compiler-*']
+    branches: [main, 'experiment/native-basic-compiler-*', 'experiment/native-pilot-compiler-*']
     paths:
       - 'native/experiments/native-basic/**'
+      - 'native/experiments/native-pilot/**'
       - '.github/workflows/native-compiler-experiment.yml'
   pull_request:
     branches: [main]
     paths:
       - 'native/experiments/native-basic/**'
+      - 'native/experiments/native-pilot/**'
       - '.github/workflows/native-compiler-experiment.yml'
 permissions:
   contents: read
@@ -22,3 +24,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Compile frontend, generate C, compile and run native artifacts
         run: python3 -B native/experiments/native-basic/test_compiler.py -v
+      - name: Compile and qualify native PILOT artifacts
+        run: python3 -B native/experiments/native-pilot/test_compiler.py -v
