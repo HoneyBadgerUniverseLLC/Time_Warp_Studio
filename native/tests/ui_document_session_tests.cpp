@@ -115,9 +115,10 @@ void test_user_data_lives_where_the_environment_says() {
 
     // And unset it is the product's own directory under the home folder, not the
     // current one.
-    scratch.restoreDataDir();
+    qunsetenv("TRANSWARP_DATA_DIR");
     TW_CHECK_EQ(timewarp::ui::dataDir().toStdString(),
                 (QDir::homePath() + QStringLiteral("/.transwarp")).toStdString());
+    scratch.restoreDataDir();
 }
 
 

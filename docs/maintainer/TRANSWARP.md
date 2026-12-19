@@ -7,7 +7,12 @@ tree (39110ba27331d163f1f83ce080fb2cc6bd874801). The three local 35.1 commits
 were imported with their authorship; the baseline passed 28/28 suites.
 TransWarp starts with version 0.1.0 in a separate repository and profile.
 
-## Engineering direction (proposed)
+## Engineering direction
+
+See [lineage and native compiler program](LINEAGE-AND-COMPILERS.md) for the
+historical evidence and the executable-producing compiler acceptance contract.
+
+Native compilation is a core requirement, distinct from player export.
 - Keep C++20/Qt6 and the ten existing languages working; avoid a rewrite that
   abandons verified interpreters. Preserve project format compatibility.
 - Make whole-project workflows a priority: deterministic project inspection,
