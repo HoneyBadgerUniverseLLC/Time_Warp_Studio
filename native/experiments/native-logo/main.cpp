@@ -2,6 +2,7 @@
 // Experimental Logo-to-C11 frontend. No interpreter embedding.
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -40,11 +41,22 @@ int parse_int(const std::string_view& str, int line) {
     return result;
 }
 
+std::string upper(std::string_view text) {
+    std::string name(text);
+    for (char& c : name) if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return name;
+}
+bool variable_name(std::string_view name) {
+    return !name.empty() && name.size() <= 32 &&
+           ((name.front() >= 'A' && name.front() <= 'Z') ||
+            (name.front() >= 'a' && name.front() <= 'z')) && is_valid_logo_word(name);
+}
 std::string compile(std::istream& input) {
     std::ostringstream body;
     std::string line;
     int physical=0;
     unsigned statements=0;
+    std::map<std::string, std::size_t> variables;
     while(std::getline(input,line)) {
         ++physical;
         if(!line.empty() && line.back()=='\r') line.pop_back();
@@ -58,41 +70,66 @@ std::string compile(std::istream& input) {
         const auto end=line.find_last_not_of(' ');
         const auto text=std::string_view(line).substr(start,end-start+1);
 
-        // Check for PRINT command
-        if(text.size() < 6 || (text[0]!='P' && text[0]!='p') ||
-           (text[1]!='R' && text[1]!='r') || (text[2]!='I' && text[2]!='i') ||
-           (text[3]!='N' && text[3]!='n') || (text[4]!='T' && text[4]!='t') ||
-           text[5]!=' ') fail("expected PRINT followed by space");
-
-        const auto pos=text.find_first_not_of(' ',6);
-        if(pos==std::string_view::npos) fail("missing operand");
-
         if (++statements > 4096) fail("statement limit exceeds 4096");
-        std::istringstream operands{std::string(text.substr(pos))};
-        std::string first, second, third, extra;
-        if (!(operands >> first)) fail("missing operand");
-        auto operation = first;
-        for (char& c : operation)
-            if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
-        if (operation == "SUM" || operation == "DIFFERENCE") {
-            if (!(operands >> second >> third) || (operands >> extra))
-                fail("expected exactly two integer operands");
-            const int a = parse_int(second, physical), b = parse_int(third, physical);
-            body << "    if (printf(\"%ld\\n\", (long)(" << a << ") "
-                 << (operation == "SUM" ? "+" : "-") << " (long)(" << b
-                 << ")) < 0) return 1;\n";
-        } else {
-            if (operands >> extra) fail("trailing token");
-            if (first.front() == '"') {
-                const std::string_view literal(first.data() + 1, first.size() - 1);
-                if (literal.size() > 128 || !is_valid_logo_word(literal))
-                    fail("invalid Logo word");
-                body << "    if (puts(\"" << literal << "\") == EOF) return 1;\n";
-            } else {
-                const int value = parse_int(first, physical);
-                body << "    if (printf(\"%ld\\n\", (long)(" << value
-                     << ")) < 0) return 1;\n";
+        std::istringstream operands{std::string(text)};
+        std::string command, first, second, third, extra;
+        if (!(operands >> command >> first)) fail("expected command and operand");
+        command = upper(command);
+
+        const auto numeric = [&](std::string_view token) -> std::string {
+            if (!token.empty() && token.front() == ':') {
+                const auto name = token.substr(1);
+                if (!variable_name(name)) fail("invalid numeric variable name");
+                const auto it = variables.find(upper(name));
+                if (it == variables.end()) fail("undefined numeric variable");
+                return "v" + std::to_string(it->second);
             }
+            return "(long)(" + std::to_string(parse_int(token, physical)) + ")";
+        };
+
+        if (command == "MAKE") {
+            if (first.front() != '"' || !variable_name(std::string_view(first).substr(1)) ||
+                !(operands >> second) || (operands >> extra)) {
+                fail("expected MAKE quoted-name and one integer literal or :variable");
+            }
+            const auto name = upper(std::string_view(first).substr(1));
+            const auto value = numeric(second);
+            const auto it = variables.find(name);
+            if (it == variables.end()) {
+                if (variables.size() >= 1024) fail("too many numeric variables");
+                const auto id = variables.size();
+                variables.emplace(name, id);
+                body << "    long v" << id << " = " << value << ";\n"
+                     << "    (void)v" << id << ";\n";
+            } else {
+                body << "    v" << it->second << " = " << value << ";\n"
+                     << "    (void)v" << it->second << ";\n";
+            }
+        } else if (command == "PRINT") {
+            const auto operation = upper(first);
+            if (operation == "SUM" || operation == "DIFFERENCE" || operation == "PRODUCT") {
+                if (!(operands >> second >> third) || (operands >> extra))
+                    fail("expected exactly two integer operands");
+                // Variables can only hold bounded literals/copies, so all
+                // results, including products, fit in a portable C long.
+                const auto a = numeric(second), b = numeric(third);
+                const char op = operation == "SUM" ? '+' : operation == "DIFFERENCE" ? '-' : '*';
+                body << "    if (printf(\"%ld\\n\", " << a << " " << op << " " << b
+                     << ") < 0) return 1;\n";
+            } else {
+                if (operands >> extra) fail("trailing token");
+                if (first.front() == '"') {
+                    const std::string_view literal(first.data()+1, first.size()-1);
+                    if (literal.size() > 128 || !is_valid_logo_word(literal))
+                        fail("invalid Logo word");
+                    // Strict ASCII word alphabet excludes C metacharacters.
+                    body << "    if (puts(\"" << literal << "\") == EOF) return 1;\n";
+                } else {
+                    body << "    if (printf(\"%ld\\n\", " << numeric(first) << ") < 0) return 1;\n";
+                }
+            }
+        } else {
+            fail("expected PRINT or MAKE followed by space");
         }
     }
     if(input.bad()) throw std::runtime_error("source read failed");

@@ -27,7 +27,7 @@ class CompilerTests(unittest.TestCase):
         return subprocess.run([str(self.frontend), str(path)], capture_output=True,
                               text=True, timeout=5)
 
-    def native(self, source, expected, status=0):
+    def native(self, source, expected, status=0, diagnostic="integer overflow"):
         result = self.emit(source)
         self.assertEqual(result.returncode, 0, result.stderr)
         c = self.work / "generated.c"
@@ -40,7 +40,7 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(run.returncode, status, run.stderr)
         self.assertEqual(run.stdout, expected)
         if status:
-            self.assertIn("integer overflow", run.stderr)
+            self.assertIn(diagnostic, run.stderr)
         else:
             self.assertEqual(run.stderr, "")
         return run
@@ -73,8 +73,46 @@ class CompilerTests(unittest.TestCase):
             with self.subTest(expression=expression):
                 self.native(f"10 PRINT {expression}\n20 END\n", "", 1)
 
+    def test_goto(self):
+        self.native("10 LET A=1\n20 GOTO 40\n30 PRINT 999\n40 PRINT A\n50 END\n", "1\n")
+        self.native("10 LET X=1\n20 PRINT X\n30 LET X=X+1\n40 IF X>=4 THEN 60\n50 GOTO 20\n60 END\n", "1\n2\n3\n")
+        self.native("10 GOTO 30\n20 PRINT 999\n30 END\n", "")
+        self.native("10 GOTO 30\n20 PRINT 999\n30 REM target\n40 PRINT 1\n50 END\n", "1\n")
+        result = self.emit("10 GOTO 99\n20 END\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("undefined branch target", result.stderr)
+
+    def test_if_then(self):
+        self.native("10 LET X=1\n20 PRINT X\n30 LET X=X+1\n40 IF X<4 THEN 20\n50 END\n", "1\n2\n3\n")
+        for expr, expected in [
+            ("1=1", "1\n"), ("2<>1", "1\n"), ("0<1", "1\n"), ("2>1", "1\n"),
+            ("1<=1", "1\n"), ("1>=1", "1\n"), ("2=1", "999\n1\n"),
+            ("1<>1", "999\n1\n"), ("2<1", "999\n1\n"), ("0>1", "999\n1\n"),
+            ("2<=1", "999\n1\n"), ("0>=1", "999\n1\n"),
+            ("1+2=4-1", "1\n"), ("1+2>5-1", "999\n1\n"),
+        ]:
+            with self.subTest(expr=expr):
+                self.native(f"10 IF {expr} THEN 30\n20 PRINT 999\n30 PRINT 1\n40 END\n", expected)
+
+    def test_branch_runtime_safety(self):
+        self.native("10 GOTO 30\n20 LET X=1\n30 PRINT X\n40 END\n",
+                    "", 1, "uninitialized variable")
+        self.native("10 GOTO 10\n20 END\n", "", 1, "execution step limit")
+        self.native("10 IF 1=1 THEN 10\n20 END\n", "", 1, "execution step limit")
+        self.native("10 IF 9223372036854775807+1>0 THEN 20\n20 END\n", "", 1)
+
+    def test_branch_malformed_no_partial_c(self):
+        for branch in ("GOTO 0", "GOTO 2147483648", "GOTO 999", "GOTO 20 junk",
+                       "IF 1=1 THEN 999", "IF 1=1 20", "IF 1=1 THEN 20 junk",
+                       "IF 1!1 THEN 20", "IF 1< =2 THEN 20", "IF X=1 THEN 20"):
+            with self.subTest(branch=branch):
+                result = self.emit("10 PRINT 1\n20 " + branch + "\n30 END\n")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+
     def test_invalid_no_partial_C(self):
-        bad = ["10 PRINT 1", "10 GOTO 20\n20 END", "10 PRINT Z\n20 END",
+        bad = ["10 PRINT 1", "10 GOTO 99\n20 END", "10 PRINT Z\n20 END",
                "10 LET A=A\n20 END", "10 END extra", "10 PRINT 1\n10 END",
                "20 PRINT 1\n10 END", "10 PRINT 1\n20 END\n30 PRINT 2",
                "10 PRINT 1*2\n20 END", "10 PRINT 1+2+3\n20 END",
@@ -83,7 +121,8 @@ class CompilerTests(unittest.TestCase):
                '10 PRINT "unterminated\n20 END', "10 PRINT 1 junk\n20 END",
                "10 PRINT 1\n20 Unsupported\n30 END", "0 END", "2147483648 END",
                "10END", "10 LET END=1\n20 END", '10 PRINT "é"\n20 END',
-               "10 PRINT 1\x00\n20 END", "10 LET A 1\n20 END", "10 LET A=\n20 END"]
+               "10 PRINT 1\x00\n20 END", "10 LET A 1\n20 END", "10 LET A=\n20 END",
+               "10 IF 1=1 THEN 20\n20 GOTO 99\n30 END"]
         for source in bad:
             with self.subTest(source=source):
                 result = self.emit(source)

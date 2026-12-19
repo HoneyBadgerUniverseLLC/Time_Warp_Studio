@@ -182,6 +182,10 @@ int main(int argc, char** argv) {
                  dir, QStringLiteral(" compute"));
     languageCase({"forth", ": SQUARE DUP * ; 4 SQUARE . CR\n", "16 \n"},
                  dir, QStringLiteral(" definition"));
+    languageCase({"basic", "10 LET X=1\n20 PRINT X\n30 LET X=X+1\n40 IF X<=3 THEN 20\n50 END\n", "1\n2\n3\n"}, dir,
+                 QStringLiteral(" control"));
+    languageCase({"logo", "MAKE \"X 4\nMAKE \"Y :X\nPRINT PRODUCT :X :Y\n", "16\n"}, dir,
+                 QStringLiteral(" variables"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }

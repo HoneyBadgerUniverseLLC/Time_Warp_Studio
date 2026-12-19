@@ -20,6 +20,17 @@ FIXTURES = [
     ("no-output", "10 LET A=1\n20 END\n", b""),
     ("crlf", "10 LET A=2\r\n20 PRINT A\r\n30 END\r\n", b"2\n"),
     ("spaces", '10 PRINT "  two  spaces  "\n20 END\n', b"  two  spaces  \n"),
+    ("goto-forward", "10 LET A=1\n20 GOTO 40\n30 PRINT 999\n40 PRINT A\n50 END\n", b"1\n"),
+    ("goto-backward", "10 LET X=1\n20 PRINT X\n30 LET X=X+1\n40 IF X>=4 THEN 60\n50 GOTO 20\n60 END\n", b"1\n2\n3\n"),
+    ("if-then-true", "10 LET X=1\n20 IF X=1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-then-false", "10 LET X=2\n20 IF X=1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"999\n1\n"),
+    ("if-then-backward-loop", "10 LET X=1\n20 PRINT X\n30 LET X=X+1\n40 IF X<4 THEN 20\n50 END\n", b"1\n2\n3\n"),
+    ("if-eq", "10 LET X=1\n20 IF X=1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-ne", "10 LET X=2\n20 IF X<>1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-lt", "10 LET X=0\n20 IF X<1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-gt", "10 LET X=2\n20 IF X>1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-le", "10 LET X=1\n20 IF X<=1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
+    ("if-ge", "10 LET X=1\n20 IF X>=1 THEN 40\n30 PRINT 999\n40 PRINT 1\n50 END\n", b"1\n"),
 ]
 
 

@@ -77,6 +77,24 @@ class CompilerTests(unittest.TestCase):
         self.native('PRINT SUM 32767 1\n', "32768\n")
         self.native('PRINT DIFFERENCE -32768 1\n', "-32769\n")
 
+    def test_make_and_variables(self):
+        # Test basic MAKE and variable usage
+        self.native('MAKE "x 5\nPRINT :x\n', "5\n")
+
+        # Test multiple variables
+        self.native('MAKE "x 2\nMAKE "y 3\nPRINT SUM :x :y\n', "5\n")
+
+        # Test variable assignment from another variable
+        self.native('MAKE "x 5\nMAKE "y :x\nPRINT :y\n', "5\n")
+
+        # Test case insensitive variables
+        self.native('MAKE "x -3\nPRINT :X\n', "-3\n")
+        self.native('MAKE "X 2\nMAKE "x 4\nPRINT :X\n', "4\n")
+
+    def test_product_operation(self):
+        self.native('PRINT PRODUCT -3 4\n', "-12\n")
+        self.native('MAKE "x 3\nMAKE "y 4\nPRINT PRODUCT :x :y\n', "12\n")
+
     def test_multiple_statements(self):
         self.native('PRINT 1\nPRINT 2\n', "1\n2\n")
 
@@ -189,6 +207,54 @@ class CompilerTests(unittest.TestCase):
         result = self.emit('PRINT "' + "x" * (1024 * 1024) + '"\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+    def test_variable_copy_and_reassignment(self):
+        self.native('MAKE "X 2\nMAKE "y :x\nMAKE "x 4\nPRINT PRODUCT :X :y\nPRINT SUM :X :y\n',
+                    "8\n6\n")
+        self.native('MAKE "foo-bar 2\nPRINT :foo-bar\nMAKE "A_1 3\nPRINT :a_1\n', "2\n3\n")
+
+    def test_product_boundaries(self):
+        self.native('PRINT PRODUCT 32767 32767\nPRINT PRODUCT -32768 -32768\n'
+                    'PRINT PRODUCT -32768 32767\nPRINT PRODUCT 0 -32768\n',
+                    "1073676289\n1073741824\n-1073709056\n0\n")
+
+    def test_make_malformed_no_partial_c(self):
+        for bad in ('MAKE x 5', 'MAKE :x 5', 'MAKE "x 5 trailing', 'MAKE "x 32768',
+                    'MAKE "x -32769', 'MAKE "x :undefined', 'MAKE "x SUM 1 2',
+                    'MAKE "'+'a'*33+' 1', 'PRINT PRODUCT :undefined 2',
+                    'PRINT PRODUCT 2 3 4', 'PRINT PRODUCT 2;system 3'):
+            with self.subTest(bad=bad):
+                result = self.emit('PRINT 1\n'+bad+'\n')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line 2", result.stderr)
+
+    def test_real_generated_variable_arithmetic(self):
+        result = self.emit('MAKE "x 2\nMAKE "y 3\nPRINT PRODUCT :x :y\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("long v0", result.stdout)
+        self.assertIn("v0 * v1", result.stdout)
+
+    def test_undefined_variables(self):
+        # Test that undefined variables cause errors
+        result = self.emit('PRINT :unknown\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line", result.stderr)
+
+    def test_invalid_variable_names(self):
+        # Test invalid variable names
+        result = self.emit('MAKE "123invalid 5\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line", result.stderr)
+
+    def test_make_with_computed_expressions(self):
+        # Test that MAKE with computed expressions is rejected
+        result = self.emit('MAKE "x SUM 1 2\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line", result.stderr)
 
 
 if __name__ == "__main__":

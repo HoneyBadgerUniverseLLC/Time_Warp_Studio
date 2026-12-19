@@ -15,11 +15,11 @@ that must also be inventoried and tested.
 
 | Language and tutorial | Native subset qualified | Remaining tutorial milestones |
 | --- | --- | --- |
-| [BASIC](../languages/tutorials/basic.md) | Numbered LET, PRINT, REM, END, bounded checked integer expressions | PRINT separators and full numeric semantics, decisions, counted loops, arrays, subroutines, graphics |
+| [BASIC](../languages/tutorials/basic.md) | Numbered LET, PRINT, REM, END, bounded checked integer expressions, numbered GOTO and IF/THEN | PRINT separators and full numeric semantics, counted loops, arrays, subroutines, graphics |
 | [PILOT](../languages/tutorials/pilot.md) | Literal T, R, E, forward J/labels; straight-line C numeric variables and T numeric substitution | String variables, numeric control-flow composition, full jumps, subroutines, accepting answers, matching |
 | [REXX](../languages/tutorials/rexx.md) | Literal SAY, checked integer variables and arithmetic | Text joining and parsing, loops, decisions, text functions, subroutines, turtle |
 | [Forth](../languages/tutorials/forth.md) | Bounded integer stack, arithmetic, output, nonrecursive colon words | Complete stack words, decisions, loops, memory and variables, turtle |
-| [Logo](../languages/tutorials/logo.md) | Literal words and integers, SUM and DIFFERENCE output | Variables, pen and movement, REPEAT, procedures, recursion |
+| [Logo](../languages/tutorials/logo.md) | Literal words, bounded integer variables, MAKE, PRINT, SUM/DIFFERENCE/PRODUCT | Lists, pen and movement, REPEAT, procedures, recursion |
 | [FOCAL](../languages/tutorials/focal.md) | Numbered TYPE literals and bounded numeric arithmetic | Full numeric formats, variables, sign branching, FOR, DO/RETURN, turtle |
 | [COMAL](../languages/tutorials/comal.md) | Numbered PRINT text and bounded integer arithmetic | Variables and separators, selection, loops, procedures/functions, turtle; arrays in the reference |
 | [APL](../languages/tutorials/apl.md) | Bounded scalar arithmetic, negative output notation | Full right-to-left evaluation, strands/arrays, pervasive functions, shape, reordering/selection, reduce/scan, turtle |

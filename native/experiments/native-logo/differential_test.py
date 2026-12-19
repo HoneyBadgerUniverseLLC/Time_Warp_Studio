@@ -30,6 +30,15 @@ FIXTURES = [
     ("multiple-crlf", "PRINT 1\r\nPRINT 2\r\n", b"1\n2\n"),
     ("whitespace", "  \n\n", b""),
     ("empty", "", b""),
+    ("make-and-print", 'MAKE "x 5\nPRINT :x\n', b"5\n"),
+    ("make-multiple-variables", 'MAKE "x 2\nMAKE "y 3\nPRINT SUM :x :y\n', b"5\n"),
+    ("make-variable-from-variable", 'MAKE "x 5\nMAKE "y :x\nPRINT :y\n', b"5\n"),
+    ("case-insensitive-variables", 'MAKE "x -3\nPRINT :X\n', b"-3\n"),
+    ("variable-overwrite", 'MAKE "X 2\nMAKE "x 4\nPRINT :X\n', b"4\n"),
+    ("product-operation", 'PRINT PRODUCT -3 4\n', b"-12\n"),
+    ("product-boundary", "PRINT PRODUCT -32768 -32768\n", b"1073741824\n"),
+    ("variable-name-punctuation", 'MAKE "foo-bar 2\nPRINT :foo-bar\nMAKE "A_1 3\nPRINT :a_1\n', b"2\n3\n"),
+    ("product-with-variables", 'MAKE "x 3\nMAKE "y 4\nPRINT PRODUCT :x :y\n', b"12\n"),
 ]
 
 
