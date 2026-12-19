@@ -186,6 +186,10 @@ int main(int argc, char** argv) {
                  QStringLiteral(" control"));
     languageCase({"logo", "MAKE \"X 4\nMAKE \"Y :X\nPRINT PRODUCT :X :Y\n", "16\n"}, dir,
                  QStringLiteral(" variables"));
+    languageCase({"comal", "10 X:=2\n20 Y:=X+3\n30 PRINT Y\n", "5\n"}, dir,
+                 QStringLiteral(" assignments"));
+    languageCase({"apl", "1 2 3 + 10\n", "11 12 13\n"}, dir,
+                 QStringLiteral(" vector"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }

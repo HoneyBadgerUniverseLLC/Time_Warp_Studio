@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 
 namespace {
 constexpr std::size_t max_source = 1024 * 1024;
@@ -24,6 +25,7 @@ std::string compile(std::istream& input) {
     std::ostringstream body;
     std::string line;
     int physical=0;
+    std::unordered_map<std::string, std::size_t> names;
     while(std::getline(input,line)) {
         ++physical;
         if(!line.empty() && line.back()=='\r') line.pop_back();
@@ -48,46 +50,76 @@ std::string compile(std::istream& input) {
             while (pos < text.size() && text[pos] == ' ') ++pos;
         };
         skip();
-        const auto cmd_start = pos;
-        while (pos < text.size() && text[pos] != ' ') ++pos;
-        std::string cmd(text.substr(cmd_start, pos - cmd_start));
-        for (char& c : cmd)
-            if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
-        if (cmd != "PRINT" || pos == text.size()) fail("expected PRINT and operand");
+        const auto letter = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); };
+        const auto name = [&]() {
+            const auto begin = pos;
+            if (pos == text.size() || !letter(text[pos])) fail("expected variable name");
+            while (pos < text.size() && (letter(text[pos]) || digit(text[pos]) || text[pos] == '_')) ++pos;
+            if (pos - begin > 32) fail("variable name exceeds 32 characters");
+            std::string result(text.substr(begin, pos - begin));
+            for (char& c : result) if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+            return result;
+        };
+        const auto first_name = name();
+        const bool print = first_name == "PRINT";
+        if (print && (pos == text.size() || text[pos] != ' ')) fail("expected PRINT and operand");
         skip();
+        if (!print) {
+            if (text.substr(pos, 2) != ":=") fail("expected := assignment");
+            pos += 2; skip();
+        }
         if (pos == text.size()) fail("missing operand");
-        if (text[pos] == '"') {
+        if (print && text[pos] == '"') {
             const auto close = text.find('"', pos + 1);
             if (close == std::string_view::npos) fail("missing closing quote");
             if (close != text.size() - 1) fail("trailing token");
             body << "    if (puts(\"" << encode_octal(text.substr(pos + 1, close - pos - 1))
                  << "\") == EOF) return 1;\n";
-        } else {
-            const auto integer = [&]() {
-                const auto begin = pos;
-                if (pos < text.size() && text[pos] == '-') ++pos;
-                const auto digits = pos;
-                while (pos < text.size() && digit(text[pos])) ++pos;
-                if (digits == pos) fail("expected decimal integer");
-                int value = 0;
-                const auto parsed = std::from_chars(text.data() + begin, text.data() + pos, value);
-                if (parsed.ec != std::errc{} || parsed.ptr != text.data() + pos ||
-                    value < -32768 || value > 32767) fail("integer out of range");
-                return value;
-            };
-            const int first = integer();
-            skip();
-            body << "    if (printf(\"%ld\\n\", (long)(" << first << ")";
-            if (pos < text.size()) {
-                const char op = text[pos++];
-                if (op != '+' && op != '-') fail("unsupported arithmetic operator");
-                skip();
-                const int second = integer();
-                skip();
-                if (pos != text.size()) fail("trailing token");
-                body << " " << op << " (long)(" << second << ")";
+            continue;
+        }
+        const auto operand = [&]() -> std::string {
+            if (pos < text.size() && letter(text[pos])) {
+                const auto n = name();
+                const auto it = names.find(n);
+                if (it == names.end()) fail("undefined variable " + n);
+                return "tw_v" + std::to_string(it->second);
             }
-            body << ") < 0) return 1;\n";
+            const auto begin = pos;
+            if (pos < text.size() && text[pos] == '-') ++pos;
+            const auto digits = pos;
+            while (pos < text.size() && digit(text[pos])) ++pos;
+            if (digits == pos) fail("expected decimal integer or variable");
+            int value = 0;
+            const auto parsed = std::from_chars(text.data() + begin, text.data() + pos, value);
+            if (parsed.ec != std::errc{} || parsed.ptr != text.data() + pos ||
+                value < -32768 || value > 32767) fail("integer out of range");
+            return "(" + std::to_string(value) + "LL)";
+        };
+        std::string expr = operand();
+        skip();
+        if (pos < text.size()) {
+            const char op = text[pos++];
+            if (op != '+' && op != '-') fail("unsupported arithmetic operator");
+            skip();
+            expr += " "; expr += op; expr += " " + operand();
+            skip();
+            if (pos != text.size()) fail("trailing token");
+        }
+        const auto check = [&](const std::string& variable) {
+            body << "    if (" << variable << " < -2147483648LL || " << variable
+                 << " > 2147483647LL) { fputs(\"COMAL integer overflow\\n\", stderr); return 1; }\n";
+        };
+        if (print) {
+            body << "    { long long tw_result = " << expr << ";\n";
+            check("tw_result");
+            body << "    if (printf(\"%lld\\n\", tw_result) < 0) return 1; }\n";
+        } else {
+            if (names.size() >= 1024 && names.find(first_name) == names.end()) fail("too many variables");
+            const auto [it, fresh] = names.emplace(first_name, names.size());
+            const auto id = "tw_v" + std::to_string(it->second);
+            body << "    " << (fresh ? "long long " : "") << id << " = " << expr << ";\n";
+            check(id);
+            body << "    (void)" << id << ";\n";
         }
     }
     if(input.bad()) throw std::runtime_error("source read failed");

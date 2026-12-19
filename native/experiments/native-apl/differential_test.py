@@ -34,6 +34,23 @@ FIXTURES = [
     ("crlf", "2+3\r\n4-2\r\n", "5\n2\n"),
     ("blank", "\n\n", ""),
     ("empty", "", ""),
+    ('vector', '1 2 3', '1 2 3\n'),
+    ('scalar-right', '1 2 3 + 10', '11 12 13\n'),
+    ('scalar-left', '10 + 1 2 3', '11 12 13\n'),
+    ('vector-add', '1 2 3 + 4 5 6', '5 7 9\n'),
+    ('vector-multiply', '1 2 3 × 4 5 6', '4 10 18\n'),
+    ('vector-subtract', '1 2 3 - 4 5 6', '¯3 ¯3 ¯3\n'),
+    ('left-subtract', '10 - 1 2', '9 8\n'),
+    ('right-subtract', '1 2 - 10', '¯9 ¯8\n'),
+    ('vector-times', '1 2 3 TIMES 4', '4 8 12\n'),
+    ('overbar-strand', '1 ¯2 3', '1 ¯2 3\n'),
+    ('monadic-vector', '-1 2 + 3 4', '¯4 ¯6\n'),
+    ('rhs-monadic', '1 2 + -3 4', '¯2 ¯2\n'),
+    ('wide-vector', '32767 32767 + 1 1', '32768 32768\n'),
+    ('mixed', '2+3\n1 2\n4-2', '5\n1 2\n2\n'),
+    ('unspaced-op', '1 2+3 4', '4 6\n'),
+    ('negative-bound', '-32768 1', '¯32768 ¯1\n'),
+    ('product-bound', '¯32768 ¯32768 × ¯32768', '1073741824 1073741824\n'),
 ]
 
 
@@ -93,7 +110,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented scalar APL subset is compared; no failures are excluded.")
+    print("Only the documented scalar and vector APL subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

@@ -31,6 +31,14 @@ FIXTURES = [
     ("wide-negative", "10 PRINT -32768 - 32767", b"-65535\n"),
     ("leading-zero", "10 PRINT 00042", b"42\n"),
     ("empty", "", b""),
+    ('assignment', '10 X := 2\n20 PRINT X', b'2\n'),
+    ('case-reassign', '10 X:=5\n20 x:=X+1\n30 PRINT x', b'6\n'),
+    ('copy', '10 A:=5\n20 B:=A\n30 PRINT B', b'5\n'),
+    ('arithmetic', '10 X:=2\n20 Y:=X+3\n30 PRINT Y\n40 x:=Y-1\n50 PRINT X', b'5\n4\n'),
+    ('names', '10 FOO1 := 7\n20 FOO_BAR := FOO1+1\n30 PRINT FOO_BAR\n40 PRINT 1+FOO1', b'8\n8\n'),
+    ('source-order', '20 COUNT:=3\n10 count:=COUNT+2\n30 PRINT COUNT', b'5\n'),
+    ('negative', '10 X:= -4\n20 Y:=X\n30 PRINT Y- -3\n40 PRINT 32767+Y', b'-1\n32763\n'),
+    ('double', '10 X:=2\n20 X:=X+X\n30 PRINT X', b'4\n'),
 ]
 
 
@@ -89,7 +97,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented numbered PRINT subset is compared; no failures are excluded.")
+    print("Only the documented numbered assignment and PRINT subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

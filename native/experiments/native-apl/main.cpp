@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace {
 constexpr std::size_t max_source = 1024 * 1024;
@@ -43,59 +44,82 @@ std::string compile(std::istream& input) {
         const auto digit = [](char c) { return c >= '0' && c <= '9'; };
         skip();
         if (pos == text.size()) continue;
-        // APL ASCII '-' at the start is monadic negation over the whole expression.
-        // Overbar is the negative literal sign; rightmost ASCII '-' negates its literal.
+        // A leading ASCII minus negates the whole remaining expression.
         const bool monadic = text[pos] == '-';
         if (monadic) ++pos;
-        const auto integer = [&](bool allow_extra_positive) {
-            bool negative = false;
-            if (pos < text.size() && (text[pos] == '~' || text[pos] == '-')) {
-                negative = true; ++pos;
+        const auto strand = [&](bool allow_extra_positive) {
+            std::vector<int> values;
+            for (;;) {
+                bool negative = false;
+                if (pos < text.size() && text[pos] == '~') { negative = true; ++pos; }
+                const auto begin = pos;
+                while (pos < text.size() && digit(text[pos])) ++pos;
+                if (begin == pos) fail("expected integer");
+                int value = 0;
+                const auto parsed = std::from_chars(text.data() + begin, text.data() + pos, value);
+                if (parsed.ec != std::errc{} || parsed.ptr != text.data() + pos ||
+                    value > ((negative || (allow_extra_positive && values.empty())) ? 32768 : 32767))
+                    fail("integer out of range");
+                values.push_back(negative ? -value : value);
+                if (values.size() > 1024) fail("vector exceeds 1024 elements");
+                const auto end = pos;
+                skip();
+                if (pos == end || pos == text.size() || (!digit(text[pos]) && text[pos] != '~')) break;
             }
-            const auto begin = pos;
-            while (pos < text.size() && digit(text[pos])) ++pos;
-            if (begin == pos) fail("expected integer");
-            int value = 0;
-            const auto parsed = std::from_chars(text.data() + begin, text.data() + pos, value);
-            if (parsed.ec != std::errc{} || parsed.ptr != text.data() + pos ||
-                value > ((negative || allow_extra_positive) ? 32768 : 32767))
-                fail("integer out of range");
-            return negative ? -value : value;
+            return values;
         };
-        if (monadic && (pos == text.size() || !digit(text[pos])))
-            fail("expected decimal digits after monadic minus");
-        const int a = integer(monadic);
-        const auto after_a = pos;
-        skip();
-        std::string expression = "(long)(" + std::to_string(a) + ")";
+        if (monadic && (pos == text.size() || !digit(text[pos]))) fail("expected decimal digits after monadic minus");
+        const auto left = strand(monadic);
+        char op = '\0';
+        bool right_negative = false;
+        std::vector<int> right;
         if (pos < text.size()) {
-            char op = text[pos];
-            if (op == '+' || op == '-' || op == '*') {
-                ++pos;
-            } else if (pos > after_a && text.compare(pos, 5, "TIMES") == 0 &&
-                       pos + 5 < text.size() && text[pos + 5] == ' ') {
+            op = text[pos];
+            if (op == '+' || op == '-' || op == '*') ++pos;
+            else if (pos > 0 && text[pos - 1] == ' ' && text.compare(pos, 5, "TIMES") == 0 &&
+                     pos + 5 < text.size() && text[pos + 5] == ' ') {
                 op = '*'; pos += 5;
-            } else {
-                fail("expected +, -, or TIMES");
-            }
+            } else fail("expected +, -, or TIMES");
             skip();
-            const int b = integer(false);
-            skip();
+            right_negative = pos < text.size() && text[pos] == '-';
+            if (right_negative) ++pos;
+            right = strand(right_negative);
             if (pos != text.size()) fail("unsupported chained operation or trailing token");
-            expression += " "; expression += op;
-            expression += " (long)(" + std::to_string(b) + ")";
+            if (left.size() != right.size() && left.size() != 1 && right.size() != 1)
+                fail("vector length mismatch");
         }
-        if (monadic) expression = "-(" + expression + ")";
-        body << "    if (tw_print(" << expression << ")) return 1;\n";
+        const auto count = left.size() > right.size() ? left.size() : right.size();
+        const auto emit_array = [&](char id, const std::vector<int>& v) {
+            body << "    const long long " << id << "[" << v.size() << "] = {";
+            for (std::size_t i = 0; i < v.size(); ++i) {
+                if (i) body << ", ";
+                body << v[i] << "LL";
+            }
+            body << "};\n";
+        };
+        body << "    {\n";
+        emit_array('a', left);
+        if (op) emit_array('b', right);
+        std::string expr = left.size() == 1 ? "a[0]" : "a[i]";
+        if (op) {
+            expr += " "; expr += op; expr += " ";
+            if (right_negative) expr += "-";
+            expr += right.size() == 1 ? "b[0]" : "b[i]";
+        }
+        if (monadic) expr = "-(" + expr + ")";
+        body << "    for (size_t i = 0; i < " << count << "; ++i) {\n"
+             << "        if (i && putchar(' ') == EOF) return 1;\n"
+             << "        if (tw_print(" << expr << ")) return 1;\n"
+             << "    }\n    if (putchar('\\n') == EOF) return 1;\n    }\n";
     }
     if (input.bad()) throw std::runtime_error("source read failed");
     std::ostringstream out;
     out << "#include <stdio.h>\n";
     const auto code = body.str();
     if (!code.empty())
-        out << "static int tw_print(long v) {\n"
+        out << "static int tw_print(long long v) {\n"
                "    if (v < 0) { if (fputs(\"\\302\\257\", stdout) == EOF) return 1; v = -v; }\n"
-               "    return printf(\"%ld\\n\", v) < 0;\n}\n";
+               "    return printf(\"%lld\", v) < 0;\n}\n";
     out << "int main(void) {\n" << code << "    return fflush(stdout) == EOF ? 1 : 0;\n}\n";
     return out.str();
 }

@@ -101,10 +101,28 @@ class CompilerTests(unittest.TestCase):
     def test_leading_zero(self):
         self.native("001", "1\n")
 
-    def test_vectors_rejected(self):
-        for source in ("1 2", "1 2 3 + 10"):
+    def test_vectors_and_scalar_extension(self):
+        self.native("1 2 3\n1 2 3 + 10\n10 + 1 2 3", "1 2 3\n11 12 13\n11 12 13\n")
+        self.native("1 2 3 + 4 5 6\n1 2 3 × 4 5 6", "5 7 9\n4 10 18\n")
+        self.native("1 2 3 - 4 5 6\n4 5 6 - 1 2 3", "¯3 ¯3 ¯3\n3 3 3\n")
+        self.native("10 - 1 2\n1 2 - 10\n1 2 3 TIMES 4", "9 8\n¯9 ¯8\n4 8 12\n")
+        result = self.emit("1 2 3 + 4")
+        self.assertIn("const long long a[3]", result.stdout)
+        self.assertIn("for (size_t i", result.stdout)
+
+    def test_vector_signs_and_mixed_lines(self):
+        self.native("2+3\n1 ¯2 3\n-1 2 + 3 4\n1 2 + -3 4\n4-2",
+                    "5\n1 ¯2 3\n¯4 ¯6\n¯2 ¯2\n2\n")
+        self.native("1 -2 3\n-32768 1\n1 2 + ¯3 4", "¯1 ¯2\n¯32768 ¯1\n¯2 6\n")
+        self.native("32767 32767 + 1 1\n¯32768 ¯32768 × ¯32768", "32768 32768\n1073741824 1073741824\n")
+
+    def test_vector_errors_and_bounds(self):
+        for source in ("1 2 3 + 4 5", "1 2 +", "1 2 + 3 4 + 5", "1 32768",
+                       "1 2 ¯", "1 2 * 3", "1 2\n3 4 + 5 6 7", "1 2 3x",
+                       " ".join(["1"] * 1025)):
             with self.subTest(source=source):
                 self.reject(source)
+        self.native(" ".join(["1"] * 1024), " ".join(["1"] * 1024)+"\n")
 
     def test_chained_rejected(self):
         for source in ("1+2+3", "1+2 TIMES 3", "4-3-2"):
@@ -132,7 +150,7 @@ class CompilerTests(unittest.TestCase):
                 self.reject(source)
 
     def test_late_error_no_partial(self):
-        self.reject("2+3\n1 2")
+        self.reject("2+3\n1 2 + 3 4 5")
 
     def test_source_limit(self):
         self.native(" " * (1024 * 1024), "")

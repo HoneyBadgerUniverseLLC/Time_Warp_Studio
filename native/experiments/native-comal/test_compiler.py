@@ -181,6 +181,45 @@ class CompilerTests(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertIn("line", result.stderr)
 
+    def test_assignments(self):
+        self.native("10 X := 2\n20 Y := X+3\n30 PRINT Y\n40 x := Y-1\n50 PRINT X", "5\n4\n")
+        self.native("20 COUNT:=3\n10 count := COUNT + 2\n30 PRINT COUNT", "5\n")
+        self.native("10 FOO1 := 7\n20 FOO_BAR := FOO1+1\n30 PRINT FOO_BAR\n40 PRINT 1 + FOO1", "8\n8\n")
+
+    def test_assignment_copy_and_operands(self):
+        self.native("10 X:= -4\n20 Y:=X\n30 PRINT Y- -3\n40 PRINT 32767+Y", "-1\n32763\n")
+        self.native("10 X:=2\n20 X:=X+X\n30 PRINT X\n40 Z:=1", "4\n")
+        result = self.emit("10 X:=2\n20 X:=X+X\n30 PRINT X")
+        self.assertIn("long long tw_v0", result.stdout)
+        self.assertIn("tw_v0 + tw_v0", result.stdout)
+
+    def test_assignment_errors_no_partial_output(self):
+        for source in ("10 X = 5", "10 X : 5", "10 X := Y", "10 X:=X+1",
+                       "10 X:=2*3", "10 X:=2+3+4", "10 X:=1; puts(1)",
+                       "10 X:=32768", "10 X$ := 1", "10 1X:=3", "10 " + "x"*33 + ":=1",
+                       "10 X:=2\n20 PRINT unknown", "10 X:=2\n20 PRINT X garbage"):
+            with self.subTest(source=source):
+                result = self.emit(source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line", result.stderr)
+
+    def test_runtime_checked_overflow(self):
+        for value in (32767, -32768):
+            source = f"10 X:={value}\n" + "".join(f"{n*10} X:=X+X\n" for n in range(2,20))
+            result = self.emit(source)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            c = self.work / "overflow.c"
+            exe = self.work / "overflow"
+            c.write_text(result.stdout)
+            subprocess.run(shlex.split(os.environ.get("CC","cc")) +
+                           ["-std=c11","-Wall","-Wextra","-Werror","-pedantic",str(c),"-o",str(exe)],
+                           check=True, timeout=30)
+            run = subprocess.run([str(exe)], capture_output=True,text=True,timeout=5)
+            self.assertNotEqual(run.returncode,0)
+            self.assertIn("overflow",run.stderr)
+            self.assertEqual(run.stdout,"")
+
     def test_valid_line_numbers(self):
         # Test valid line numbers
         self.native('1 PRINT "one"\n99999 PRINT "max"\n', "one\nmax\n")
