@@ -962,6 +962,10 @@ if(TIME_WARP_QT_FOUND)
             # The test sets QT_QPA_PLATFORM=offscreen itself, so it runs with no
             # display and belongs in the default CTest set.
             add_test(NAME ui_layout_tests COMMAND ui_layout_tests)
+            # The executable may live outside the checkout. Always use the
+            # source fixtures rather than depending on the build directory.
+            set_tests_properties(ui_layout_tests PROPERTIES ENVIRONMENT
+                "TIME_WARP_EXAMPLES=${CMAKE_CURRENT_SOURCE_DIR}/../Examples;TIME_WARP_LESSONS=${CMAKE_CURRENT_SOURCE_DIR}/share/lessons.json")
 
             # The document lifecycle gets its own binary: it is about what happens
             # to a user's file, not about where the widgets sit, and the two fail
