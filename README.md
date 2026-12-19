@@ -27,9 +27,9 @@ Studio 20 includes development work in the following areas:
 - Compatibility research across historical language dialects and separately qualified support for additional compiler toolchains.
 - A desktop-first workspace that stays approachable for learners and useful for experienced developers.
 
-The native compiler experiments currently support limited BASIC expressions and statements, PILOT literal text and forward jumps, REXX literal `SAY` statements, Forth integer stack operations, and Logo integer and word output. These frontends emit C, which a host compiler turns into native executables. They are not full-language compilers and are not yet integrated into the IDE. The existing player export instead contains the source program and its interpreter runtime.
+The native compiler experiments currently support limited BASIC expressions and statements, PILOT literal text and forward jumps, REXX literal `SAY` statements, Forth integer stack operations, Logo integer and word output, and FOCAL numbered literal text output. These frontends emit C, which a host compiler turns into native executables. They are not full-language compilers and are not yet integrated into the IDE. The existing player export instead contains the source program and its interpreter runtime.
 
-The Studio 20 development build on macOS ARM64 passed all 28 C++ regression suites. The BASIC, PILOT, REXX, Forth and Logo compiler experiments passed all 95 compiler tests and 75 interpreter-versus-native output comparisons within their documented subsets. See the [compiler program](docs/maintainer/LINEAGE-AND-COMPILERS.md) for scope and planned work.
+The Studio 20 development build on macOS ARM64 passed all 28 C++ regression suites. The BASIC, PILOT, REXX, Forth, Logo and FOCAL compiler experiments passed all 123 compiler tests and 90 interpreter-versus-native output comparisons within their documented subsets. See the [compiler program](docs/maintainer/LINEAGE-AND-COMPILERS.md) for scope and planned work.
 
 ## Local-first by design
 
