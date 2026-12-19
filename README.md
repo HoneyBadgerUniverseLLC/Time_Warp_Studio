@@ -4,7 +4,7 @@
 
 Time Warp Studio is a local-first integrated development environment from Honey Badger Universe LLC. It brings the expressive simplicity of classic programming languages into a contemporary workspace for writing, running, debugging and learning from real programs.
 
-**In development: Time Warp Studio 20.0.0**
+**Time Warp Studio 20.0.0 (development build)**
 
 **Current published release:** [![Version](https://img.shields.io/badge/Version-35.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases/tag/v35.0.0)
 
@@ -18,11 +18,9 @@ The editor, debugger, project tools, interactive console, turtle graphics, sound
 
 The Studio is not a virtual-computer emulator. Previously integrated computer systems have their own projects, documented in the [migration guide](docs/maintainer/migration.md). Programming language engines and their graphics and sound capabilities remain part of Studio.
 
-## Where development is going
+## Studio 20
 
-Studio 20 is the next chapter in an ongoing project, not its final edition. It draws on the experience accumulated through JAMES IDE, TempleCode, Super-PILOT and earlier Time Warp releases. Each generation is an opportunity to explore new languages, tools and ideas while preserving what works. The intentional version-number reset leaves published releases and their historical records intact. Time Warp continues.
-
-The focus is on retaining the interpreters and established workflows while extending Studio into a more capable development environment:
+Studio 20 includes development work in the following areas:
 
 - Native compilation that produces independently runnable executables without embedding the interpreter.
 - Project-wide diagnostics, configurable build and run workflows, and clearer debugging tools.
@@ -30,8 +28,6 @@ The focus is on retaining the interpreters and established workflows while exten
 - A desktop-first workspace that stays approachable for learners and useful for experienced developers.
 
 The native compiler experiments currently support limited BASIC expressions and statements, PILOT literal text and forward jumps, and REXX literal `SAY` statements. These frontends emit C, which a host compiler turns into native executables. They are not full-language compilers and are not yet integrated into the IDE. The existing player export instead contains the source program and its interpreter runtime.
-
-Studio 20 is a development version, not an available release. Build qualification, packaging and upgrade behavior must be established before distribution.
 
 ## Local-first by design
 
