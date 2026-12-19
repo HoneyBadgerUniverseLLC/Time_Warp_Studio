@@ -10,10 +10,10 @@
 namespace timewarp::ui {
 
 QString dataDir() {
-    QString override = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    QString override = qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed();
     if (!override.isEmpty()) {
         // `~` and `~/…` expand the way the Python side expands them, so a person
-        // writing `TIME_WARP_DATA_DIR=~/tw-data` gets a home-relative directory
+        // writing `TRANSWARP_DATA_DIR=~/tw-data` gets a home-relative directory
         // rather than one literally named `~`.
         if (override == QLatin1String("~")) {
             return QDir::homePath();
@@ -23,7 +23,7 @@ QString dataDir() {
         }
         return QDir::cleanPath(override);
     }
-    return QDir::homePath() + QStringLiteral("/.time_warp");
+    return QDir::homePath() + QStringLiteral("/.transwarp");
 }
 
 QString dataDirFor(const QString& leaf) {

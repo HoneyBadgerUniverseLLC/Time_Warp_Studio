@@ -224,11 +224,11 @@ int main(int argc, char* argv[]) {
     // user's tabs and layout with the temporary scene. Keep the scratch settings
     // alive until the window and its child widgets have all been destroyed.
     //
-    // `TIME_WARP_DATA_DIR` is itself an explicit request for an isolated profile --
+    // `TRANSWARP_DATA_DIR` is itself an explicit request for an isolated profile --
     // the qualification and screenshot runs set it -- so a render honours that
     // rather than inventing a second scratch directory the caller cannot seed.
     const bool isolated_profile =
-        !qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed().isEmpty();
+        !qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed().isEmpty();
     std::optional<QTemporaryDir> renderSettings;
     const bool render = !parser.value(screenshotOption).isEmpty() ||
                         !parser.value(exportOption).isEmpty();

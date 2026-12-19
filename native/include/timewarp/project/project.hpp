@@ -48,6 +48,17 @@ struct ProjectFile {
     [[nodiscard]] bool operator==(const ProjectFile&) const = default;
 };
 
+/// Read-only metadata snapshot; no program is opened or executed.
+struct ProjectInspection {
+    qsizetype fileCount = 0;
+    QStringList missing;
+    QStringList nonRegular;
+    QStringList unreadable;
+    QStringList external;
+    bool hasEntry = false;
+    bool entryAvailable = false;
+};
+
 /// A project on disk: name, root folder, groups and files.
 ///
 /// Every mutating method returns whether it changed anything, which is what
@@ -117,6 +128,8 @@ public:
     /// shows them rather than hiding a problem: a moved program is something the
     /// user can fix, and a project that silently forgot it is not.
     [[nodiscard]] QStringList missingFiles() const;
+    /// Inspect file metadata and portability without changing the project.
+    [[nodiscard]] ProjectInspection inspect() const;
     /// Drops those entries. Returns how many were removed.
     int pruneMissing();
 

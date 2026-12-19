@@ -71,7 +71,7 @@ constexpr std::string_view kOptions =
     "                     which case stdout is the report rather than the answer\n"
     "  --quiet            only what failed\n"
     "  --help             this message\n"
-    "\nThe key comes from TIME_WARP_AI_API_KEY when it is set, else from the\n"
+    "\nThe key comes from TRANSWARP_AI_API_KEY when it is set, else from the\n"
     "settings file the IDE writes. Nothing here writes a key anywhere.\n";
 
 /// The usage, in this tool's own words rather than the shared printer's: the shared
@@ -451,9 +451,9 @@ int run_translate(const Invocation& invocation) {
 /// duplication is deliberate, because the alternative is linking the widget shell
 /// into a terminal tool to read four settings keys.
 void prepare_settings() {
-    QCoreApplication::setOrganizationName(QStringLiteral("TimeWarpUniverse"));
-    QCoreApplication::setApplicationName(QStringLiteral("TimeWarpUniverse"));
-    const QString isolated = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    QCoreApplication::setOrganizationName(QStringLiteral("TransWarpStudio"));
+    QCoreApplication::setApplicationName(QStringLiteral("TransWarpStudio"));
+    const QString isolated = qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed();
     if (!isolated.isEmpty()) {
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,

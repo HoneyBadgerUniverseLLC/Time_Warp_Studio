@@ -392,6 +392,31 @@ bool Project::clearEntry() {
     return true;
 }
 
+ProjectInspection Project::inspect() const {
+    ProjectInspection report;
+    report.fileCount = files_.size();
+    report.hasEntry = hasEntry();
+    const QString canonicalRoot = QFileInfo{root_}.canonicalFilePath();
+    const QString base = canonicalRoot.isEmpty() ? root_ : canonicalRoot;
+    for (const ProjectFile& member : files_) {
+        const QFileInfo info{member.path};
+        const QString resolved = info.canonicalFilePath();
+        if (!(resolved.isEmpty() ? isInside(member.path, root_) : isInside(resolved, base))) {
+            report.external.append(member.path);
+        }
+        if (!info.exists()) {
+            report.missing.append(member.path);
+        } else if (!info.isFile()) {
+            report.nonRegular.append(member.path);
+        } else if (!info.isReadable()) {
+            report.unreadable.append(member.path);
+        } else if (report.hasEntry && samePath(member.path, entry_)) {
+            report.entryAvailable = true;
+        }
+    }
+    return report;
+}
+
 QStringList Project::missingFiles() const {
     QStringList missing;
     for (const ProjectFile& file : files_) {

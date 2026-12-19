@@ -289,6 +289,31 @@ void MainWindow::buildMenuBar() {
     add(project_menu, tr("Reveal Project &Folder"), QKeySequence{},
         [this] { revealProjectFolder(); })
         ->setObjectName(QStringLiteral("revealProjectAction"));
+    add(project_menu, tr("&Inspect Project..."), QKeySequence{}, [this] {
+        if (!project_.isValid()) {
+            setExecutionState(tr("ready"), tr("Open or create a project first."));
+            return;
+        }
+        const auto report = project_.inspect();
+        const QString entry = !report.hasEntry ? tr("Not configured")
+            : (report.entryAvailable ? tr("Available") : tr("Unavailable"));
+        const QString summary = tr("Files: %1\nMissing: %2\nNon-regular: %3"
+                                   "\nUnreadable: %4\nOutside project root: %5\nEntry point: %6")
+                                    .arg(report.fileCount).arg(report.missing.size())
+                                    .arg(report.nonRegular.size()).arg(report.unreadable.size())
+                                    .arg(report.external.size()).arg(entry);
+        QStringList details;
+        for (const auto& item : report.missing) details << tr("Missing: %1").arg(item);
+        for (const auto& item : report.nonRegular) details << tr("Not a regular file: %1").arg(item);
+        for (const auto& item : report.unreadable) details << tr("Unreadable: %1").arg(item);
+        for (const auto& item : report.external) details << tr("External: %1").arg(item);
+        QMessageBox dialog{QMessageBox::Information, tr("Project inspection"),
+                           summary, QMessageBox::Ok, this};
+        dialog.setTextFormat(Qt::PlainText);
+        dialog.setInformativeText(tr("Metadata only. No program was read or run."));
+        if (!details.isEmpty()) dialog.setDetailedText(details.join(QLatin1Char('\n')));
+        dialog.exec();
+    })->setObjectName(QStringLiteral("inspectProjectAction"));
     add(project_menu, tr("&Close Project"), QKeySequence{},
         [this] { closeProject(); })
         ->setObjectName(QStringLiteral("closeProjectAction"));
@@ -649,16 +674,16 @@ void MainWindow::buildMenuBar() {
     // its own so the two cannot disagree about which key opens the table.
     add(help, tr("&Keyboard Shortcuts"), {}, [this] { showShortcutHelp(); })
         ->setObjectName(QStringLiteral("shortcutsAction"));
-    add(help, tr("&About Time Warp Studio"), {}, [this] {
+    add(help, tr("&About TransWarp Studio"), {}, [this] {
         QMessageBox::about(
-            this, tr("About Time Warp Studio"),
-            tr("<b>Time Warp Studio</b> %1"
+            this, tr("About TransWarp Studio"),
+            tr("<b>TransWarp Studio</b> %1"
                "<p>A programming environment for ten languages: BASIC, APL, Logo, "
                "PILOT, FOCAL, Scheme, COMAL, REXX, Smalltalk and Forth, with an "
                "integrated turtle graphics canvas."
                "<p>Everything runs in this process: no account, no telemetry, and "
                "nothing sent unless you ask it to."
-               "<p>Formerly called Time Warp Studio.")
+               "<p>Next-generation development successor to Time Warp Studio.")
                 .arg(timewarp::ui::version()));
     });
     add(help, tr("About &Qt"), {}, [this] { QMessageBox::aboutQt(this); });

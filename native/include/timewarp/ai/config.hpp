@@ -17,7 +17,7 @@
 // A key is a secret, and a secret in a settings file is a secret on disk. Three
 // things follow, and all three are deliberate:
 //
-//  * `TIME_WARP_AI_API_KEY` wins over anything stored. A user who does not want the
+//  * `TRANSWARP_AI_API_KEY` wins over anything stored. A user who does not want the
 //    key on disk at all can export it and leave the field empty; nothing is then
 //    written.
 //  * The **save the key** choice is the user's. Unticking it removes the stored key
@@ -72,11 +72,11 @@ inline constexpr const char* kSettingConsented = "ai/consented";
 /// The environment variables that override the stored configuration, documented in
 /// `docs/user/ai-assistant.md`. The key's is the one that matters: an exported key is
 /// never written anywhere.
-inline constexpr const char* kEnvApiKey = "TIME_WARP_AI_API_KEY";
-inline constexpr const char* kEnvBaseUrl = "TIME_WARP_AI_BASE_URL";
-inline constexpr const char* kEnvModel = "TIME_WARP_AI_MODEL";
-inline constexpr const char* kEnvProtocol = "TIME_WARP_AI_PROTOCOL";
-inline constexpr const char* kEnvEnabled = "TIME_WARP_AI_ENABLED";
+inline constexpr const char* kEnvApiKey = "TRANSWARP_AI_API_KEY";
+inline constexpr const char* kEnvBaseUrl = "TRANSWARP_AI_BASE_URL";
+inline constexpr const char* kEnvModel = "TRANSWARP_AI_MODEL";
+inline constexpr const char* kEnvProtocol = "TRANSWARP_AI_PROTOCOL";
+inline constexpr const char* kEnvEnabled = "TRANSWARP_AI_ENABLED";
 
 /// One assistant configuration.
 struct Config {
@@ -119,7 +119,7 @@ struct Config {
 };
 
 /// `openai` / `anthropic`: the settings value, which is also what
-/// `TIME_WARP_AI_PROTOCOL` accepts.
+/// `TRANSWARP_AI_PROTOCOL` accepts.
 [[nodiscard]] QString protocol_key(Protocol protocol);
 [[nodiscard]] std::optional<Protocol> protocol_from_key(const QString& key);
 [[nodiscard]] QString protocol_name(Protocol protocol);
@@ -157,7 +157,7 @@ struct Preset {
 /// `base_url` with the protocol's path appended and no doubled slash.
 [[nodiscard]] QString endpoint_url(const Config& config);
 
-/// The key in `TIME_WARP_AI_API_KEY`, or empty.
+/// The key in `TRANSWARP_AI_API_KEY`, or empty.
 [[nodiscard]] QString environment_key();
 
 /// Whether the endpoint is on this machine. Both shapes stream, so this is no

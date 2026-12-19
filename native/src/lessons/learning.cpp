@@ -19,12 +19,12 @@ namespace timewarp::lessons {
 namespace {
 
 QString data_directory() {
-    const QString override = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    const QString override = qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed();
     if (!override.isEmpty()) {
         return override;
     }
     const QString home = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    return home + QStringLiteral("/.time_warp");
+    return home + QStringLiteral("/.transwarp");
 }
 
 Checkpoint lines_checkpoint(std::vector<std::string> lines) {

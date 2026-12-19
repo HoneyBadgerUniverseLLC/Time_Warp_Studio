@@ -6,7 +6,7 @@
 // Every phase of `docs/PORTING_PLAN.md` that touches disk -- autosave, version
 // history, run history, find-in-files, classroom bundles -- needs one of these,
 // and the failure that matters is a test writing into a learner's real
-// `~/.time_warp`. That is what `TIME_WARP_DATA_DIR` exists for; this header is
+// `~/.transwarp`. That is what `TRANSWARP_DATA_DIR` exists for; this header is
 // how a test uses it.
 
 #pragma once
@@ -77,21 +77,21 @@ public:
         return full;
     }
 
-    /// Points `TIME_WARP_DATA_DIR` at this directory, so the code under test
+    /// Points `TRANSWARP_DATA_DIR` at this directory, so the code under test
     /// writes here rather than in a home directory. The previous value is
     /// restored in `restoreDataDir()`.
     void useAsDataDir() const {
-        previous_data_dir_ = qgetenv("TIME_WARP_DATA_DIR");
+        previous_data_dir_ = qgetenv("TRANSWARP_DATA_DIR");
         had_previous_ = !previous_data_dir_.isEmpty();
-        qputenv("TIME_WARP_DATA_DIR", dir_.path().toUtf8());
+        qputenv("TRANSWARP_DATA_DIR", dir_.path().toUtf8());
     }
 
-    /// Puts `TIME_WARP_DATA_DIR` back the way it was.
+    /// Puts `TRANSWARP_DATA_DIR` back the way it was.
     void restoreDataDir() const {
         if (had_previous_) {
-            qputenv("TIME_WARP_DATA_DIR", previous_data_dir_);
+            qputenv("TRANSWARP_DATA_DIR", previous_data_dir_);
         } else {
-            qunsetenv("TIME_WARP_DATA_DIR");
+            qunsetenv("TRANSWARP_DATA_DIR");
         }
     }
 

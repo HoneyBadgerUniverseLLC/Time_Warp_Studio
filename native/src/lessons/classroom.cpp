@@ -352,10 +352,10 @@ struct ZipEntry {
 }  // namespace
 
 QString Classroom::default_root() {
-    const QString override = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    const QString override = qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed();
     const QString base = override.isEmpty()
                              ? QStandardPaths::writableLocation(QStandardPaths::HomeLocation) +
-                                   QStringLiteral("/.time_warp")
+                                   QStringLiteral("/.transwarp")
                              : override;
     return base + QStringLiteral("/classroom");
 }

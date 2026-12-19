@@ -171,6 +171,40 @@ void test_missing_files() {
 // The entry point is what **Run Project** runs, so it has to survive a save and a
 // load, stay inside the project's own path arithmetic (relative when it can be),
 // and never name something the dock does not show.
+void test_read_only_project_inspection() {
+    announce("read-only project inspection");
+    tw::test::TempDir temp;
+    if (!temp.valid()) return;
+    const QString root = temp.path(QStringLiteral("project"));
+    const QString source = temp.write(QStringLiteral("project/a.bas"), "10 END\n");
+    const QString outside = temp.write(QStringLiteral("other.bas"), "10 END\n");
+    const QString absent = temp.path(QStringLiteral("project/missing.bas"));
+    const QString directory = temp.path(QStringLiteral("project/folder"));
+    TW_CHECK(QDir{}.mkpath(directory));
+    Project project = Project::create(QStringLiteral("Inspection"), root);
+    TW_CHECK(project.addFile(source));
+    TW_CHECK(project.addFile(absent));
+    TW_CHECK(project.addFile(directory));
+    TW_CHECK(project.addFile(outside));
+    const QByteArray before = project.toJson();
+    auto report = project.inspect();
+    TW_CHECK_EQ(report.fileCount, qsizetype{4});
+    TW_CHECK_EQ(report.missing, QStringList{absent});
+    TW_CHECK_EQ(report.nonRegular, QStringList{directory});
+    TW_CHECK_EQ(report.external, QStringList{outside});
+    TW_CHECK(report.unreadable.isEmpty());
+    TW_CHECK(!report.hasEntry && !report.entryAvailable);
+    TW_CHECK_EQ(project.toJson(), before);
+    TW_CHECK(project.setEntry(source));
+    report = project.inspect();
+    TW_CHECK(report.hasEntry && report.entryAvailable);
+    TW_CHECK(project.setEntry(absent));
+    report = project.inspect();
+    TW_CHECK(report.hasEntry && !report.entryAvailable);
+    TW_CHECK(QFileInfo::exists(source));
+    TW_CHECK(!QFileInfo::exists(absent));
+}
+
 void test_the_entry_point_round_trips() {
     announce("the entry point round-trips");
     tw::test::TempDir temp;
@@ -323,6 +357,7 @@ int main() {
     test_round_trip();
     test_group_edits();
     test_missing_files();
+    test_read_only_project_inspection();
     test_the_entry_point_round_trips();
     test_a_version_one_project_still_loads();
     test_an_entry_outside_the_file_list_is_added();

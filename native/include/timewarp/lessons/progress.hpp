@@ -4,7 +4,7 @@
 //
 // The curriculum is the same for everybody; this is the one file that is not.
 // It holds, per lesson, the checkpoint they are on, whether they finished, and
-// how many hints they have opened -- the shape `~/.time_warp/progress.json` has
+// how many hints they have opened -- the shape `~/.transwarp/progress.json` has
 // had since the lessons existed, so a learner's place survives this port.
 //
 // #### An unreadable file is reported, not fatal
@@ -40,7 +40,7 @@ public:
     /// The same, with the default paths.
     [[nodiscard]] bool load_default(QString* error = nullptr);
 
-    /// `$TIME_WARP_DATA_DIR/progress.json`, or `~/.time_warp/progress.json`.
+    /// `$TRANSWARP_DATA_DIR/progress.json`, or `~/.transwarp/progress.json`.
     [[nodiscard]] static QString default_progress_path();
 
     [[nodiscard]] const std::vector<Lesson>& lessons() const noexcept { return lessons_; }

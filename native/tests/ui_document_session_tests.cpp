@@ -109,7 +109,7 @@ void test_user_data_lives_where_the_environment_says() {
     TW_CHECK(timewarp::ui::dataDirFor(QStringLiteral("/etc")).isEmpty());
 
     // `~` expands to the home directory.
-    qputenv("TIME_WARP_DATA_DIR", "~/tw-probe");
+    qputenv("TRANSWARP_DATA_DIR", "~/tw-probe");
     TW_CHECK_EQ(timewarp::ui::dataDir().toStdString(),
                 (QDir::homePath() + QStringLiteral("/tw-probe")).toStdString());
 
@@ -117,7 +117,7 @@ void test_user_data_lives_where_the_environment_says() {
     // current one.
     scratch.restoreDataDir();
     TW_CHECK_EQ(timewarp::ui::dataDir().toStdString(),
-                (QDir::homePath() + QStringLiteral("/.time_warp")).toStdString());
+                (QDir::homePath() + QStringLiteral("/.transwarp")).toStdString());
 }
 
 

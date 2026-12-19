@@ -157,7 +157,7 @@ if(TIME_WARP_QT_FOUND AND NOT TW_BUILD_WASM)
 
         # The key's home when the machine has one. Optional: a build without
         # libsecret keeps the key in the settings file as it always did, and
-        # `TIME_WARP_AI_KEYRING=file` refuses the system store.
+        # `TRANSWARP_AI_KEYRING=file` refuses the system store.
         find_package(PkgConfig QUIET)
         if(PkgConfig_FOUND)
             pkg_check_modules(LIBSECRET IMPORTED_TARGET libsecret-1)

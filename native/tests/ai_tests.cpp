@@ -369,13 +369,13 @@ void test_the_keyring_is_a_seam() {
                 QStringLiteral("the settings file, restricted to its owner"));
     TW_CHECK(!timewarp::ai::keyring_name(timewarp::ai::KeyRing::System).isEmpty());
 
-    qputenv("TIME_WARP_AI_KEYRING", "system");
+    qputenv("TRANSWARP_AI_KEYRING", "system");
     const timewarp::ai::KeyRing asked = timewarp::ai::available_keyring();
     // A build without a store answers File even when asked for the system one: a
     // configuration that cannot be honoured is reported, not pretended.
     TW_CHECK(asked == timewarp::ai::KeyRing::System ||
              asked == timewarp::ai::KeyRing::File);
-    qputenv("TIME_WARP_AI_KEYRING", "file");
+    qputenv("TRANSWARP_AI_KEYRING", "file");
     TW_CHECK(timewarp::ai::available_keyring() == timewarp::ai::KeyRing::File);
     // A file-backed build reads nothing from a store it does not have, and says so
     // rather than answering with a secret from somewhere else.
@@ -386,14 +386,14 @@ void test_the_keyring_is_a_seam() {
     // point of the seam. On a machine whose store refuses (no daemon, no unlocked
     // keyring) this asserts the fallback; on one whose store works it asserts the
     // store.
-    qputenv("TIME_WARP_AI_KEYRING", "system");
+    qputenv("TRANSWARP_AI_KEYRING", "system");
     Config keyed = example_config();
     keyed.api_key = QStringLiteral("sk-keyring-probe");
     timewarp::ai::save(keyed);
     TW_CHECK_EQ(timewarp::ai::load().api_key, QStringLiteral("sk-keyring-probe"));
     timewarp::ai::clear_stored_key();
     TW_CHECK(timewarp::ai::load().api_key.isEmpty());
-    qputenv("TIME_WARP_AI_KEYRING", "file");
+    qputenv("TRANSWARP_AI_KEYRING", "file");
 }
 
 void test_environment_wins() {
@@ -633,7 +633,7 @@ int main(int argc, char** argv) {
     // machine with a real keyring the platform store would otherwise keep secrets
     // between cases -- and a test must never write to the keychain of the person
     // running it.
-    qputenv("TIME_WARP_AI_KEYRING", "file");
+    qputenv("TRANSWARP_AI_KEYRING", "file");
     TW_CHECK(timewarp::ai::available_keyring() == timewarp::ai::KeyRing::File);
 
     test_base_url_validation();

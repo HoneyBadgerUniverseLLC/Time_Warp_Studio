@@ -58,7 +58,7 @@ struct LearningSummary {
 
 class LearningStore {
 public:
-    /// `$TIME_WARP_DATA_DIR/learning.json`, or `~/.time_warp/learning.json`.
+    /// `$TRANSWARP_DATA_DIR/learning.json`, or `~/.transwarp/learning.json`.
     [[nodiscard]] static QString default_path();
 
     /// Reads the store. A missing file is an empty store; a corrupt one is

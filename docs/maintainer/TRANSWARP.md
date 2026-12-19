@@ -1,0 +1,30 @@
+# TransWarp Studio — next-generation development
+
+Purpose: evolve the proven Time Warp Studio environment toward a potentially
+superior replacement without destabilizing the existing release series.
+Baseline: Studio 35.1 qualification commit 79ee218 and its unmodified source
+tree (39110ba27331d163f1f83ce080fb2cc6bd874801). The three local 35.1 commits
+were imported with their authorship; the baseline passed 28/28 suites.
+TransWarp starts with version 0.1.0 in a separate repository and profile.
+
+## Engineering direction (proposed)
+- Keep C++20/Qt6 and the ten existing languages working; avoid a rewrite that
+  abandons verified interpreters. Preserve project format compatibility.
+- Make whole-project workflows a priority: deterministic project inspection,
+  workspace-wide search and analysis, named run/debug configurations,
+  reproducible tasks, and clear diagnostics across languages.
+- Improve responsiveness, accessible desktop interaction and observable
+  debugging. Measure against the inherited UI, interpreter and corpus suites.
+- Keep local-first, offline-by-default; AI is an optional deliberate action.
+  Never copy stored credentials or automatically migrate legacy preferences.
+- Separate app name, settings and default data directory. A future importer
+  must be opt-in and documented. Existing documents remain user-controlled.
+- Treat packaging, external integrations, browser storage and platform
+  identifiers as separate release gates. Inherited packaging workflows are
+  not approved for TransWarp or for publishing under Time Warp identities.
+- No public release or claim of replacement until compatibility, performance,
+  usability and independent packaging gates pass.
+
+Initial scope: standalone development profile plus read-only project readiness
+inspection. Next milestones: uniform project-level diagnostics, richer
+debug/run workflow, then cross-platform release qualification.

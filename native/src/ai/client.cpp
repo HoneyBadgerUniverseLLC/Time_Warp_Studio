@@ -176,7 +176,7 @@ QNetworkRequest models_request(const Config& config) {
     }
     QNetworkRequest request{QUrl{trimmed + QStringLiteral("/models")}};
     request.setRawHeader("Accept", "application/json");
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TimeWarpStudio"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TransWarpStudio"));
     request.setTransferTimeout(config.timeout_seconds * 1000);
     // A redirect is not followed at all. Qt's redirect handling can carry the
     // request headers -- including the key -- to the new location, and the one
@@ -218,7 +218,7 @@ QNetworkRequest request_for(const Config& config) {
     request.setHeader(QNetworkRequest::ContentTypeHeader,
                       QStringLiteral("application/json"));
     request.setRawHeader("Accept", "application/json");
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TimeWarpStudio"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("TransWarpStudio"));
     request.setTransferTimeout(config.timeout_seconds * 1000);
     // No redirect is followed: a key must not be forwarded to an address the user
     // did not name. A service that redirects is reported rather than chased.

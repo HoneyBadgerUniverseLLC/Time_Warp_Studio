@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
     // so point that at a scratch folder rather than a real user's.
     const QString data_dir = QDir::tempPath() + QStringLiteral("/timewarp-ui-layout-tests");
     QDir{data_dir}.removeRecursively();
-    qputenv("TIME_WARP_DATA_DIR", data_dir.toUtf8());
+    qputenv("TRANSWARP_DATA_DIR", data_dir.toUtf8());
     // Isolate QSettings from the developer's real configuration.
     QCoreApplication::setOrganizationName(QStringLiteral("TimeWarpTests"));
     QCoreApplication::setApplicationName(QStringLiteral("UiLayoutTests"));

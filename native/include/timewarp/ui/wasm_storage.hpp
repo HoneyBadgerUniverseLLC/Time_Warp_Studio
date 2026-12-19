@@ -11,7 +11,7 @@
 // thirty seconds, so a tab closed by a crash loses at most half a minute of work.
 //
 // The mounted volume is the whole home directory, not the projects folder: the IDE's
-// own data (`~/.time_warp`) shares it with the documents, and persisting one without
+// own data (`~/.transwarp`) shares it with the documents, and persisting one without
 // the other would lose a learner's lesson progress while keeping the program.
 //
 // A desktop build compiles every function here to a no-op. That is deliberate rather

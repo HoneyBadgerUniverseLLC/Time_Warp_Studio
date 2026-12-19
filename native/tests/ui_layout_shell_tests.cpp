@@ -121,7 +121,7 @@ void test_window_frame_properties() {
     MainWindow window;
 
     TW_CHECK_EQ(window.minimumSize(), QSize(900, 600));
-    TW_CHECK(window.windowTitle().startsWith(QStringLiteral("Time Warp Studio v")));
+    TW_CHECK(window.windowTitle().startsWith(QStringLiteral("TransWarp Studio v")));
     TW_CHECK_EQ(window.objectName(), QStringLiteral("mainWindow"));
     // One stylesheet, scoped by object name, so it must be present.
     TW_CHECK(!window.styleSheet().isEmpty());
@@ -384,18 +384,20 @@ void test_the_desktop_entry_follows_the_packaging() {
     announce("identity: the desktop entry");
     qunsetenv("FLATPAK_ID");
     timewarp::ui::applyApplicationIdentity();
-    TW_CHECK_EQ(QGuiApplication::desktopFileName(), QStringLiteral("time-warp-universe"));
+    TW_CHECK_EQ(QGuiApplication::desktopFileName(), QStringLiteral("transwarp-studio"));
+    TW_CHECK_EQ(QCoreApplication::organizationName(), QStringLiteral("TransWarpStudio"));
+    TW_CHECK_EQ(QCoreApplication::applicationName(), QStringLiteral("TransWarpStudio"));
 
-    qputenv("FLATPAK_ID", QByteArray{"org.honey-badger.TimeWarpUniverse"});
+    qputenv("FLATPAK_ID", QByteArray{"org.honey-badger.TransWarpStudio"});
     timewarp::ui::applyApplicationIdentity();
     TW_CHECK_EQ(QGuiApplication::desktopFileName(),
-                QStringLiteral("org.honey-badger.TimeWarpUniverse"));
+                QStringLiteral("org.honey-badger.TransWarpStudio"));
 
     // An empty variable is the same as none: a session that exports an empty string
     // must not leave the window with no desktop entry at all.
     qputenv("FLATPAK_ID", QByteArray{});
     timewarp::ui::applyApplicationIdentity();
-    TW_CHECK_EQ(QGuiApplication::desktopFileName(), QStringLiteral("time-warp-universe"));
+    TW_CHECK_EQ(QGuiApplication::desktopFileName(), QStringLiteral("transwarp-studio"));
 }
 
 void test_function_key_bar_is_fixed_height() {    announce("function key bar");

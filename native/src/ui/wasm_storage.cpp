@@ -39,7 +39,7 @@ EM_JS(void, tw_report_storage_status, (int success, int populating), {
 /// failed, which the caller reports once rather than on every flush.
 ///
 /// The mount point is the home directory rather than the projects folder alone: the
-/// IDE's own data -- `~/.time_warp` for lesson progress, the classroom roster and the
+/// IDE's own data -- `~/.transwarp` for lesson progress, the classroom roster and the
 /// autosave snapshots -- lives beside the documents, and a build that persisted only
 /// one of the two would lose a learner's progress on reload while keeping the file they
 /// typed.

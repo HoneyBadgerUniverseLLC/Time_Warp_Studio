@@ -46,7 +46,7 @@ static void test_interrupted_session() {
     }
     QProcess child;
     auto environment = QProcessEnvironment::systemEnvironment();
-    environment.insert(QStringLiteral("TIME_WARP_DATA_DIR"), dir.path());
+    environment.insert(QStringLiteral("TRANSWARP_DATA_DIR"), dir.path());
     child.setProcessEnvironment(environment);
     child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("--snapshot"), path});
     TW_CHECK(child.waitForFinished(30000));

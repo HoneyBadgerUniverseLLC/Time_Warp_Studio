@@ -14,7 +14,7 @@
 //
 // #### The override
 //
-// `TIME_WARP_AI_KEYRING=file` refuses the system store, for a user who would rather
+// `TRANSWARP_AI_KEYRING=file` refuses the system store, for a user who would rather
 // have one place their key lives, and for a test that must not write to a developer's
 // keyring. `system` asks for it. Unset, the build's own answer applies.
 
@@ -36,7 +36,7 @@ enum class KeyRing {
 /// The account name a stored key is filed under, in the system store.
 inline constexpr const char* kKeyRingAccount = "assistant";
 
-/// Which store this build, on this machine, should use. `TIME_WARP_AI_KEYRING`
+/// Which store this build, on this machine, should use. `TRANSWARP_AI_KEYRING`
 /// overrides it in both directions.
 [[nodiscard]] KeyRing available_keyring();
 

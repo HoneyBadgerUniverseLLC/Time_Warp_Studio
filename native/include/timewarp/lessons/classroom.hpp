@@ -2,7 +2,7 @@
 //
 // The teacher's side of the lessons: a roster, an assignment, marking and bundles.
 //
-// Everything a class owns is one directory (`~/.time_warp/classroom` by default),
+// Everything a class owns is one directory (`~/.transwarp/classroom` by default),
 // plain enough to read, zip and hand to somebody else:
 //
 //     classroom/
@@ -131,10 +131,10 @@ struct PresentationSettings {
 
 class Classroom {
 public:
-    /// `root` defaults to `$TIME_WARP_DATA_DIR/classroom`, or `~/.time_warp/classroom`.
+    /// `root` defaults to `$TRANSWARP_DATA_DIR/classroom`, or `~/.transwarp/classroom`.
     explicit Classroom(QString root = {});
 
-    /// `$TIME_WARP_DATA_DIR/classroom`, or `~/.time_warp/classroom`.
+    /// `$TRANSWARP_DATA_DIR/classroom`, or `~/.transwarp/classroom`.
     [[nodiscard]] static QString default_root();
 
     [[nodiscard]] const QString& root() const noexcept { return root_; }

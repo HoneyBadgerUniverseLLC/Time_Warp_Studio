@@ -8,8 +8,8 @@
 // *preference* -- preferences are `QSettings`, as they always were -- and nothing
 // here is the user's file.
 //
-// The location is the reference engine's, deliberately: `~/.time_warp`, moved by
-// `TIME_WARP_DATA_DIR` (see `native/bridge/time_warp/core/config.py`). The lesson
+// The location is the reference engine's, deliberately: `~/.transwarp`, moved by
+// `TRANSWARP_DATA_DIR` (see `native/bridge/time_warp/core/config.py`). The lesson
 // progress and the classroom roster are written there by the Python engine, and
 // two directories for one application's data would mean a portable install, a
 // test run and a teacher's backup each had to know about both.
@@ -22,8 +22,8 @@ namespace timewarp::ui {
 
 /// The directory user data lives in. Not created by this call.
 ///
-/// `TIME_WARP_DATA_DIR` when it is set and not empty (expanded, so `~` works),
-/// else `~/.time_warp`. The variable exists so a test can point at a temporary
+/// `TRANSWARP_DATA_DIR` when it is set and not empty (expanded, so `~` works),
+/// else `~/.transwarp`. The variable exists so a test can point at a temporary
 /// directory and never touch a learner's real progress -- the same reason the
 /// Python engine honours it.
 [[nodiscard]] QString dataDir();

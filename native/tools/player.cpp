@@ -287,8 +287,8 @@ private:
 
 int main(int argc, char** argv) {
     QApplication app{argc, argv};
-    QCoreApplication::setApplicationName(QStringLiteral("Time Warp Player"));
-    QCoreApplication::setOrganizationName(QStringLiteral("TimeWarpUniverse"));
+    QCoreApplication::setApplicationName(QStringLiteral("TransWarp Player"));
+    QCoreApplication::setOrganizationName(QStringLiteral("TransWarpStudio"));
     QCoreApplication::setApplicationVersion(QString::fromLatin1(TIME_WARP_VERSION));
 
     QCommandLineParser parser;

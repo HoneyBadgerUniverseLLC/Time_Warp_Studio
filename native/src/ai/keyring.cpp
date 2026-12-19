@@ -39,7 +39,7 @@ const SecretSchema& assistant_schema() {
     // Every member is named: the schema's reserved tail is part of the ABI, and a
     // build with -Werror will not accept an aggregate that leaves it out.
     static const SecretSchema schema = {
-        "org.timewarpstudio.Assistant",
+        "org.transwarpstudio.Assistant",
         SECRET_SCHEMA_NONE,
         {{"account", SECRET_SCHEMA_ATTRIBUTE_STRING},
          {"application", SECRET_SCHEMA_ATTRIBUTE_STRING}},
@@ -62,7 +62,7 @@ KeyRing available_keyring() {
     // The variable is read on every call rather than cached: a test sets it after the
     // application object exists, and a user can export it for one session.
     const QString choice =
-        qEnvironmentVariable("TIME_WARP_AI_KEYRING").trimmed().toLower();
+        qEnvironmentVariable("TRANSWARP_AI_KEYRING").trimmed().toLower();
     if (choice == QLatin1String("file")) {
         return KeyRing::File;
     }
@@ -88,7 +88,7 @@ QString keyring_read(const QString& account) {
     GError* error = nullptr;
     gchar* secret = secret_password_lookup_sync(
         &assistant_schema(), nullptr, &error, "account", account.toUtf8().constData(),
-        "application", "time_warp_studio", nullptr);
+        "application", "transwarp_studio", nullptr);
     if (error != nullptr) {
         g_error_free(error);
         return {};
@@ -109,9 +109,9 @@ bool keyring_write(const QString& account, const QString& secret) {
 #if defined(TIME_WARP_HAVE_LIBSECRET)
     GError* error = nullptr;
     const gboolean stored = secret_password_store_sync(
-        &assistant_schema(), SECRET_COLLECTION_DEFAULT, "Time Warp Studio assistant key",
+        &assistant_schema(), SECRET_COLLECTION_DEFAULT, "TransWarp Studio assistant key",
         secret.toUtf8().constData(), nullptr, &error, "account",
-        account.toUtf8().constData(), "application", "time_warp_studio", nullptr);
+        account.toUtf8().constData(), "application", "transwarp_studio", nullptr);
     if (error != nullptr) {
         g_error_free(error);
         return false;
@@ -129,7 +129,7 @@ void keyring_erase(const QString& account) {
     GError* error = nullptr;
     static_cast<void>(secret_password_clear_sync(
         &assistant_schema(), nullptr, &error, "account", account.toUtf8().constData(),
-        "application", "time_warp_studio", nullptr));
+        "application", "transwarp_studio", nullptr));
     if (error != nullptr) {
         g_error_free(error);
     }

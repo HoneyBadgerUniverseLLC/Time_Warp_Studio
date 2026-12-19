@@ -15,59 +15,9 @@
 #endif
 
 namespace timewarp::ui {
-namespace {
-
-/// Copies one settings scope from the name the product shipped under before it
-/// was renamed, once.
-///
-/// The keys are this application's own: the PySide6 build's `TimeWarp`/`IDE`
-/// schema was never shared, so there is nothing to translate. The copy happens
-/// only when this build has not written the new scope yet, which is what makes
-/// it a migration rather than a merge that could overwrite a choice made since
-/// the rename.
-void migrateSettingsFrom(const QString& oldOrganization, const QString& oldApplication) {
-    QSettings current;
-#ifdef __EMSCRIPTEN__
-    // `localStorage` has no file to test: the marker is the record that this
-    // build has already been here, so a later visit cannot overwrite a choice.
-    constexpr const char* kMarker = "identity/settingsMigratedFrom";
-    if (current.contains(QString::fromLatin1(kMarker))) {
-        return;
-    }
-#else
-    // A file that exists is a scope this build has already written, and a file
-    // that does not is a scope it has never used. Asking the file rather than
-    // `allKeys()` matters on a host whose settings backend merges a system-wide
-    // domain into every scope: there `allKeys()` is never empty.
-    if (QFile::exists(current.fileName())) {
-        return;
-    }
-#endif
-    // The two-argument constructor is NativeFormat on every host. The current
-    // scope came from the default-format constructor, and the browser changes
-    // that default to `localStorage`, so the old scope is opened with the same
-    // format rather than a different backend.
-    QSettings previous{QSettings::defaultFormat(), QSettings::UserScope, oldOrganization,
-                       oldApplication};
-#ifndef __EMSCRIPTEN__
-    if (!QFile::exists(previous.fileName())) {
-        return;
-    }
-#endif
-    const QStringList keys = previous.allKeys();
-    for (const QString& key : keys) {
-        current.setValue(key, previous.value(key));
-    }
-#ifdef __EMSCRIPTEN__
-    current.setValue(QString::fromLatin1(kMarker), true);
-#endif
-}
-
-}  // namespace
-
 void applyApplicationIdentity() {
-    QCoreApplication::setOrganizationName(QStringLiteral("TimeWarpUniverse"));
-    QCoreApplication::setApplicationName(QStringLiteral("TimeWarpUniverse"));
+    QCoreApplication::setOrganizationName(QStringLiteral("TransWarpStudio"));
+    QCoreApplication::setApplicationName(QStringLiteral("TransWarpStudio"));
     QCoreApplication::setApplicationVersion(version());
 
 #ifdef __EMSCRIPTEN__
@@ -79,12 +29,12 @@ void applyApplicationIdentity() {
     // `QSettings` object exists is too late.
     QSettings::setDefaultFormat(QSettings::WebLocalStorageFormat);
 #else
-    // An isolated profile. `TIME_WARP_DATA_DIR` keeps data *and* settings in one
+    // An isolated profile. `TRANSWARP_DATA_DIR` keeps data *and* settings in one
     // scratch folder, so a screenshot or qualification run never touches a live
     // profile: the settings land beside the autosave and lesson data rather than
     // in the platform's own preferences location. Set before the first QSettings
     // exists, for the same reason the browser format is.
-    const QString isolated = qEnvironmentVariable("TIME_WARP_DATA_DIR").trimmed();
+    const QString isolated = qEnvironmentVariable("TRANSWARP_DATA_DIR").trimmed();
     if (!isolated.isEmpty()) {
         QSettings::setDefaultFormat(QSettings::IniFormat);
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope,
@@ -99,11 +49,11 @@ void applyApplicationIdentity() {
     // dock shows a second, unnamed icon.
     QString desktop = qEnvironmentVariable("FLATPAK_ID").trimmed();
     if (desktop.isEmpty()) {
-        desktop = QStringLiteral("time-warp-universe");
+        desktop = QStringLiteral("transwarp-studio");
     }
     QGuiApplication::setDesktopFileName(desktop);
 
-    migrateSettingsFrom(QStringLiteral("TimeWarpStudio"), QStringLiteral("TimeWarpStudio"));
+    // No automatic preference migration: this successor must coexist with Time Warp.
 }
 
 QString version() { return QString::fromUtf8(TIME_WARP_VERSION); }

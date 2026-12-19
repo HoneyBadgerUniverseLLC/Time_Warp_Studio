@@ -189,9 +189,9 @@ void AiSettingsDialog::buildUi() {
     layout->addWidget(limits);
 
     auto* environment = new QLabel{
-        tr("The key may also be given as TIME_WARP_AI_API_KEY, which this application "
+        tr("The key may also be given as TRANSWARP_AI_API_KEY, which this application "
            "never writes to disk and which wins over the field above. "
-           "TIME_WARP_AI_BASE_URL and TIME_WARP_AI_MODEL override the endpoint and "
+           "TRANSWARP_AI_BASE_URL and TRANSWARP_AI_MODEL override the endpoint and "
            "the model in the same way."),
         this};
     environment->setObjectName(QStringLiteral("aiEnvironmentNote"));

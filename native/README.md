@@ -23,7 +23,7 @@ ctest --test-dir native/build --output-on-failure
 
 Studio 34 adds workspace presets, the offline Code Assistant and
 Learning mode. Launch an isolated development profile with
-`TIME_WARP_DATA_DIR=/path/to/test-profile ./native/build/time_warp_ide --workspace essentials`.
+`TRANSWARP_DATA_DIR=/path/to/test-profile ./native/build/time_warp_ide --workspace essentials`.
 See [release readiness](../RELEASE_READINESS.md) for the current qualification status.
 
 The design notes that used to live here are now in the documentation set:
