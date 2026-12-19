@@ -24,6 +24,22 @@ FIXTURES = [
     ("padding", '  01.10 T "trimmed"  \n', b"trimmed\n"),
     ("blank", "\n\n", b""),
     ("empty", "", b""),
+    # Arithmetic tests
+    ("arithmetic-42", '01.10 T 42\n', b"42.00\n"),
+    ("arithmetic-negative", '01.10 T -3\n', b"-3.00\n"),
+    ("arithmetic-addition", '01.10 T 2+3\n', b"5.00\n"),
+    ("arithmetic-subtraction", '01.10 T 5-3\n', b"2.00\n"),
+    ("arithmetic-negative-result", '01.10 T 3-5\n', b"-2.00\n"),
+    ("arithmetic-zero-result", '01.10 T 5-5\n', b"0.00\n"),
+    ("arithmetic-negative-operand", '01.10 T -3+5\n', b"2.00\n"),
+    ("arithmetic-max-positive", '01.10 T 32767\n', b"32767.00\n"),
+    ("arithmetic-max-negative", '01.10 T -32768\n', b"-32768.00\n"),
+    ("arithmetic-max-sum", '01.10 T 32767+32767\n', b"65534.00\n"),
+    ("arithmetic-max-difference", '01.10 T 32767--32768\n', b"65535.00\n"),
+    ("arithmetic-spaces", "01.10 T 2 + 3\n", b"5.00\n"),
+    ("arithmetic-plus-sign", "01.10 TYPE +3\n", b"3.00\n"),
+    ("arithmetic-negative-sum", "01.10 T 2+-3\n", b"-1.00\n"),
+    ("arithmetic-multiple-statements", '01.10 T 1+2\n02.10 T 3-1\n', b"3.00\n2.00\n"),
 ]
 
 
@@ -82,7 +98,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented numbered literal T/TYPE subset is compared; no failures are excluded.")
+    print("Only the documented numbered literal and bounded arithmetic T/TYPE subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

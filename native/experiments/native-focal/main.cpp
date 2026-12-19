@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <charconv>
 
 namespace {
 constexpr std::size_t max_source = 1024 * 1024;
@@ -48,14 +49,51 @@ std::string compile(std::istream& input) {
         for (char& c : command)
             if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
         if (command != "T" && command != "TYPE") fail("expected T or TYPE command");
-        const auto quote_start = text.find_first_not_of(' ', cmd_end);
-        if (quote_start == std::string_view::npos || text[quote_start] != '"')
-            fail("expected double quoted literal");
-        const auto quote_end = text.find('"', quote_start + 1);
-        if (quote_end == std::string_view::npos) fail("missing closing quote");
-        if (quote_end != text.size() - 1) fail("trailing tokens not allowed");
-        const auto literal = text.substr(quote_start + 1, quote_end - quote_start - 1);
-        body<<"    if (puts(\""<<encode_octal(literal)<<"\") == EOF) return 1;\n";
+
+        const auto operand_start = text.find_first_not_of(' ', cmd_end);
+        if (operand_start == std::string_view::npos) fail("missing operand");
+        if (text[operand_start] == '"') {
+            const auto quote_end = text.find('"', operand_start + 1);
+            if (quote_end == std::string_view::npos) fail("missing closing quote");
+            if (quote_end != text.size() - 1) fail("trailing tokens not allowed");
+            const auto literal = text.substr(operand_start + 1, quote_end - operand_start - 1);
+            body<<"    if (puts(\""<<encode_octal(literal)<<"\") == EOF) return 1;\n";
+        } else {
+            std::size_t pos = operand_start;
+            const auto skip_spaces = [&] {
+                while (pos < text.size() && text[pos] == ' ') ++pos;
+            };
+            const auto integer = [&]() -> long {
+                skip_spaces();
+                const bool negative = pos < text.size() && text[pos] == '-';
+                if (pos < text.size() && (text[pos] == '-' || text[pos] == '+')) ++pos;
+                const std::size_t first = pos;
+                while (pos < text.size() && digit(text[pos])) ++pos;
+                if (first == pos) fail("expected signed decimal integer");
+                long magnitude = 0;
+                const auto result = std::from_chars(text.data() + first, text.data() + pos,
+                                                    magnitude);
+                if (result.ec != std::errc{} || result.ptr != text.data() + pos ||
+                    magnitude > (negative ? 32768L : 32767L)) {
+                    fail("integer operand outside -32768..32767");
+                }
+                return negative ? -magnitude : magnitude;
+            };
+            const long left = integer();
+            skip_spaces();
+            std::ostringstream expression;
+            expression << "(long)(" << left << ")";
+            if (pos != text.size()) {
+                const char op = text[pos++];
+                if (op != '+' && op != '-') fail("expected + or -");
+                const long right = integer();
+                skip_spaces();
+                if (pos != text.size()) fail("trailing tokens not allowed");
+                // Both bounded operands fit every result in a C long.
+                expression << " " << op << " (long)(" << right << ")";
+            }
+            body << "    if (printf(\"%ld.00\\n\", " << expression.str() << ") < 0) return 1;\n";
+        }
     }
     if(input.bad()) throw std::runtime_error("source read failed");
     std::ostringstream out;

@@ -84,6 +84,8 @@ class QDockWidget;
 class QLabel;
 class QMenu;
 class QPlainTextEdit;
+class QProcess;
+class QTemporaryDir;
 class QShortcut;
 class QSplitter;
 class QTabWidget;
@@ -697,6 +699,11 @@ public:
     /// ten through `NativeRunner`, which is `Interpreter` plus the canvas queue. A
     /// project with an entry point runs that file (see `runProject`).
     void runCurrentDocument();
+#ifndef Q_OS_WASM
+    /// Build the current editor snapshot to a new independent native executable.
+    /// Completion is asynchronous; runAfter is an explicit build-and-run action.
+    [[nodiscard]] bool buildNativeDocumentTo(const QString& output, bool runAfter = false);
+#endif
     /// Opens `path` as the project file. The dialog and the session restore both
     /// come through here, and so does a test: the model is the thing under test,
     /// and a modal file dialog is not.
@@ -1300,6 +1307,15 @@ private:
     /// The in-process engine for a ported language. One per run, like `runner_`,
     /// because a finished run's variables are read from it before the next start.
     QPointer<NativeRunner> native_runner_;
+#ifndef Q_OS_WASM
+    QPointer<QProcess> native_artifact_job_;
+    void buildNativeDocumentDialog(bool runAfter);
+    void stopNativeArtifactJob();
+    void startNativeArtifact(const QString& output);
+    void startNativeArtifactJob(const QString& program, const QStringList& arguments,
+                                const QString& output, bool build, bool runAfter,
+                                std::shared_ptr<QTemporaryDir> snapshot);
+#endif
     /// The child process that runs the languages with no C++ interpreter.
     /// Created lazily, because most sessions never run one and starting an
     /// interpreter on launch would cost every user for the sake of some.

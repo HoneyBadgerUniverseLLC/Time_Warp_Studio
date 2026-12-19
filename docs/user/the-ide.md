@@ -137,6 +137,20 @@ non-zero and names the limit, so a script cannot mistake a truncated run for a c
 one. **Stop** ends a run sooner, at the next statement. The per-engine details are in the
 [reference](../languages/reference.md#limits-and-budgets).
 
+### Building a native executable
+
+On desktop builds, choose **Run → Build Native Executable** to compile the
+active editor contents to a standalone executable. Choose **Build and Run Native**
+to execute that newly built file and see its output in the console. A local C
+toolchain (for example, clang or cc) is required. Select a new output filename;
+existing files and symbolic links are not overwritten. Stop cancels the native
+job. The ordinary Run command still executes the interpreter.
+
+These actions support the ten documented native compiler subsets, not the
+entire syntax accepted by the interpreters. Unsupported source reports a build
+diagnostic. Native jobs currently use closed standard input and bounded time
+and output; use the interpreter for interactive programs.
+
 ### A program with a screen
 
 The canvas normally fits itself to whatever was drawn. A BASIC program that names a screen

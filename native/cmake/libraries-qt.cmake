@@ -382,6 +382,9 @@ if(TIME_WARP_QT_FOUND)
         target_include_directories(classroom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
         timewarp_enable_warnings(classroom_tests)
         add_test(NAME classroom_tests COMMAND classroom_tests)
+        # Use the real shipped catalogue even in an out-of-tree build cache.
+        set_tests_properties(classroom_tests PROPERTIES ENVIRONMENT
+            "TIME_WARP_LESSONS=${CMAKE_CURRENT_SOURCE_DIR}/share/lessons.json")
 
         # Learning Mode: the store is pure, and the panel needs a QApplication.
         add_executable(learning_tests tests/learning_tests.cpp)
@@ -693,6 +696,9 @@ if(TIME_WARP_QT_FOUND)
             include/timewarp/ui/wasm_storage.hpp
         )
         add_library(timewarp::ui ALIAS timewarp_ui)
+        if(NOT TW_BUILD_WASM)
+            target_sources(timewarp_ui PRIVATE src/ui/main_window_native_compile.cpp)
+        endif()
 
         target_include_directories(timewarp_ui
             PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -802,6 +808,9 @@ if(TIME_WARP_QT_FOUND)
             add_executable(time_warp_ide tools/time_warp_ide.cpp)
         endif()
         target_link_libraries(time_warp_ide PRIVATE timewarp::ui)
+        if(TARGET time_warp_native_compile)
+            add_dependencies(time_warp_ide time_warp_native_compile)
+        endif()
         timewarp_enable_warnings(time_warp_ide)
         if(TW_BUILD_WASM)
             timewarp_enable_wasm(time_warp_ide)
@@ -983,6 +992,16 @@ if(TIME_WARP_QT_FOUND)
             target_include_directories(ui_document_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
             timewarp_enable_warnings(ui_document_tests)
             add_test(NAME ui_document_tests COMMAND ui_document_tests)
+            if(TARGET time_warp_native_compile)
+                add_executable(ui_native_compile_tests tests/ui_native_compile_tests.cpp)
+                target_link_libraries(ui_native_compile_tests PRIVATE timewarp::ui)
+                target_include_directories(ui_native_compile_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+                add_dependencies(ui_native_compile_tests time_warp_native_compile)
+                timewarp_enable_warnings(ui_native_compile_tests)
+                add_test(NAME ui_native_compile_tests COMMAND ui_native_compile_tests)
+                set_tests_properties(ui_native_compile_tests PROPERTIES TIMEOUT 420)
+            endif()
+
 
             # The canvas is a separate binary from the documents because it has
             # no window: it is a model and a painter, and testing the model

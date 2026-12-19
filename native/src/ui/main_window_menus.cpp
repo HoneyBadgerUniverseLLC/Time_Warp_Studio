@@ -441,6 +441,15 @@ void MainWindow::buildMenuBar() {
     // warning about an ambiguous shortcut and firing whichever it prefers, so one
     // owner is not tidiness, it is the difference between working and not.
     add(run, tr("&Run"), QKeySequence{Qt::Key_F9}, [this] { runCurrentDocument(); });
+#ifndef Q_OS_WASM
+    add(run, tr("Build Native Executable..."), QKeySequence{},
+        [this] { buildNativeDocumentDialog(false); })
+        ->setObjectName(QStringLiteral("buildNativeExecutableAction"));
+    add(run, tr("Build and Run Native..."), QKeySequence{},
+        [this] { buildNativeDocumentDialog(true); })
+        ->setObjectName(QStringLiteral("buildRunNativeAction"));
+#endif
+
     add(run, tr("Run &Selection"), timewarp::core::keySequence(Qt::CTRL, Qt::Key_F9),
         [this] { runSelection(); })
         ->setObjectName(QStringLiteral("runSelectionAction"));

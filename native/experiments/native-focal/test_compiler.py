@@ -109,10 +109,110 @@ class CompilerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
 
-    def test_arithmetic_not_supported(self):
-        result = self.emit('01.10 T 1+2\n')
+    def test_numeric_literal(self):
+        self.native('01.10 T 42\n', "42.00\n")
+        self.native('01.10 T -3\n', "-3.00\n")
+        self.native('01.10 TYPE +3\n', "3.00\n")
+        self.native('01.10 T 001\n', "1.00\n")
+
+    def test_arithmetic_addition(self):
+        # Test basic addition
+        self.native('01.10 T 2+3\n', "5.00\n")
+
+    def test_arithmetic_subtraction(self):
+        # Test basic subtraction
+        self.native('01.10 T 5-3\n', "2.00\n")
+
+    def test_arithmetic_negative_result(self):
+        # Test negative result
+        self.native('01.10 T 3-5\n', "-2.00\n")
+
+    def test_arithmetic_zero_result(self):
+        # Test zero result
+        self.native('01.10 T 5-5\n', "0.00\n")
+
+    def test_arithmetic_negative_operand(self):
+        # Test negative operand
+        self.native('01.10 T -3+5\n', "2.00\n")
+
+    def test_arithmetic_large_positive(self):
+        # Test maximum positive value
+        self.native('01.10 T 32767+0\n', "32767.00\n")
+
+    def test_arithmetic_large_negative(self):
+        # Test maximum negative value
+        self.native('01.10 T -32768+0\n', "-32768.00\n")
+
+    def test_arithmetic_max_sum(self):
+        self.native('01.10 T 32767+32767\n', "65534.00\n")
+        self.native('01.10 T -32768-32767\n', "-65535.00\n")
+
+    def test_arithmetic_max_difference(self):
+        self.native('01.10 T 32767--32768\n', "65535.00\n")
+        self.native('01.10 T 2+-3\n', "-1.00\n")
+
+    def test_arithmetic_multiple_statements(self):
+        # Test multiple arithmetic statements
+        self.native('01.10 T 1+2\n02.10 T 3-1\n', "3.00\n2.00\n")
+
+    def test_arithmetic_mixed_literal_numeric(self):
+        # Test mixed literal and numeric output
+        self.native('01.10 T "literal"\n02.10 T 42+1\n', "literal\n43.00\n")
+
+    def test_arithmetic_with_spaces(self):
+        # Test arithmetic with spaces around operators
+        self.native('01.10 T 2 + 3\n', "5.00\n")
+        self.native('01.10 T 5 - 2\n', "3.00\n")
+
+    def test_arithmetic_overflow_rejected(self):
+        # Test overflow rejection
+        result = self.emit('01.10 T 32768+0\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_underflow_rejected(self):
+        # Test underflow rejection
+        result = self.emit('01.10 T -32769+0\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_invalid_operator_rejected(self):
+        # Test invalid operator rejection
+        result = self.emit('01.10 T 2*3\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_multiple_operators_rejected(self):
+        # Test multiple operators rejection
+        result = self.emit('01.10 T 2+3-1\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_suffix_rejected(self):
+        # Test suffix rejection
+        result = self.emit('01.10 T 2.5+3\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_trailing_tokens_rejected(self):
+        # Test trailing tokens rejection
+        result = self.emit('01.10 T 2+3 extra\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_arithmetic_malformed_and_no_partial_c(self):
+        for operand in ('42junk', '2+', '+', '- 3', '2-(-3)', '2,3',
+                        '999999999999999999999999999999', '2+32768', '2--32769'):
+            with self.subTest(operand=operand):
+                result = self.emit('01.10 T "valid first"\n02.10 T ' + operand + '\n')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line 2", result.stderr)
+
+    def test_arithmetic_emits_operations(self):
+        result = self.emit('01.10 T 2+3\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("(long)(2) + (long)(3)", result.stdout)
 
     def test_other_commands_not_supported(self):
         result = self.emit('01.10 PRINT "hello"\n')

@@ -15,6 +15,7 @@
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QMouseEvent>
+#include <QProcess>
 #include <QScrollBar>
 #include <QToolButton>
 #ifdef TIME_WARP_HAVE_PRINT
@@ -695,6 +696,9 @@ void MainWindow::runSource(CodeEditor* editor, const QString& source) {
 }
 
 void MainWindow::stopEngines() {
+#ifndef Q_OS_WASM
+    stopNativeArtifactJob();
+#endif
     // Wait in slices, draining the canvas in between.
     //
     // A runner that is blocked in `CanvasCommandQueue::push` -- the ring is full
@@ -740,6 +744,13 @@ void MainWindow::stopEngines() {
 }
 
 void MainWindow::stopRunningDocument() {
+#ifndef Q_OS_WASM
+    if (native_artifact_job_ != nullptr) {
+        stopEngines();
+        setExecutionState(tr("stopped"), tr("Stopped native build or executable"));
+        return;
+    }
+#endif
     const bool scheme_running = runner_ != nullptr && runner_->isRunning();
     const bool native_running = native_runner_ != nullptr && native_runner_->isRunning();
     if (!scheme_running && !native_running) {
