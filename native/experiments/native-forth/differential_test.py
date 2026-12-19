@@ -31,6 +31,16 @@ FIXTURES = [
     ("combined", "5 3 + DUP 2 - SWAP . . CR", b"8 6 \n"),
     ("stack-order", "1 2 3 . . . CR", b"3 2 1 \n"),
     ("no-output", "1 2 + DROP", b""),
+    ("multiplication", "2 3 * . CR", b"6 \n"),
+    ("zero-multiplication", "5 0 * . CR", b"0 \n"),
+    ("negative-multiplication", "-3 4 * . CR", b"-12 \n"),
+    ("negative-both-multiplication", "-3 -4 * . CR", b"12 \n"),
+    ("colon-definition", ": SQUARE DUP * ; 4 SQUARE . CR", b"16 \n"),
+    ("twice-definition", ": TWICE DUP + ; 5 TWICE . CR", b"10 \n"),
+    ("nested-definitions", ": TWICE DUP + ; : FOURX TWICE TWICE ; 3 FOURX . CR", b"12 \n"),
+    ("lowercase-word", ": inc 1 + ; 9 INC . CR", b"10 \n"),
+    ("multiple-calls", ": ONE 1 ; ONE . ONE . CR", b"1 1 \n"),
+    ("inc-definition", ": INC 1 + ; 9 INC . CR", b"10 \n"),
 ]
 
 

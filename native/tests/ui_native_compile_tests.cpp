@@ -178,6 +178,10 @@ int main(int argc, char** argv) {
                  QStringLiteral(" arithmetic"));
     languageCase({"scheme", "(define x 2)\n(display (* x 3)) (newline)\n", "6\n"},
                  dir, QStringLiteral(" bindings"));
+    languageCase({"pilot", "C: #X=2+3\nT: Result #X\nE:\n", "Result 5\n"},
+                 dir, QStringLiteral(" compute"));
+    languageCase({"forth", ": SQUARE DUP * ; 4 SQUARE . CR\n", "16 \n"},
+                 dir, QStringLiteral(" definition"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Experimental PILOT-to-C frontend. No interpreter embedding.
+#include <charconv>
 #include <fstream>
 #include <map>
 #include <vector>
@@ -42,7 +43,7 @@ std::string encode_octal(std::string_view s) {
     }
     return result;
 }
-enum class Kind { Text, Jump, Label, End };
+enum class Kind { Text, Jump, Label, End, Compute };
 struct Instruction {
     Kind kind;
     std::string value;
@@ -56,9 +57,86 @@ std::string label_name(Parser& p) {
     return name;
 }
 
+bool letter(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+bool digit(char c) { return c >= '0' && c <= '9'; }
+bool name_start(char c) { return letter(c) || c == '_'; }
+bool name_char(char c) { return name_start(c) || digit(c); }
+std::string upper(std::string_view text) {
+    std::string name(text);
+    for (char& c : name) if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return name;
+}
+std::string numeric_name(Parser& p) {
+    if (p.pos >= p.line.size() || !name_start(p.line[p.pos])) p.fail("expected numeric variable name");
+    const auto first = p.pos++;
+    while (p.pos < p.line.size() && name_char(p.line[p.pos])) ++p.pos;
+    if (p.pos - first > 32) p.fail("numeric variable name exceeds 32 characters");
+    return upper(p.line.substr(first, p.pos - first));
+}
+using Variables = std::map<std::string, std::size_t>;
+std::string operand(Parser& p, const Variables& vars) {
+    p.space();
+    if (p.pos == p.line.size()) p.fail("missing numeric operand");
+    if (p.line[p.pos] == '#') {
+        ++p.pos;
+        const auto name = numeric_name(p);
+        const auto it = vars.find(name);
+        if (it == vars.end()) p.fail("undefined numeric variable: " + name);
+        return "v" + std::to_string(it->second);
+    }
+    const bool negative = p.line[p.pos] == '-';
+    if (negative || p.line[p.pos] == '+') ++p.pos;
+    const auto first = p.pos;
+    while (p.pos < p.line.size() && digit(p.line[p.pos])) ++p.pos;
+    if (p.pos == first) p.fail("expected bounded decimal integer or #variable");
+    long magnitude = 0;
+    const auto result = std::from_chars(p.line.data()+first, p.line.data()+p.pos, magnitude);
+    if (result.ec != std::errc{} || result.ptr != p.line.data()+p.pos ||
+        magnitude > (negative ? 32768L : 32767L)) p.fail("integer operand outside -32768..32767");
+    return std::to_string(negative ? -magnitude : magnitude) + "LL";
+}
+std::string expression(Parser& p, const Variables& vars, bool& arithmetic) {
+    const auto left = operand(p, vars);
+    if (p.done()) return left;
+    const char op = p.line[p.pos++];
+    if (op != '+' && op != '-') p.fail("expected + or -");
+    const auto right = operand(p, vars);
+    p.finish();
+    arithmetic = true;
+    return "checked(" + left + " " + op + " " + right + ")";
+}
+std::string output_text(std::string_view text, const Variables& vars) {
+    std::ostringstream body;
+    const auto literal = [&body](std::string_view part) {
+        if (!part.empty()) body << "    if (fputs(\"" << encode_octal(part)
+                                << "\", stdout) == EOF) return 1;\n";
+    };
+    std::size_t pos = 0, first = 0;
+    while (pos < text.size()) {
+        if (text[pos] != '#' || pos + 1 >= text.size() || !name_start(text[pos+1])) {
+            ++pos;
+            continue;
+        }
+        auto end = pos + 2;
+        while (end < text.size() && name_char(text[end])) ++end;
+        const auto it = vars.find(upper(text.substr(pos+1,end-pos-1)));
+        if (it != vars.end()) {
+            literal(text.substr(first,pos-first));
+            body << "    if (printf(\"%lld\", v" << it->second << ") < 0) return 1;\n";
+            first = end;
+        }
+        pos = end;
+    }
+    literal(text.substr(first));
+    body << "    if (putchar('\\n') == EOF) return 1;\n";
+    return body.str();
+}
+
 std::string compile(std::istream& input) {
     std::vector<Instruction> code;
     std::map<std::string, std::size_t> labels;
+    Variables vars;
+    bool arithmetic = false, numeric = false, flow = false;
     bool ended=false;
     std::string line;
     int physical=0;
@@ -72,6 +150,7 @@ std::string compile(std::istream& input) {
         if(p.done()) continue;
         if(ended) p.fail("statement after END");
         if(p.take('*')) {
+            flow = true;
             auto name = label_name(p);
             if(!labels.emplace(name, code.size()).second) p.fail("duplicate label");
             code.push_back({Kind::Label, name, physical});
@@ -84,15 +163,36 @@ std::string compile(std::istream& input) {
             const auto end = line.find_last_not_of(' ');
             const auto text = end == std::string::npos || end < p.pos
                 ? std::string_view{} : p.line.substr(p.pos, end-p.pos+1);
-            if(text.find_first_of("$#") != std::string_view::npos)
-                p.fail("variable substitution is unsupported");
-            code.push_back({Kind::Text, std::string(text), physical});
+            if (text.find('$') != std::string_view::npos)
+                p.fail("string variable substitution is unsupported");
+            numeric = numeric || text.find('#') != std::string_view::npos;
+            code.push_back({Kind::Text, output_text(text, vars), physical});
         } else if(cmd=="J") {
             if(!p.take(':')) p.fail("expected colon after J");
+            flow = true;
             code.push_back({Kind::Jump, label_name(p), physical});
         } else if(cmd=="R") {
             if(!p.take(':')) p.fail("expected colon after R");
             // Remarks are ignored, just consume the line
+        } else if(cmd=="C") {
+            if (!p.take(':') || !p.take('#')) p.fail("expected C: #variable = expression");
+            const auto name = numeric_name(p);
+            if (!p.take('=')) p.fail("expected =");
+            const auto value = expression(p, vars, arithmetic);
+            numeric = true;
+            std::ostringstream generated;
+            const auto it = vars.find(name);
+            if (it == vars.end()) {
+                if (vars.size() >= 1024) p.fail("too many numeric variables");
+                const auto id = vars.size();
+                vars.emplace(name, id);
+                generated << "    long long v" << id << " = " << value << ";\n"
+                          << "    (void)v" << id << ";\n";
+            } else {
+                generated << "    v" << it->second << " = " << value << ";\n"
+                          << "    (void)v" << it->second << ";\n";
+            }
+            code.push_back({Kind::Compute, generated.str(), physical});
         } else if(cmd=="E") {
             if(!p.take(':')) p.fail("expected colon after E");
             p.finish();
@@ -104,6 +204,9 @@ std::string compile(std::istream& input) {
     }
     if(input.bad()) throw std::runtime_error("source read failed");
     if(!ended) throw std::runtime_error("line "+std::to_string(physical+1)+": missing END");
+    if (numeric && flow)
+        throw std::runtime_error("line " + std::to_string(physical) +
+            ": numeric computation/substitution cannot be mixed with jumps or labels");
     // Every statement, even unreachable ones, must be valid.
     for(std::size_t i=0; i<code.size(); ++i) {
         const auto& op=code[i];
@@ -120,12 +223,17 @@ std::string compile(std::istream& input) {
         const auto& op=code[i];
         if(op.kind==Kind::End) break;
         if(op.kind==Kind::Jump) { i=labels.at(op.value); continue; }
-        if(op.kind==Kind::Text)
-            body<<"    if (puts(\""<<encode_octal(op.value)<<"\") == EOF) return 1;\n";
+        if(op.kind==Kind::Text || op.kind==Kind::Compute) body << op.value;
         ++i;
     }
     std::ostringstream out;
     out<<"#include <stdio.h>\n#include <stdlib.h>\n";
+    if (arithmetic) {
+        out << "static long long checked(long long value) {\n"
+               "    if (value < -2147483648LL || value > 2147483647LL) {\n"
+               "        fputs(\"numeric result outside signed 32-bit range\\n\", stderr);\n"
+               "        exit(1);\n    }\n    return value;\n}\n";
+    }
     out<<"int main(void) {\n"<<body.str();
     out<<"    return 0;\n}\n";
     return out.str();

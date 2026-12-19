@@ -121,7 +121,7 @@ class CompilerTests(unittest.TestCase):
         self.reject(" " * (1024 * 1024 + 1), "source exceeds")
 
     def test_unsupported_token(self):
-        for source in (": WORD 1 ;", "JUNK", "END", "1 2+", "2.0", "1 . CR WRONG"):
+        for source in (": WORD UNKNOWN ;", "JUNK", "END", "1 2+", "2.0", "1 . CR WRONG"):
             with self.subTest(source=source):
                 self.reject(source, "unsupported token")
 
@@ -162,6 +162,64 @@ class CompilerTests(unittest.TestCase):
 
     def test_noncommutative_order(self):
         self.native("4 7 SWAP - .", "3 ")
+
+    def test_multiplication(self):
+        self.native("2 3 * . CR", "6 \n")
+        self.native("5 0 * . CR", "0 \n")
+        self.native("-3 4 * . CR", "-12 \n")
+        self.native("3 -4 * . CR", "-12 \n")
+        self.native("-3 -4 * . CR", "12 \n")
+
+    def test_colon_definitions(self):
+        self.native(": SQUARE DUP * ; 4 SQUARE . CR", "16 \n")
+        self.native(": TWICE DUP + ; 5 TWICE . CR", "10 \n")
+        self.native(": TWICE DUP + ; : FOURX TWICE TWICE ; 3 FOURX . CR", "12 \n")
+        self.native(": INC 1 + ; 9 INC . CR", "10 \n")
+
+    def test_case_insensitive_definitions(self):
+        self.native(": square dup * ; 4 SQUARE . CR", "16 \n")
+        self.native(": Twice DUP + ; 5 TWICE . CR", "10 \n")
+
+    def test_definition_underflow(self):
+        self.reject(": WORD + ; 1 WORD", "stack underflow")
+
+    def test_recursive_definitions(self):
+        self.reject(": RECURSIVE RECURSIVE ;", "unsupported token")
+
+    def test_duplicate_definitions(self):
+        self.reject(": WORD 1 ; : WORD 2 ;", "duplicate definition")
+
+    def test_builtin_redefinition(self):
+        self.reject(": + 1 ;", "builtin")
+
+    def test_forward_reference(self):
+        self.reject(": USE-FORWARD FORWARD ; : FORWARD 1 ;", "unsupported token")
+
+    def test_multiplication_limits(self):
+        minimum = "-32768 " + "DUP + "*48
+        self.native(minimum + "1 * . CR", "-9223372036854775808 \n")
+        self.native(minimum + "0 * . CR", "0 \n")
+        self.native(minimum + "-1 * .", "", 1)
+        self.native("-1 " + minimum + "* .", "", 1)
+        self.native(minimum + "2 * .", "", 1)
+        self.native("2 " + minimum + "* .", "", 1)
+        self.native("32767 DUP * DUP * DUP * .", "", 1)
+
+    def test_definitions_bounds_and_repeated_calls(self):
+        self.native(": WORD 1 ; WORD . WORD . CR", "1 1 \n")
+        self.native(": EMPTY ; EMPTY CR", "\n")
+        for source in (": FOO : BAR 1 ; ;", ": FOO 1", ";", ": 123 1 ;", ": "+"A"*33+" 1 ;"):
+            result = self.emit("1 . " + source)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+        defs = ": W0 CR ; "
+        for i in range(1, 12):
+            defs += f": W{i} W{i-1} W{i-1} ; "
+        self.reject(defs, "expanded token count")
+        self.reject(": WORD " + "CR "*512 + "; WORD WORD WORD", "expanded instruction count")
+
+    def test_nested_definitions(self):
+        self.native(": INNER DUP * ; : OUTER INNER 2 + ; 3 OUTER . CR", "11 \n")
 
 
 if __name__ == "__main__":

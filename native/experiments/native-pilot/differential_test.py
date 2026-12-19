@@ -21,6 +21,14 @@ FIXTURES = [
     ("empty", "T:\nE:\n", b"\n"),
     ("no-output", "R: only remark\nE:\n", b""),
     ("punctuation", 'T: a "quote" \\ 123 ??!\nE:\n', b'a "quote" \\ 123 ??!\n'),
+    ("numeric-assign", "C: #X=5\nT: #X\nE:\n", b"5\n"),
+    ("numeric-arithmetic", "C: #X=2+3\nT: #X\nE:\n", b"5\n"),
+    ("numeric-reference", "C: #X=4\nC: #X=#X+2\nT: #X\nE:\n", b"6\n"),
+    ("numeric-interpolation", "C: #X=2\nT: x=#X end\nE:\n", b"x=2 end\n"),
+    ("case-numeric", "C: #x=4\nT: #X #x #X1 #x_\nE:\n", b"4 4 #X1 #x_\n"),
+    ("numeric-chunks", "C: #ABC=7\nT: #ABCD #ABC! #ABC_2\nE:\n", b"#ABCD 7! #ABC_2\n"),
+    ("numeric-negative", "C: #X=-32768\nT: #X\nE:\n", b"-32768\n"),
+    ("undefined-variable", "T: #UNDEFINED\nE:\n", b"#UNDEFINED\n"),
 ]
 
 
@@ -79,7 +87,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented literal-text subset is compared; no failures are excluded.")
+    print("Only the documented literal-text, forward-jump and bounded numeric subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

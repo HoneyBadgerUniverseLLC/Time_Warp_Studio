@@ -4,61 +4,44 @@ Experimental C++20 CLI that compiles a subset of PILOT to C11. No interpreter em
 
 ## Scope
 
-This frontend supports only:
+- `T:`: literal text; numeric `#name` substitution.
+- `C: #name = expression`: bounded integer variable assignment.
+- `R:`: ignored remark lines.
+- `E:`: final end statement.
+- Case-sensitive ASCII-letter labels (`*LABEL`) and unconditional forward
+  jumps (`J: LABEL`) in programs without numeric computation or substitution.
 
-- `T:` - Type literal text (trimmed outer spaces, internal spaces preserved)
-- `R:` - Ignored remark lines
-- `E:` - Final end statement
-- Blank lines (ignored)
-- Labels (`*LABEL`, ASCII letters only, case-sensitive to match the interpreter)
-- Unconditional forward jumps (`J: LABEL`)
+Numeric expressions contain one signed decimal literal (-32768 through 32767)
+or previously assigned `#variable`, optionally followed by + or - and a
+second such operand. Variables are case-insensitive, with ASCII letter or
+underscore first, then letters, digits or underscores, up to 32 characters.
+Unassigned numeric references in computation are rejected; unassigned markers
+in text remain literal. Arithmetic is emitted to C with signed 32-bit runtime
+range checks. At most 1024 numeric variables and 1 MiB source are supported.
 
 ## Limitations
 
-The following are **NOT** supported and will cause compilation errors:
+String substitution, input, matching, conditional/backward jumps, subroutines,
+and combining numeric computation/substitution with jumps or labels are not
+supported by this subset. Unsupported source is rejected with no partial C.
 
-- Variable substitution (`$NAME` or `#NAME`)
-- Backward jumps, duplicate/undefined labels, and conditional jumps (`JY:`, `JN:`)
-- Conditionals (`IF...THEN`)
-- Input (`A:`)
-- Matching (`M:`)
-- Computation (`C:`)
-- Subroutines (`U:`)
-- Any other PILOT commands
+Mac ARM64 qualification: 21 compiler tests and 20 exact interpreter/native
+output comparisons passed within the documented subset.
 
-## Usage
+## Build and test
 
-```bash
-native-pilot-compiler SOURCE.pilot > OUTPUT.c
-cc -std=c11 -Wall -Wextra -Werror -pedantic OUTPUT.c -o program
+```sh
+c++ -std=c++20 -Wall -Wextra -Werror -pedantic main.cpp -o frontend
+./frontend program.pilot > program.c
+cc -std=c11 -Wall -Wextra -Werror -pedantic program.c -o program
 ./program
+python3 -B test_compiler.py -v
+python3 -B differential_test.py --lang-cli /path/to/lang_cli
 ```
 
-## Example
-
-```pilot
-T: Hello, World
-E:
-```
-
-Compiles to C:
-
-```c
-#include <stdio.h>
-#include <stdlib.h>
-int main(void) {
-    if (puts("Hello, World") == EOF) return 1;
-    return 0;
-}
-```
-
-## Output Format
-
-Text is encoded as fixed 3-digit octal strings in C source. No raw text interpolation into C code.
-
-Source is limited to 1 MiB of printable ASCII with LF or CRLF line endings. A final empty E: is required. This is not full interpreter parity; no IDE integration yet.
-
-Run qualification: `python3 native/experiments/native-pilot/test_compiler.py -v`.
+Text chunks are encoded as fixed three-digit octal strings in C source. No raw
+source text is interpolated into C. A final empty E: is required. The frontend
+is available through the desktop Run menu's native build actions.
 
 ## License
 

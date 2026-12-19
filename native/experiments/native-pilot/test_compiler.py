@@ -69,7 +69,7 @@ class CompilerTests(unittest.TestCase):
     def test_invalid_commands(self):
         bad = ["10 PRINT 1", "J: LABEL", "A:$NAME", "M: MATCH", "C: COMPUTE",
                "U: SUBROUTINE", "GOTO 20", "IF 1 THEN 2", "T junk", "R junk",
-               "E junk", "T: $NAME\nE:\n", "T: #NAME\nE:\n", "T: café\nE:\n", "T: x\x00y\nE:\n", "E: text\n", "T: text\nJ: skip\nE:\n", "T: text\nT: more\nJ: skip\nE:\n"]
+               "E junk", "T: $NAME\nE:\n", "C: #NAME=\nE:\n", "T: café\nE:\n", "T: x\x00y\nE:\n", "E: text\n", "T: text\nJ: skip\nE:\n", "T: text\nT: more\nJ: skip\nE:\n"]
         for source in bad:
             with self.subTest(source=source):
                 result = self.emit(source)
@@ -122,6 +122,83 @@ class CompilerTests(unittest.TestCase):
         result = self.emit('T: ' + "x" * (1024 * 1024) + "\nE:\n")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+    def test_numeric_variables(self):
+        # Test basic variable assignment
+        self.native('C: #X=5\nT: #X\nE:\n', "5\n")
+
+        # Test arithmetic expression
+        self.native('C: #X=2+3\nT: #X\nE:\n', "5\n")
+
+        # Test variable reference in expression
+        self.native('C: #X=4\nC: #X=#X+2\nT: #X\nE:\n', "6\n")
+
+        # Test variable interpolation with text
+        self.native('C: #X=2\nT: x=#X end\nE:\n', "x=2 end\n")
+
+        # Test undefined variable (should output literal #UNDEFINED)
+        self.native('T: #UNDEFINED\nE:\n', "#UNDEFINED\n")
+
+    def test_numeric_range(self):
+        # Test valid range
+        self.native('C: #X=32767\nT: #X\nE:\n', "32767\n")
+        self.native('C: #X=-32768\nT: #X\nE:\n', "-32768\n")
+
+        # Test invalid range (should fail)
+        result = self.emit('C: #X=32768\nE:\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line", result.stderr)
+
+    def test_mixed_compute_and_jumps(self):
+        # Test that compute statements cannot be mixed with jumps/labels
+        result = self.emit('C: #X=5\nJ: LABEL\n*LABEL\nE:\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("line", result.stderr)
+
+    def test_numeric_case_boundaries_and_literal_chunks(self):
+        self.native('C: #a_1=3\nC: #B=#A_1+2\nT: #b #A_1\nE:\n', "5 3\n")
+        self.native('C: #ABC=7\nT: #ABCD #ABC! #ABC_2\nE:\n', "#ABCD 7! #ABC_2\n")
+        self.native('T: #X\nC: #X=5\nT: #X#X !#X\nE:\n', "#X\n55 !5\n")
+
+    def test_numeric_invalid_no_partial_c(self):
+        for bad in ('C: #X=32768', 'C: #X=-32769', 'C: #X=#UNDEFINED',
+                    'C: #X=1+2+3', 'C: #X=1*2', 'C: #X=1/2', 'C: #X=1 junk',
+                    'C: #X=99999999999999999999', 'C: #'+'a'*33+'=1',
+                    'C: #X=3;system', 'C: X=2'):
+            with self.subTest(bad=bad):
+                result = self.emit('T: valid\n'+bad+'\nE:\n')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line", result.stderr)
+
+    def test_numeric_runtime_overflow(self):
+        source = "C: #X=32767\n" + "C: #X=#X+#X\n"*18 + "T: #X\nE:\n"
+        result = self.emit(source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        c = self.work / "overflow.c"
+        exe = self.work / "overflow"
+        c.write_text(result.stdout)
+        subprocess.run(shlex.split(os.environ.get("CC", "cc")) +
+                       ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                        str(c), "-o", str(exe)], check=True, timeout=30)
+        run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=5)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("signed 32-bit range", run.stderr)
+
+    def test_generated_native_operations(self):
+        result = self.emit('C: #X=3\nC: #X=#X+2\nT: #X\nE:\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("long long v0", result.stdout)
+        self.assertIn("checked(v0 + 2LL)", result.stdout)
+
+    def test_compute_expressions(self):
+        # Test various arithmetic operations
+        self.native('C: #A=10\nC: #B=#A+5\nT: #B\nE:\n', "15\n")
+        self.native('C: #A=10\nC: #B=#A-3\nT: #B\nE:\n', "7\n")
+        self.native('C: #A=4\nC: #B=#A+-2\nT: #B\nE:\n', "2\n")
 
 
 if __name__ == "__main__":
