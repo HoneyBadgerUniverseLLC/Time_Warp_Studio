@@ -1,16 +1,18 @@
 name: Native compiler experiment
 on:
   push:
-    branches: [main, 'experiment/native-basic-compiler-*', 'experiment/native-pilot-compiler-*']
+    branches: [main, 'experiment/native-basic-compiler-*', 'experiment/native-pilot-compiler-*', 'experiment/native-rexx-compiler-*']
     paths:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'
+      - 'native/experiments/native-rexx/**'
       - '.github/workflows/native-compiler-experiment.yml'
   pull_request:
     branches: [main]
     paths:
       - 'native/experiments/native-basic/**'
       - 'native/experiments/native-pilot/**'
+      - 'native/experiments/native-rexx/**'
       - '.github/workflows/native-compiler-experiment.yml'
 permissions:
   contents: read
@@ -26,3 +28,5 @@ jobs:
         run: python3 -B native/experiments/native-basic/test_compiler.py -v
       - name: Compile and qualify native PILOT artifacts
         run: python3 -B native/experiments/native-pilot/test_compiler.py -v
+      - name: Compile and qualify native REXX artifacts
+        run: python3 -B native/experiments/native-rexx/test_compiler.py -v
