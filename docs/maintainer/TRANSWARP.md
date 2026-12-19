@@ -13,6 +13,7 @@ See [lineage and native compiler program](LINEAGE-AND-COMPILERS.md) for the
 historical evidence and the executable-producing compiler acceptance contract.
 
 Native compilation is a core requirement, distinct from player export.
+
 - Keep C++20/Qt6 and the ten existing languages working; avoid a rewrite that
   abandons verified interpreters. Preserve project format compatibility.
 - Make whole-project workflows a priority: deterministic project inspection,

@@ -5,8 +5,8 @@ needed to run all ten languages is in the repository: there is no interpreter to
 and nothing is fetched at run time. This page takes a machine with a Linux distribution
 on it to a program running in the application, and then to a build you can work on.
 
-If you would rather not build anything, the [front page](../../README.md#install) lists
-the available release formats; come back here for the first program.
+This guide is inherited from Time Warp Studio. TransWarp has no approved
+installer; see the [development build instructions](../../README.md#development).
 
 ---
 

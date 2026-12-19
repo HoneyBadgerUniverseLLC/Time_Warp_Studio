@@ -1,6 +1,9 @@
 # Architecture
 
-## Time Warp Studio v35.0.0 — System design
+## TransWarp Studio v0.1.0 — Inherited system design
+
+The design below describes the Studio 35 foundation. TransWarp extensions and
+compiler boundaries are planned in [delivery milestones](DELIVERY-MILESTONES.md).
 
 The application is one process on Linux, or the same process compiled to WebAssembly
 for a browser. Ten interpreters, the Qt 6 window that drives them, the lesson

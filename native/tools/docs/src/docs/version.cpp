@@ -94,8 +94,8 @@ std::vector<Requirement> requirements_of(const fs::path& root, std::string_view 
     // The release record lives in the history archive. It is a heading of any
     // level there, because it sits under the part that owns it, so the check is
     // "a heading whose text is [version] - date" rather than "a level-two heading".
-    return {{root / "docs" / "project" / "history.md",
-             "a release section headed '[X.Y.Z] - <date>'"}};
+    return {{root / "docs" / "project" / "transwarp-history.md",
+             "a version record headed '[X.Y.Z] - <date>'"}};
 }
 
 /// The copy's new text, or the same text when it already agrees. `badge` selects
@@ -134,9 +134,9 @@ std::optional<std::string> updated_text(const Copy& copy, const std::string& con
         return no_match();
     }
 
-    // `(?m)^## Time Warp Studio v[0-9.]+ ` -- the architecture guide's title, which
+    // `(?m)^## TransWarp Studio v[0-9.]+ ` -- the architecture guide's title, which
     // is the one heading that states the version.
-    constexpr std::string_view kTitle = "## Time Warp Studio v";
+    constexpr std::string_view kTitle = "## TransWarp Studio v";
     for (std::size_t at = content.find(kTitle); at != std::string::npos;
          at = content.find(kTitle, at + 1)) {
         if (at != 0 && content[at - 1] != '\n') {
