@@ -65,7 +65,8 @@ void standalone(const QString& path, const QByteArray& expected) {
     TW_CHECK(process.readAllStandardError().isEmpty());
 }
 
-void languageCase(const Fixture& fixture, const QTemporaryDir& dir) {
+void languageCase(const Fixture& fixture, const QTemporaryDir& dir,
+                  const QString& variant = {}) {
     announce(fixture.key);
     const auto language = languageFromKey(QString::fromLatin1(fixture.key));
     const auto suffixes = extensions(language);
@@ -75,7 +76,7 @@ void languageCase(const Fixture& fixture, const QTemporaryDir& dir) {
     if (!suffix.startsWith(QLatin1Char('.'))) {
         suffix.prepend(QLatin1Char('.'));
     }
-    const QString source = writeFile(dir, QString::fromLatin1(fixture.key) + suffix,
+    const QString source = writeFile(dir, QString::fromLatin1(fixture.key) + variant + suffix,
                                      QByteArray(fixture.source));
     MainWindow window;
     TW_CHECK(window.openFile(source));
@@ -89,8 +90,8 @@ void languageCase(const Fixture& fixture, const QTemporaryDir& dir) {
     TW_CHECK(console != nullptr);
     if (console == nullptr) { return; }
 
-    const auto build = exePath(dir, QString::fromLatin1(fixture.key) + QStringLiteral(" build artifact"));
-    const auto run = exePath(dir, QString::fromLatin1(fixture.key) + QStringLiteral(" run artifact"));
+    const auto build = exePath(dir, QString::fromLatin1(fixture.key) + variant + QStringLiteral(" build artifact"));
+    const auto run = exePath(dir, QString::fromLatin1(fixture.key) + variant + QStringLiteral(" run artifact"));
     TW_CHECK(window.buildNativeDocumentTo(build, false));
     TW_CHECK_EQ(badgeText(window, "executionBadge").toStdString(), std::string("running"));
     if (complete(window, QStringLiteral("ready"))) {
@@ -171,6 +172,10 @@ int main(int argc, char** argv) {
     for (const auto& fixture : fixtures) {
         languageCase(fixture, dir);
     }
+    languageCase({"rexx", "x=2\ny=3\nSAY x+y\n", "5\n"}, dir,
+                 QStringLiteral(" variables"));
+    languageCase({"focal", "01.10 T 2+3\n", "5.00\n"}, dir,
+                 QStringLiteral(" arithmetic"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }

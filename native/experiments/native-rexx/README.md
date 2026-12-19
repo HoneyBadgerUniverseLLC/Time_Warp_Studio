@@ -1,53 +1,40 @@
-# REXX Native Compiler experiment
+# REXX native compiler experiment
 
-A strict subset of REXX that compiles to C11 with `puts()` calls. No interpreter embedded, no run from compiler.
-
-## What a program looks like
+This strict subset emits standalone C11 without embedding an interpreter.
 
 ```rexx
-SAY 'Hello, World!'
+x = 2
+y = 3
+SAY "Sum:"
+SAY x + y
 ```
 
-Generates:
+One statement per line: `SAY` followed by a single- or double-quoted printable
+ASCII literal or a numeric expression; or a numeric variable assignment.
+Keywords and variable names are case-insensitive. Numeric expressions are a
+signed decimal integer (-32768 through 32767), a previously assigned numeric
+variable, or two such operands with one binary + or - operation. Result values
+are checked at runtime against the signed 32-bit range. Identifiers start
+with an ASCII letter followed by up to 31 letters, digits or underscores.
+Reserved or ambiguous statement names are rejected. Up to 1024 variables
+are supported; assignment and output execute in source order.
 
-```c
-#include <stdio.h>
-#include <stdlib.h>
+Leading/trailing ASCII spaces and CRLF are accepted. Control bytes, non-ASCII
+bytes, doubled quotes, undefined numeric variables, chained expressions and
+unsupported statements fail with diagnostics and no generated C. Source is
+limited to 1 MiB. String variables, procedures, control flow, lists and other
+REXX features are not part of this compiler subset.
 
-int main(void) {
-    if (puts("Hello, World!") == EOF) return 1;
-    return 0;
-}
+## Build and test
+
+```sh
+c++ -std=c++20 -Wall -Wextra -Werror -pedantic main.cpp -o frontend
+./frontend program.rexx > program.c
+cc -std=c11 -Wall -Wextra -Werror -pedantic program.c -o program
+./program
+python3 -B test_compiler.py -v
+python3 -B differential_test.py --lang-cli /path/to/lang_cli
 ```
 
-## Rules
-
-- **One SAY per line**: Each nonblank line must be exactly `SAY` followed by a quoted literal.
-- **Case-insensitive keyword**: `say`, `Say`, `SAY` are all valid.
-- **Quotes preserved**: Single or double quotes, case-sensitive matching inside.
-- **Spaces trimmed outside literal**: Leading/trailing ASCII spaces is removed before/after the quote.
-- **Bytes preserved inside literal**: All bytes (including spaces) are kept exactly as written.
-- **No EXIT needed**: Script ends at EOF.
-- **ASCII only**: Control bytes (<32) and non-ASCII (>126) rejected.
-- **Size limit**: Source must not exceed 1 MiB.
-
-## Rejects
-
-- Any line without `SAY` keyword
-- Missing opening or closing quote
-- Doubled quotes inside literal
-- Trailing tokens after the closing quote
-- Control characters or non-ASCII bytes
-- Multiple statements per line
-
-## Commands used here
-
-| Word | What it does |
-| --- | --- |
-| `SAY '...'` | Prints a value and ends the line |
-
-## Next
-
-Run the actual compiler tests with `python3 native/experiments/native-rexx/test_compiler.py -v`.
-
-This is a deliberately restricted experiment, not full REXX parity or IDE integration.
+Mac ARM64 qualification: 28 compiler tests and 19 exact interpreter/native
+output comparisons passed for the documented subset.

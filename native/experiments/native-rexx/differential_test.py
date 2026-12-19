@@ -18,6 +18,16 @@ FIXTURES = [
     ("empty", "SAY ''\n", b"\n"),
     ("no-output", "\n", b""),
     ("punctuation", 'SAY \'a "quote" 123\'\n', b'a "quote" 123\n'),
+    ("integer-literal", "SAY 42\n", b"42\n"),
+    ("negative-integer", "SAY -3\n", b"-3\n"),
+    ("variable-assignment", "x=5\nSAY x\n", b"5\n"),
+    ("variable-arithmetic", "x=2\ny=3\nSAY x + y\n", b"5\n"),
+    ("variable-subtraction", "x=10\ny=5\nSAY x - y\n", b"5\n"),
+    ("case-insensitive", "X=5\nSAY x\n", b"5\n"),
+    ("reassign", "x=4\nx=x+2\nSAY x\n", b"6\n"),
+    ("mixed", "x=5\nSAY 'Value:'\nSAY x\nSAY 'x=y'\n", b"Value:\n5\nx=y\n"),
+    ("integer-boundary", "SAY -32768\nSAY 32767\n", b"-32768\n32767\n"),
+    ("multiple-assignments", "x=1\ny=2\nz=x+y\nSAY z\nSAY x\n", b"3\n1\n"),
 ]
 
 
@@ -76,7 +86,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented literal SAY subset is compared; no failures are excluded.")
+    print("Only the documented literal and bounded integer variable SAY subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 

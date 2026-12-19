@@ -75,7 +75,7 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(result.stdout, "")
 
     def test_invalid_no_say(self):
-        bad = ["PRINT 'hello'", "LET x = 1", "x = 5", "DO i = 1 TO 3", "IF 1 THEN 2"]
+        bad = ["PRINT 'hello'", "LET x = 1", "x = ", "DO i = 1 TO 3", "IF 1 THEN 2"]
         for source in bad:
             with self.subTest(source=source):
                 result = self.emit(source)
@@ -84,7 +84,7 @@ class CompilerTests(unittest.TestCase):
                 self.assertIn("line", result.stderr)
 
     def test_invalid_no_quotes(self):
-        bad = ['SAY hello', 'SAY 123', 'SAY']
+        bad = ['SAY hello', 'SAY 123junk', 'SAY']
         for source in bad:
             with self.subTest(source=source):
                 result = self.emit(source)
@@ -138,6 +138,75 @@ class CompilerTests(unittest.TestCase):
         result = self.emit('SAY "' + "x" * (1024 * 1024) + '"\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+    def test_integer_literals(self):
+        self.native('SAY 42\n', "42\n")
+        self.native('SAY -3\n', "-3\n")
+
+    def test_variable_assignment(self):
+        self.native('x=5\nSAY x\n', "5\n")
+        self.native('X=5\nSAY x\n', "5\n")  # case insensitive
+
+    def test_variable_arithmetic(self):
+        self.native('x=2\ny=3\nSAY x + y\n', "5\n")
+        self.native('x=4\nx=x+2\nSAY x\n', "6\n")
+
+    def test_mixed_expressions(self):
+        self.native('x=5\nSAY "Value:"\nSAY x\nSAY "x=y"\n', "Value:\n5\nx=y\n")
+        self.native('x=2\ny=3\nSAY x + y\n', "5\n")
+        self.native('x=10\ny=5\nSAY x - y\n', "5\n")
+
+    def test_overflow_handling(self):
+        self.native("x=32767\nx=x+1\nSAY x\n", "32768\n")
+        for start, op in (("32767", "+"), ("-32768", "+")):
+            with self.subTest(start=start):
+                source = "x=" + start + "\n" + ("x=x" + op + "x\n") * 18 + "SAY x\n"
+                result = self.emit(source)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                c = self.work / "overflow.c"
+                exe = self.work / "overflow"
+                c.write_text(result.stdout)
+                subprocess.run(shlex.split(os.environ.get("CC", "cc")) +
+                               ["-std=c11", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                                str(c), "-o", str(exe)], check=True, timeout=30)
+                run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=5)
+                self.assertNotEqual(run.returncode, 0)
+                self.assertEqual(run.stdout, "")
+                self.assertIn("signed 32-bit range", run.stderr)
+
+    def test_uninitialized_variable(self):
+        result = self.emit('SAY x\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+
+    def test_case_insensitive_names(self):
+        self.native('x=5\nSAY X\n', "5\n")
+        self.native('AbC=123\nSAY abc\n', "123\n")
+
+    def test_integer_boundaries_and_signed(self):
+        self.native("SAY -32768\nSAY 32767\nSAY +3\nSAY 32767--32768\n",
+                    "-32768\n32767\n3\n65535\n")
+
+    def test_no_partial_c_and_invalid_grammar(self):
+        for bad in ("x=x+1", "x=", "SAY +", "SAY 32768", "SAY -32769",
+                    "SAY 1+2+3", "SAY 1*2", "SAY 1 extra",
+                    "SAY 1;system", "SAY 'x' || 2", "SAY 99999999999999999999999",
+                    "a"*33+"=1", "x y=1", "SAY 4+MISSING", "SAY=5",
+                    "SAYMORE=1", "PULLX=2", "ELSEX=1", "FORWARD = 1", "RETURN = 1"):
+            with self.subTest(bad=bad):
+                result = self.emit("SAY 'valid first'\n" + bad + "\n")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("line 2", result.stderr)
+
+    def test_generated_c_uses_variables_and_arithmetic(self):
+        result = self.emit("x=1\ny=2\nSAY x+y\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("long long v0", result.stdout)
+        self.assertIn("checked(v0 + v1)", result.stdout)
+
+    def test_multiple_assignments(self):
+        self.native('x=1\ny=2\nz=x+y\nSAY z\nSAY x\n', "3\n1\n")
 
 
 if __name__ == "__main__":
