@@ -203,6 +203,44 @@ class CompilerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
 
+    def test_numeric_messages(self):
+        self.native("Transcript show: 2 + 3; cr.\nTranscript show: 10 - 2 * 3; cr.\n",
+                    "5\n24\n")
+        self.native("Transcript show: 2 - 7; cr.\nTranscript show: 42; cr.", "-5\n42\n")
+        self.native("2 + 3 * 4", "20\n")
+        self.native("1 + 2.\n2 + 3 * 4", "20\n")
+        self.native("1 + 2.\nTranscript show: 'hi'; cr.\n2+3", "hi\n5\n")
+        self.native("1 + 2.\nTranscript show: 'hi'; cr.", "hi\n")
+        result = self.emit("2 + 3 * 4")
+        self.assertIn("tw_value = tw_value + 3LL", result.stdout)
+        self.assertIn("tw_value = tw_value * 4LL", result.stdout)
+
+    def test_numeric_errors_no_partial_output(self):
+        for source in ("-3", "2 - -3", "1 +", "2 / 3", "2147483648", "1 2",
+                       "1+2\n3+4", "Transcript show: 2; cr",
+                       "Transcript show: 1; cr.\n2+",
+                       "1+"+"1+"*256+"1"):
+            with self.subTest(source=source):
+                result = self.emit(source)
+                self.assertNotEqual(result.returncode,0)
+                self.assertEqual(result.stdout,"")
+                self.assertIn("line",result.stderr)
+
+    def test_runtime_arithmetic_overflow(self):
+        for source in ("2147483647 + 1", "2147483647 * 2", "0 - 2147483647 - 2"):
+            result = self.emit(source)
+            self.assertEqual(result.returncode,0,result.stderr)
+            c = self.work/"overflow.c"
+            exe = self.work/"overflow"
+            c.write_text(result.stdout)
+            subprocess.run(shlex.split(os.environ.get("CC","cc")) +
+                           ["-std=c11","-Wall","-Wextra","-Werror","-pedantic",str(c),"-o",str(exe)],
+                           check=True,timeout=30)
+            run=subprocess.run([str(exe)],capture_output=True,text=True,timeout=5)
+            self.assertNotEqual(run.returncode,0)
+            self.assertIn("overflow",run.stderr)
+            self.assertEqual(run.stdout,"")
+
 
 if __name__ == "__main__":
     unittest.main()

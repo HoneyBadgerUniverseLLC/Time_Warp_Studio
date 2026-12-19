@@ -23,7 +23,7 @@ that must also be inventoried and tested.
 | [FOCAL](../languages/tutorials/focal.md) | Numbered TYPE literals and bounded numeric arithmetic | Full numeric formats, variables, sign branching, FOR, DO/RETURN, turtle |
 | [COMAL](../languages/tutorials/comal.md) | Numbered PRINT text, bounded integer assignments and arithmetic | String variables, formatting and separators, selection, loops, procedures/functions, turtle; arrays in the reference |
 | [APL](../languages/tutorials/apl.md) | Bounded scalar and vector arithmetic, scalar extension, negative output notation | Full right-to-left evaluation, higher-rank arrays, additional pervasive functions, shape, reordering/selection, reduce/scan, turtle |
-| [Smalltalk](../languages/tutorials/smalltalk.md) | Literal transcript output | General messages, precedence, variables/blocks, classes/methods, turtle |
+| [Smalltalk](../languages/tutorials/smalltalk.md) | Literal transcript output, bounded numeric binary messages and final expression echo | General messages and full precedence, variables/blocks, classes/methods, turtle |
 | [Scheme](../languages/tutorials/scheme.md) | Literal display/newline, bounded numeric expressions and top-level bindings | Full numeric semantics, lexical scoping and lambdas, conditionals, lists, recursion/loops, turtle |
 
 ## Acceptance gates

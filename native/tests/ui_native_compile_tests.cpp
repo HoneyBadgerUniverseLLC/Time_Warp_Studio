@@ -190,6 +190,8 @@ int main(int argc, char** argv) {
                  QStringLiteral(" assignments"));
     languageCase({"apl", "1 2 3 + 10\n", "11 12 13\n"}, dir,
                  QStringLiteral(" vector"));
+    languageCase({"smalltalk", "Transcript show: 2 + 3 * 4; cr.\n", "20\n"}, dir,
+                 QStringLiteral(" arithmetic"));
     negativeAndSnapshot(dir);
     return tw::test::summary("ui_native_compile");
 }

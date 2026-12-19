@@ -22,6 +22,14 @@ FIXTURES = [
     ("crlf", "Transcript show: 'one'; cr.\r\nTranscript show: 'two'; cr.\r\n", b"one\ntwo\n"),
     ("blank", "\n\n", b""),
     ("empty", "", b""),
+    ('numeric-show', 'Transcript show: 2+3; cr.', b'5\n'),
+    ('precedence', 'Transcript show: 10 - 2 * 3; cr.', b'24\n'),
+    ('negative-result', 'Transcript show: 2-7; cr.', b'-5\n'),
+    ('echo', '2+3*4', b'20\n'),
+    ('last-echo', '1+2.\n2+3*4', b'20\n'),
+    ('mixed', "1+2.\nTranscript show: 'hi'; cr.\n2+3", b'hi\n5\n'),
+    ('no-echo-after-transcript', "1+2.\nTranscript show: 'hi'; cr.", b'hi\n'),
+    ('numeric-literal', 'Transcript show: 42; cr.', b'42\n'),
 ]
 
 
@@ -80,7 +88,7 @@ def main():
                 print(f"FAIL {name}: {error}")
                 failures += 1
     print(f"{len(FIXTURES)-failures}/{len(FIXTURES)} exact comparisons passed.")
-    print("Only the documented Transcript show: literal; cr. subset is compared; no failures are excluded.")
+    print("Only the documented Transcript and numeric-message subset is compared; no failures are excluded.")
     return int(failures != 0)
 
 
