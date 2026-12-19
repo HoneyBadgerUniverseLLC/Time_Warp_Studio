@@ -20,7 +20,7 @@ The Studio is not a virtual-computer emulator. Previously integrated computer sy
 
 ## Where development is going
 
-Studio 20 is the next development version of the same project. It draws on the experience accumulated through JAMES IDE, TempleCode, Super-PILOT and earlier Time Warp releases. The intentional version-number reset leaves published releases and their historical records intact.
+Studio 20 is the next chapter in an ongoing project, not its final edition. It draws on the experience accumulated through JAMES IDE, TempleCode, Super-PILOT and earlier Time Warp releases. Each generation is an opportunity to explore new languages, tools and ideas while preserving what works. The intentional version-number reset leaves published releases and their historical records intact. Time Warp continues.
 
 The focus is on retaining the interpreters and established workflows while extending Studio into a more capable development environment:
 
