@@ -148,6 +148,7 @@ int main(int argc, char** argv) {
     test_immediate_mode_panel_contract();
     test_workspace_fresh_default_is_essentials();
     test_workspace_switch_and_per_preset_memory();
+    test_workspace_splitter_memory();
     test_workspace_reveals_a_hidden_page_on_demand();
     test_workspace_reset_touches_only_the_layout();
     test_workspace_switch_keeps_documents_and_split();

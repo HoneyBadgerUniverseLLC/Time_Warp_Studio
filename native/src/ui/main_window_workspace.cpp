@@ -384,21 +384,20 @@ void MainWindow::saveWorkspaceSnapshot() const {
 void MainWindow::applyWorkspaceSplitters(WorkspacePreset preset) {
     // The preset's own splitter positions, when it has any; otherwise the
     // dividers stay where the user had them, which is the least surprising.
-    const QVariant stored = QSettings{}.value(splittersKey(preset));
-    if (!stored.isValid()) {
-        return;
-    }
+    // QSettings arrays store their size and elements below a prefix, not a
+    // value at the prefix itself. Keep the array context on one live object.
+    QSettings settings;
     QSplitter* const splitters[] = {main_splitter_, editor_column_splitter_,
                                     editor_pane_splitter_, output_canvas_splitter_};
-    const int count = QSettings{}.beginReadArray(splittersKey(preset));
-    for (int index = 0; index < 4; ++index) {
-        QSettings{}.setArrayIndex(index);
-        const QByteArray state = QSettings{}.value(QStringLiteral("state")).toByteArray();
-        if (index < count && !state.isEmpty()) {
+    const int count = settings.beginReadArray(splittersKey(preset));
+    for (int index = 0; index < count && index < 4; ++index) {
+        settings.setArrayIndex(index);
+        const QByteArray state = settings.value(QStringLiteral("state")).toByteArray();
+        if (!state.isEmpty() && splitters[index] != nullptr) {
             splitters[index]->restoreState(state);
         }
     }
-    QSettings{}.endArray();
+    settings.endArray();
 }
 
 void MainWindow::applyWorkspacePreset(WorkspacePreset preset) {

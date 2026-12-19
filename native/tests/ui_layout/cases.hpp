@@ -95,6 +95,7 @@ void test_screen_presets_pair_a_theme_with_its_crt_values();
 void test_immediate_mode_panel_contract();
 void test_workspace_fresh_default_is_essentials();
 void test_workspace_switch_and_per_preset_memory();
+void test_workspace_splitter_memory();
 void test_workspace_reveals_a_hidden_page_on_demand();
 void test_workspace_reset_touches_only_the_layout();
 void test_workspace_switch_keeps_documents_and_split();

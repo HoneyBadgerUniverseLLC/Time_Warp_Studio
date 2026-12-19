@@ -94,6 +94,31 @@ void test_workspace_switch_and_per_preset_memory() {
     QSettings().clear();
 }
 
+void test_workspace_splitter_memory() {
+    announce("workspace splitter memory");
+    QSettings().clear();
+    const std::unique_ptr<MainWindow> window = shownWindow(1600, 960);
+    auto* splitter = window->mainSplitter();
+    window->setWorkspacePreset(WorkspacePreset::Essentials);
+    splitter->setSizes({950, 550});
+    QApplication::processEvents();
+    const double essentials = fraction(splitter, 0);
+
+    window->setWorkspacePreset(WorkspacePreset::Learning);
+    splitter->setSizes({550, 950});
+    QApplication::processEvents();
+    const double learning = fraction(splitter, 0);
+    TW_CHECK(std::abs(essentials - learning) > 0.10);
+
+    window->setWorkspacePreset(WorkspacePreset::Essentials);
+    QApplication::processEvents();
+    TW_CHECK_NEAR(fraction(splitter, 0), essentials, 0.02);
+    window->setWorkspacePreset(WorkspacePreset::Learning);
+    QApplication::processEvents();
+    TW_CHECK_NEAR(fraction(splitter, 0), learning, 0.02);
+    QSettings().clear();
+}
+
 void test_workspace_reveals_a_hidden_page_on_demand() {
     announce("workspace reveal on demand");
     QSettings().clear();
