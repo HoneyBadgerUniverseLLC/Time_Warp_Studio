@@ -69,3 +69,7 @@ Time Warp 2000 is a separate personal native Win32 development project for Windo
 ## Licensing
 
 The current Studio source code is [AGPL-3.0-only](LICENSE), subject to existing grants and applicable third-party terms. The [licence history](docs/migration/LICENSE_REVIEW.md) records the earlier MIT grants and subsequent transition. Classic and other separately licensed components retain their original grants. See the [project notice](NOTICE-HB.md).
+
+## Community
+
+Join the [Honey Badger Universe Discord](https://discord.gg/Vu2sq8WYbN) for informal project discussion. Please use GitHub for reproducible bug reports and source changes.
