@@ -62,9 +62,9 @@ Snap packaging and an automatic update check are not available. See the [roadmap
 
 ## Related editions
 
-[Time Warp Classic](editions/classic/README.md) is a separate, intentionally smaller Python/Tkinter edition with its own language selection. It remains available under its original [MIT license](editions/classic/LICENSE) in this tree and in the [standalone Classic repository](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Classic).
+[Time Warp Classic](editions/classic/README.md) is a separate, intentionally smaller Python/Tkinter edition with its own language selection. It remains available under its original [MIT license](editions/classic/LICENSE) in this tree. The separate Classic edition is a personal project; the standalone repository is not currently listed publicly.
 
-[Time Warp 2000](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_2000) is a separate native Win32 development project for Windows 2000, rather than a Windows build of the current Studio.
+Time Warp 2000 is a separate personal native Win32 development project for Windows 2000, rather than a Windows build of the current Studio. Its standalone repository is not currently listed publicly.
 
 ## Licensing
 
