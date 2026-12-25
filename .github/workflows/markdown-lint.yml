@@ -14,9 +14,11 @@ on:
     branches: [main]
     paths:
       - '**/*.md'
+      - '.github/workflows/markdown-lint.yml'
   pull_request:
     paths:
       - '**/*.md'
+      - '.github/workflows/markdown-lint.yml'
 
 concurrency:
   # Cancel stale PR validation; never cancel a main, scheduled or manual run.
