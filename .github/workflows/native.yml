@@ -34,6 +34,11 @@ on:
 #  * `--version` and `--help`, so the shipped entry point is known to start and
 #    exit rather than merely known to link.
 
+concurrency:
+  # Cancel stale PR validation; never cancel a main, scheduled or manual run.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   native:
     name: Build, test and sanitise
