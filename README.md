@@ -2,6 +2,10 @@
 
 ![Time Warp Studio](hb-classic-banner.svg)
 
+<!-- hbu-portfolio-badges -->
+[![Native](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/actions/workflows/native.yml/badge.svg?branch=main)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/actions/workflows/native.yml) [![Classic](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/actions/workflows/classic.yml/badge.svg?branch=main)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/actions/workflows/classic.yml) [![Release](https://img.shields.io/github/v/release/HoneyBadgerUniverseLLC/Time_Warp_Studio?include_prereleases)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) [![License](https://img.shields.io/github/license/HoneyBadgerUniverseLLC/Time_Warp_Studio)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/blob/main/LICENSE)
+<!-- /hbu-portfolio-badges -->
+
 [Project Wiki](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/wiki)
 
 Time Warp Studio is a local-first integrated development environment from Honey Badger Universe LLC. It brings the expressive simplicity of classic programming languages into a contemporary workspace for writing, running, debugging and learning from real programs.
