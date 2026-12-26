@@ -2,6 +2,8 @@
 
 ![Time Warp Studio](hb-classic-banner.svg)
 
+[Project Wiki](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/wiki)
+
 Time Warp Studio is a local-first integrated development environment from Honey Badger Universe LLC. It brings the expressive simplicity of classic programming languages into a contemporary workspace for writing, running, debugging and learning from real programs.
 
 **Time Warp Studio 20.0.0 (development build)**
