@@ -14,7 +14,7 @@ Time Warp Studio is a local-first integrated development environment from Honey 
 
 **Current published release:** [![Version](https://img.shields.io/badge/Version-35.0.0-orange)](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases/tag/v35.0.0)
 
-[Downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Browser edition](https://honeybadgeruniversellc.github.io/Time_Warp_Studio/) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
+[Downloads](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/releases) | [Browser edition](https://honeybadgeruniverse.com/Time_Warp_Studio/) | [Getting started](docs/user/getting-started.md) | [Documentation](docs/INDEX.md)
 
 ## What Time Warp Studio is
 
