@@ -1,5 +1,9 @@
 # Contributing
 
+## Contribution target
+
+Open an issue first to agree on a contribution branch. If an existing development or maintenance branch is appropriate, branch from it and target it in your pull request; otherwise the maintainer will confirm the base. Do not assume the default branch is the right target. Do not target a stable release branch without maintainer agreement. The stable `main` branch requires pull requests for everyone, including the maintainer; force pushes and deletion are blocked. Existing CI and review requirements apply. Releases and golden versions remain maintainer decisions. For common guidance, see the [shared contribution policy](https://github.com/HoneyBadgerUniverseLLC/.github/blob/main/CONTRIBUTING.md).
+
 Time Warp Studio is a C++20 and Qt 6 application for Linux, and a documentation set with
 gates that hold the two together. What a change has to satisfy here is mostly mechanical:
 build, run the gates, and say what you changed.
@@ -26,7 +30,7 @@ that one of those five items explains is a design difference rather than a gap.
 `make doc-claims` reads the guides and fails when one describes a path, a target or a name
 that is not there.
 
-**Code** arrives as a pull request against `main`. Read the two sections below first: the
+**Code** arrives as a pull request against the contribution branch agreed with the maintainer. Read the two sections below first: the
 gates are the review, and a change that runs them all has very little left to argue about.
 
 ---
@@ -231,8 +235,8 @@ things used to be. Both are decisions to write down, not escapes from the gate.
 body. A commit that fixes a defect says how it was found; one that changes behaviour says
 what the old behaviour was.
 
-**Branches** are `feature/…`, `fix/…` or `docs/…` off `main`. Nothing else is required: the
-project does not use a release branch, and a release is a tag on `main`.
+**Branches** are `feature/…`, `fix/…` or `docs/…` off the confirmed contribution branch.
+`main` is protected and release tags remain on the stable release history.
 
 **A pull request** answers the questions in
 [the template](.github/pull_request_template.md), of which the two that matter are what the
