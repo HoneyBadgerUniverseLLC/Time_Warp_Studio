@@ -6,18 +6,25 @@ A factual record of the licensing state of the machine-specific sources in Time
 Warp Universe and the attribution in the destination repositories. This review
 records what is; it does not change any licence header.
 
-**Resolution (32.0.0).** The maintainer standardised on AGPL-3.0-only. The
-machine sources that carried `MIT` headers were removed with the machines, so the
-inconsistency this review recorded no longer exists: every source file remaining
-in the tree carries `SPDX-License-Identifier: AGPL-3.0-only`, matching the
-repository `LICENSE` and the Flatpak metadata. The sections below stand as the
-record of what was found before that resolution.
+**Resolution (32.0.0, historical snapshot).** The maintainer standardised on
+AGPL-3.0-only. At that release, the MIT-marked machine sources had been removed,
+and the review recorded the remaining source files as AGPL-3.0-only, matching
+the repository licence and Flatpak metadata at the time. This was not an audit
+of today's tree. The sections below record what was found before that
+resolution.
 
 ## 1. Repository licence
 
 Time Warp Universe's [`LICENSE`](../../LICENSE) is the **GNU Affero General Public
 Licence, version 3** (AGPL-3.0). The project moved from MIT to AGPLv3 at release
 29.0.0, recorded in [`README.md`](../../README.md).
+
+The [historical Studio MIT text](../../LICENSE-MIT-LEGACY) is reproduced
+verbatim from [the original Studio licence at commit `e05933a`](https://github.com/HoneyBadgerUniverseLLC/Time_Warp_Studio/blob/e05933a3c8505245a31ee7b84575328add645bbd/LICENSE).
+This archival copy does not change the current Studio licence, alter earlier
+MIT grants, or make a new grant for the current tree. [Time Warp Classic's
+separate MIT licence](../../editions/classic/LICENSE) and third-party terms
+remain unchanged.
 
 ## 2. Per-file licence headers in the machine sources
 
